@@ -18,18 +18,36 @@ I joined a hackathon where we built an AI trading agent. My bot depended too muc
 | S&P 500 (SPY) | Buy and hold | 0.74 | -33.72% |
 | 60/40 | 60% SPY, 40% IEF | 0.67 | -21.18% |
 
-Test period Jan 2019 to Dec 2026, run once after the settings were locked. All numbers include a 0.1% cost on every trade, and Sharpe is measured on returns above cash (BIL).
+Test period: Jan 2019 to Dec 2026. All numbers include a 0.1% cost on every trade. Sharpe is measured on returns above cash (BIL).
 
-\* Built in two steps. The first version (9 sectors only) scored 0.60 and -20.49%. The final version was made after seeing that test, so its test is not fully out-of-sample.
+\* Strategy 3 was built in two steps. The first version (9 sectors only) scored 0.60 and -20.49% on the test. The final version was made after seeing that result, so its test is not fully out-of-sample.
 
-In short: dual momentum gives the best return for the risk taken, and the MA filter gives the smallest drops. Sector rotation halved the drawdown once bonds and gold were added, but it reacts slowly and misses rallies. It also showed that most of the risk control comes from the "go to cash when weaker than cash" rule, not from picking winners. Each strategy folder has its own README with the method, how the settings were chosen, results and limitations.
+## Key findings
+
+- **Dual momentum:** best return for the risk taken (highest Sharpe).
+- **MA filter:** smallest drops, but lowest return.
+- **Sector rotation:** sectors alone lost to SPY. Adding bonds and gold halved the drawdown, but it still reacts slowly and misses rallies.
+- **What cuts the risk:** the strategy 3 tests showed that most of the protection comes from one rule: "if weaker than cash, go to cash". Picking the strongest assets added much less.
+
+Each strategy folder has its own README with the method, how the settings were chosen, results and limitations.
 
 ## How every strategy is tested
 
-- **Same data:** daily prices adjusted for dividends. Main pool: 8 ETFs (SPY, QQQ, EFA, TLT, IEF, GLD, DBC, BIL). Strategy 3 uses the 9 SPDR sector ETFs plus TLT, IEF and GLD.
-- **Same split:** settings chosen on Jun 2008 to Dec 2018 only, then locked and tested once on Jan 2019 to Dec 2026.
-- **No look-ahead:** signals use month-end closes and trades happen on the next month's first trading day.
-- **Same costs:** 0.1% on every dollar traded.
+| Rule | What it means |
+|---|---|
+| **Same data** | Daily prices adjusted for dividends, from Yahoo Finance |
+| **Same split** | Settings chosen on Jun 2008 to Dec 2018 only, then locked and tested on Jan 2019 to Dec 2026 |
+| **Test run once** | Strategies 1 and 2 were tested once. Strategy 3's final version was not (see * above) |
+| **No look-ahead** | Signals use month-end closes, trades happen on the next month's first trading day |
+| **Same costs** | 0.1% on every dollar traded |
+
+The ETF pool for each strategy:
+
+| Strategy | ETFs |
+|---|---|
+| 1. Dual momentum | SPY, QQQ, EFA, TLT, IEF, GLD, DBC, cash (BIL) |
+| 2. MA filter | same as strategy 1 |
+| 3. Sector rotation | XLK, XLF, XLE, XLV, XLY, XLP, XLI, XLU, XLB, TLT, IEF, GLD, cash (BIL) |
 
 ## How to run
 
