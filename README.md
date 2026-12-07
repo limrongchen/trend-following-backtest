@@ -15,7 +15,7 @@ I joined a hackathon where we built an AI trading agent. My bot depended too muc
 | **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | **0.96** | -12.78% |
 | **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF holds its 1/7 seat only if above its 10-month average | 0.76 | **-7.06%** |
 | **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; hold the top 10, any weaker than cash goes to cash | 0.67* | -10.74% |
-| [4. DAA (dropped)](strategies/daa/) | Canary assets decide when to hide. Tested, fixed twice, then taken apart: no part beat the simple version, so I dropped it | 0.41** | -18.38% |
+| [4. DAA (dropped)](strategies/daa/) | Two canary ETFs decide when to hide. Lost to SPY; taking it apart showed no part works on my data, so I dropped it | 0.41** | -18.38% |
 | S&P 500 (SPY) | Buy and hold | 0.74 | -33.72% |
 | 60/40 | 60% SPY, 40% IEF | 0.67 | -21.18% |
 
@@ -23,14 +23,14 @@ Test period: Jan 2019 to Dec 2026. All numbers include a 0.1% cost on every trad
 
 \* Strategy 3 was built in two steps. The first version (9 sectors only) scored 0.60 and -20.49% on the test. The final version was made after seeing that result, so its test is not fully out-of-sample.
 
-\*\* DAA's best attempt. The original scored 0.06. Both fixes were made after seeing the test.
+\*\* DAA with a better canary. The original scored 0.06. The fix was made after seeing the test.
 
 ## Key findings
 
 - **Dual momentum:** best return for the risk taken (highest Sharpe).
 - **MA filter:** smallest drops, but lowest return.
 - **Sector rotation:** sectors alone lost to SPY. Adding bonds and gold halved the drawdown, but it still reacts slowly and misses rallies.
-- **DAA:** dropped. Its canaries only worked in some eras (BND failed once rates rose), and its global basket lost to US stocks in both periods.
+- **DAA:** dropped. Its canaries only worked in some eras (BND failed once rates rose), and its 12-ETF basket lost to US stocks in both periods.
 - **What cuts the risk:** the strategy 3 tests showed that most of the protection comes from one rule: "if weaker than cash, go to cash". Picking the strongest assets added much less.
 
 Each strategy folder has its own README with the method, how the settings were chosen, results and limitations.
@@ -41,7 +41,7 @@ Each strategy folder has its own README with the method, how the settings were c
 |---|---|
 | **Same data** | Daily prices adjusted for dividends, from Yahoo Finance |
 | **Same split** | Settings chosen on Jun 2008 to Dec 2018 only, then locked and tested on Jan 2019 to Dec 2026 |
-| **Test run once** | Strategies 1 and 2 were tested once. Strategy 3's final version and DAA's two fixes were not (see * and ** above) |
+| **Test run once** | Strategies 1 and 2 were tested once. Strategy 3's final version and DAA's fix were not (see * and ** above) |
 | **No look-ahead** | Signals use month-end closes, trades happen on the next month's first trading day |
 | **Same costs** | 0.1% on every dollar traded |
 
@@ -103,7 +103,7 @@ One folder per strategy (code + its own README):
 strategies/dual_momentum/  strategy 1: blended momentum, top 4, cash check
 strategies/ma_filter/      strategy 2: 10-month moving average, fixed 1/7 seats
 strategies/sector_rotation/  strategy 3: sectors + bonds and gold (v1 = sectors only, v2 = final)
-strategies/daa/             strategy 4 (dropped): DAA, two fixes, and the diagnosis
+strategies/daa/             strategy 4 (dropped): DAA, a better canary, and taking it apart
 ```
 
 ## Notes

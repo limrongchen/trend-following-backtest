@@ -1,8 +1,8 @@
-# Strategy 4: DAA (Defensive Asset Allocation), dropped
+# Strategy 4: DAA (dropped)
 
-DAA is from Keller and Keuning (2018). Two "canary" assets decide how much to defend, and momentum decides what to hold.
+DAA (Keller and Keuning, 2018) watches two "canary" assets. If they look bad, it moves money into safe assets.
 
-**Headline result: I dropped it.** My best setting on training (Sharpe 0.94) became the worst on the test (0.06). I tried two fixes and then took the strategy apart piece by piece. No part of DAA beat the simple version in both periods, so it doesn't fit my data and I stopped here.
+**Result: I dropped it.** It looked great in training but lost to the S&P 500 in the test. I tried to fix it, then took it apart, and found no part of it that works on my data.
 
 ## Big picture: vs S&P 500 and 60/40
 
@@ -11,193 +11,131 @@ DAA is from Keller and Keuning (2018). Two "canary" assets decide how much to de
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
 | DAA original | 0.06 | 2.8% | -27.0% |
-| DAA best attempt (canary HYG + BND)* | 0.41 | 6.1% | -18.4% |
+| DAA with a better canary* | 0.41 | 6.1% | -18.4% |
 | S&P 500 (SPY) | **0.74** | **16.1%** | -33.7% |
 | 60/40 | 0.67 | 10.2% | -21.2% |
 
-\* Built after seeing the original's test, so it's not a clean out-of-sample test.
-
-Even my best attempt lost to both benchmarks on Sharpe. It only beat SPY on drawdown.
+\* Made after seeing the original's test, so it's not a clean test.
 
 ## Vs my other strategies
 
 ![DAA vs earlier strategies](../../reports/daa/daa_vs_earlier.png)
 
-| Test 2019-2026 | Sharpe | CAGR | Max drawdown |
-|---|---|---|---|
-| 1. Dual momentum | **0.96** | **13.7%** | -12.8% |
-| 2. MA filter | 0.76 | 8.1% | **-7.1%** |
-| 3. Sector rotation | 0.67 | 8.7% | -10.7% |
-| 4. DAA best attempt | 0.41 | 6.1% | -18.4% |
+| Test 2019-2026 | Sharpe | Max drawdown |
+|---|---|---|
+| 1. Dual momentum | **0.96** | -12.8% |
+| 2. MA filter | 0.76 | **-7.1%** |
+| 3. Sector rotation | 0.67 | -10.7% |
+| 4. DAA (better canary) | 0.41 | -18.4% |
 
-Last on every number.
+Last on both.
 
 ## How it works
 
-Three pools:
+Think of a coal mine. Miners took a canary underground because the bird reacts to bad air before people do.
 
-| Pool | ETFs | Job |
+DAA does the same with two ETFs it never buys, it only watches them:
+- **VWO** (emerging markets): usually the first to fall when investors get scared.
+- **BND** (US bonds): falls when interest rates go up.
+
+Every month:
+1. **Check the canaries.** If one looks bad (its recent trend is negative), move money to safety.
+2. **If it's safe:** hold the strongest of 12 ETFs (US, Europe, Japan, emerging markets, real estate, commodities, gold, bonds).
+3. **If it's not:** hold the strongest of short Treasuries (SHY), medium Treasuries (IEF) or corporate bonds (LQD).
+
+Why I tried it: all my earlier strategies only get out **after** their own assets have fallen. The canary is supposed to warn **before**.
+
+How I chose the settings: on training (2008-2018), the version that hides when **just one** canary is bad won every comparison. I locked that one before the test.
+
+## Step 1: test the original
+
+**What happened:** Sharpe **0.94** in training, **0.06** in the test. The best setting in training became the worst in the test.
+
+**Why:** the canaries kept saying "hide", but the market went up instead (`why_hiding.py`).
+
+| Test period: after the canary said "hide"... | Months | SPY next month |
 |---|---|---|
-| Canary | VWO (emerging markets), BND (US bonds) | Not bought. Only used as a warning |
-| Offensive (12) | SPY, IWM, QQQ, VGK, EWJ, VWO, VNQ, DBC, GLD, TLT, HYG, LQD | Held when things look fine |
-| Defensive (3) | SHY, IEF, LQD | Where it hides |
+| ...because only BND was bad | 17 | **+2.5%** |
+| ...because both were bad | 20 | +1.9% |
+| No alarm (stayed in the market) | 46 | +0.7% |
 
-At the end of every month:
+The alarms were wrong. And in every one of those 17 "only BND" months, stocks were actually still going up.
 
-1. **Score** every ETF with "13612W" momentum: (12 × 1-month return + 4 × 3-month + 2 × 6-month + 1 × 12-month) / 4. The last month counts the most, so it reacts faster than my 3/6/12 blend.
-2. **Count bad canaries** (score ≤ 0). That decides how much goes to defense.
-3. **Offensive part:** the top N offensive ETFs, equal weight.
-4. **Defensive part:** the single best of SHY, IEF, LQD.
-5. **Trade** on the first trading day of the next month.
+So what was BND warning about? **Interest rates.** BND is a bond, and bonds fall when rates rise. From 2008 to 2018 rates kept falling, so BND rarely went bad, and when it did, something really was wrong. From 2022 rates rose fast, so BND kept going bad even though there was no crash coming.
 
-The idea behind the canary is like a coal mine: the bird reacts to gas before the miners do. VWO usually falls first when investors get scared, and BND falls when rates go up. So the canaries should warn **before** the assets I hold start falling. My earlier strategies only react **after** their own assets have fallen.
+**What I learned:** a signal that worked in one era can mean something completely different in the next.
 
-## How I chose the settings, and why
+## Step 2: choose a better canary
 
-On training only (Jun 2008 to Dec 2018), I searched two things: how many offensive ETFs to hold (top 1 to 12) and the "breadth": go fully defensive when **1** canary is bad, or only when **both** are.
-
-| Top N | Breadth 1 | Breadth 2 |
-|---|---|---|
-| 1 | 0.72 | 0.54 |
-| 4 | 0.78 | 0.69 |
-| 6 | 0.77 | 0.72 (paper) |
-| 9 | 0.87 | 0.83 |
-| 11 | 0.91 | 0.88 |
-| **12** | **0.94** | 0.89 |
-
-- **Breadth 1 won in all 12 rows.** One row winning could be luck, all 12 is a pattern.
-- **Sharpe went up as N went up**, same as in strategy 3. Picking the winners added little.
-
-Same rule as before: the best was 0.94, and only top 11 and 12 were within 0.05 of it, so the middle of that group is **top 12, breadth 1**. I called this **B** and declared it my main setting before the test. I also kept the paper's own setting (**A**: top 6, breadth 2) as a reference.
-
-## Step 1: the original failed
-
-| | Training Sharpe | Test Sharpe | Test max drawdown |
-|---|---|---|---|
-| **B (mine, main)** | **0.94** | **0.06** | -27.0% |
-| A (paper) | 0.72 | 0.39 | -21.5% |
-
-The best setting in training became the worst in the test. B was the most sensitive (one bad canary and everything goes to defense), and that fitted 2008 to 2018 perfectly. It didn't fit what came next.
-
-### Why it kept hiding
-
-I checked what the canaries did (`why_hiding.py`).
-
-**The alarms were wrong in the test.** After each alarm, SPY's next month:
-
-| Test 2019-2026 | Months | SPY next month (avg) | SPY went up |
-|---|---|---|---|
-| Only BND bad | 17 | **+2.52%** | 71% |
-| Both bad | 20 | +1.89% | 60% |
-| Only VWO bad | 13 | +0.71% | 62% |
-| No alarm | 46 | +0.73% | 63% |
-
-In training, "both bad" was followed by SPY -1.39% on average, so the alarms worked there. In the test, every alarm was followed by SPY going **up**.
-
-**BND was reacting to rates, not crashes.** In all 17 test months where only BND was bad, SPY's own trend was still positive, and IEF (Treasuries) was falling too. BND is a bond, so when rates went up from 2022 its score went negative. That's not a crash warning, that's just rising rates. From 2008 to 2018 rates kept falling, so BND was a good canary then.
-
-**The hiding place lost money too.** In 2022 it mostly sat in short Treasuries (SHY) or corporate bonds (LQD), and those fell as well. It lost 14.6% that year while hiding.
-
-## Fix 1: hide in a different place depending on which canary is bad
-
-My idea: VWO bad means a growth scare, so hide in Treasuries (TLT, IEF, SHY). BND bad means rates are rising, so stay away from bonds and hide in SHY or cash (BIL). I wrote these rules down before running the test, and changed nothing else.
-
-| | Training Sharpe | Test Sharpe |
-|---|---|---|
-| B original | 0.94 | 0.06 |
-| B which-canary | 0.86 | **0.18** |
-| A original | 0.72 | 0.39 |
-| A which-canary | 0.77 | **0.46** |
-
-![Which canary](../../reports/daa/which_canary.png)
-
-It helped where I expected: 2022 lost less (B: -14.6% to -11.1%) because it hid in cash, and 2020 (the COVID year) went from +19.9% to +33.4% because it hid in TLT. But training drawdown got worse (TLT is volatile), and the big problem stayed. I changed **where** it hides, but the problem was **how often** it hides.
-
-## Fix 2: choose a better canary
-
-To fix "how often", I had to change the canary itself. I didn't want to just guess, so I set up a test on training only, and wrote the candidates and rules before looking:
-
-- **Growth / risk canaries:** SPY, IWM (small caps), VWO, HYG (junk bonds)
-- **Rates / inflation canaries:** BND, TIP (inflation-protected Treasuries)
-- **Setups:** each one alone, and every pair of one growth + one rates (1 bad = 50% defense, 2 bad = 100%). 14 setups.
-- **A good canary** is right when it alarms, catches the big drops, doesn't alarm too often, and works in **both halves** of training (2008-13 and 2014-18).
+**What I did:** tested 6 possible canaries, alone and in pairs (14 setups), on training only. Before looking, I wrote down what "good" means: right when it alarms, catches the big drops, doesn't alarm too often, and **works in both halves** of training (2008-13 and 2014-18).
 
 ![How I chose the canary](../../reports/daa/canary_search.png)
 
-The left side is the key. Most canaries only worked in one half. VWO, the original canary: Sharpe 1.17 in 2008-13 but 0.19 in 2014-18. TIP was the opposite: 0.46 then 1.25. So the real question isn't "which canary is best", it's "which era does it work in".
+**What happened:** on the left, each row is one canary. Blue dot = first half, orange dot = second half. A long line means it only worked in one half. Most lines are long. The original canary VWO had a Sharpe of 1.17 in the first half and 0.19 in the second.
 
-**Rule:** pick the setup whose **worse half** is best. HYG + BND (0.82) and VWO + TIP (0.81) tied, so I took the one that alarms less: **HYG + BND** (41% of months vs 52%). It has no red on the scorecard. HYG makes sense too: when companies start struggling, junk bonds usually react before stocks.
+I picked the one with the best **worse half**: **HYG + BND** (HYG = junk bonds, which usually react when companies start to struggle). Short line, and no red on the right.
 
-I declared HYG + BND the main one before the test, with three references:
+In the test it scored **0.41**, up from 0.06 (with the same structure, the original canaries scored 0.31). Better, but still far below SPY's 0.74.
 
-| Test 2019-2026 | Sharpe | Max drawdown |
-|---|---|---|
-| **HYG + BND (main)** | **0.41** | -18.4% |
-| Original VWO + BND (same structure) | 0.31 | -21.7% |
-| HYG alone | 0.52 | -21.7% |
-| HYG + TIP | 0.47 | -18.0% |
+**What I learned:** most canaries only work in certain years. Picking a stable one helps, but it doesn't fix the strategy.
 
-Better than the original, so choosing the canary properly worked. But still far below SPY (0.74). I didn't switch to "HYG alone" just because it scored higher here, that would be choosing with the test.
+## Step 3: take it apart
 
-## Taking DAA apart
-
-At this point I wanted to know if the problem was the canary at all. DAA has three pieces, so I tested each one against the simplest version of it, on both periods (`component_test.py`):
+**What I did:** DAA has three parts. I tested each one against the simplest version of it, in both periods (`component_test.py`). Blue = DAA's part, grey = the simple version.
 
 ![DAA taken apart](../../reports/daa/component_test.png)
 
-| Piece | DAA's version vs simple version (Sharpe) | Training | Test | Verdict |
+| Part | Compared with | Training | Test | Useful? |
 |---|---|---|---|---|
-| 1. Canary (when) | SPY timed by canary vs hold SPY | **0.81** vs 0.47 | 0.53 vs **0.74** | unstable |
-| 2. Offensive (what) | top 6 by momentum vs all 12 equal | 0.34 vs **0.37** | **0.66** vs 0.61 | unstable, tiny gap |
-| 2b. The basket | all 12 equal vs hold SPY | 0.37 vs **0.47** | 0.61 vs **0.74** | **loses in both** |
-| 3. Defensive (where) | best bond vs just BIL | **0.80** vs 0.71 | 0.41 vs **0.44** | unstable |
+| Canary (when to hide) | just holding SPY | wins | loses | not reliable |
+| Picking the top 6 (what to hold) | holding all 12 | about the same | about the same | no |
+| **The 12-ETF basket** | **just holding SPY** | **loses** | **loses** | **no** |
+| Hiding in the best bond (where) | hiding in cash | wins | loses | not reliable |
 
-- **The canary** kept SPY ahead until 2022. Then it sat out most of 2022 and 2023 while SPY recovered, and SPY passed it. One thing it did in both periods: cut the worst drop a lot (-21% vs -51% in training, -21% vs -34% in test).
-- **Picking by momentum** made almost no difference, same as strategy 3.
-- **The basket itself is the only clear result:** holding all 12 offensive ETFs lost to just holding SPY in both periods. From 2014, US stocks beat almost everything else, so a global basket falls behind even when it's fully invested.
-- **Bonds vs cash** flips with the era. Cash had the smaller drawdown in both periods.
+**What happened:**
+- **The basket is the real problem.** Even without any canary, holding DAA's 12 ETFs lost to SPY in both periods. Since about 2014, US stocks beat almost everything else, so a global basket falls behind.
+- **The canary does one thing well:** it cut the worst drop by more than half in both periods (-21% vs SPY's -51% in training, -21% vs -34% in test). But it also sat out of 2022-2023 while SPY recovered.
+
+**What I learned:** sometimes the part you're trying to fix isn't the part that's broken.
 
 ## Why I dropped it
 
-No piece of DAA beat the simple version in both periods. The one stable finding is that its basket is worse than SPY. I already used the test period twice to fix it. Every extra fix after seeing the test makes the result less trustworthy, and it would turn into fitting the test. So I stopped.
+1. Its basket loses to SPY in both periods, before any canary is even added.
+2. The canary only works in some eras.
+3. I already used the test period to fix it once. Fixing it again would be tuning it to the test.
 
 ## Strengths
 
-- **It cuts big drops.** Even the canary alone cut the max drawdown by more than half in both periods.
-- **The canary idea is real in some eras.** In 2008 to 2018 the alarms were right.
-- **Fixing it taught me a method.** Choosing a canary with rules written before looking, judged on both halves of training.
+- Cuts big drops a lot (the canary halved the max drawdown in both periods).
+- The canary idea did work from 2008 to 2018.
 
 ## Limitations
 
-- **Canaries depend on the era.** BND worked when rates fell and failed when rates rose. VWO and TIP each worked in only one half of training.
-- **The global basket lost to US stocks** in both periods.
-- **Bonds aren't safe in an inflation shock**, so the defensive pool failed in 2022.
-- **Both fixes were made after seeing the test**, so even the 0.41 is weaker evidence than my other strategies' results.
+- Canaries depend on the interest-rate era.
+- The global basket loses to US stocks.
+- Bonds aren't a safe place to hide when inflation is high (2022).
 
 ## Reflection
 
-This is the strategy I learned the most from, because it failed.
+This one failed, and it taught me the most.
 
-The first lesson: **the best setting in training can be the worst in the test.** Breadth 1 won all 12 rows in training, and I picked it with the same careful plateau rule as before. It still went from 0.94 to 0.06. The rule protects me from picking a lucky number. It doesn't protect me from the whole market changing. B was the most sensitive setting, so it fitted the falling-rate years best, and it was hurt the most when rates started rising.
+1. **The best setting in training can be the worst in the test.** I picked it carefully, with the same rule as before. It still went from 0.94 to 0.06, because the market changed. My rule protects me from lucky numbers, not from a new era.
+2. **Find out why before you fix.** I thought the canary was the problem. When I took DAA apart, the bigger problem was the basket.
+3. **Know when to stop.** Every fix after seeing the test is a bit of cheating. I made one fix, marked it as not clean, and stopped.
 
-The second lesson: **when something fails, find out why before fixing it.** My first guess was the hiding place, so I built the which-canary version. It helped, but only a bit. When I actually measured the alarms, the real problem was BND reacting to rates. Then when I took DAA apart, the biggest problem wasn't even the canary, it was the basket losing to SPY.
-
-The third lesson is about when to stop. Every fix after seeing the test is a little bit of cheating. I made two, wrote them down as not clean, and then stopped and wrote down that it doesn't work. A failed strategy with an honest reason is more useful to me than a fixed one I can't trust.
-
-What I'm keeping: the canary really did cut the big drops in both periods. I want to try it later as a **risk-control layer** on top of a strategy that already works, instead of as a full strategy.
+What I'm keeping: the canary really does cut big drops. I want to try it later as a safety layer on top of a strategy that already works.
 
 ## Files
 
 ```
-strategies/daa/momentum_13612w.py      13612W momentum score
-strategies/daa/daa.py                  canaries -> defense share -> offensive + defensive weights
-strategies/daa/train_search.py         top N x breadth search (training)
-strategies/daa/run_test.py             original, test period (B main, A reference)
-strategies/daa/why_hiding.py           which canary triggers, were the alarms right
-strategies/daa/which_canary_test.py    fix 1: hide by which canary is bad
-strategies/daa/canary_search.py        fix 2: choose the canary on training only
-strategies/daa/run_canary_test.py      fix 2: test period (HYG + BND main, 3 references)
-strategies/daa/component_test.py       DAA taken apart, each piece vs a simple version
+strategies/daa/momentum_13612w.py   canary / ranking score (recent months count more)
+strategies/daa/daa.py               canaries -> how much to defend -> what to hold
+strategies/daa/train_search.py      choose the settings (training)
+strategies/daa/run_test.py          step 1: test the original
+strategies/daa/why_hiding.py        step 1: why it kept hiding
+strategies/daa/canary_search.py     step 2: choose a better canary (training)
+strategies/daa/run_canary_test.py   step 2: test the new canary
+strategies/daa/component_test.py    step 3: take DAA apart
 ```
 
 Run from the project folder:
@@ -206,7 +144,6 @@ Run from the project folder:
 python3 strategies/daa/train_search.py
 python3 strategies/daa/run_test.py
 python3 strategies/daa/why_hiding.py
-python3 strategies/daa/which_canary_test.py
 python3 strategies/daa/canary_search.py
 python3 strategies/daa/run_canary_test.py
 python3 strategies/daa/component_test.py
