@@ -9,7 +9,8 @@ sys.path.append(str(ROOT))
 sys.path.append(str(ROOT / "backtest"))
 from config import LOOKBACKS, TOP_N, TEST_START, COST, MA_MONTHS, MA_METHOD
 from engine import run_backtest
-from portfolio.dual_momentum import dual_momentum_weights, to_trade_dates, blended_momentum
+from trade_dates import to_trade_dates
+from strategies.dual_momentum.dual_momentum import dual_momentum_weights, blended_momentum
 from strategies.ma_filter.moving_average import above_moving_average
 from strategies.ma_filter.ma_filter import ma_filter_weights
 

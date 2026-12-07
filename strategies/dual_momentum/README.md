@@ -78,19 +78,17 @@ What I did:
 
 ## Files
 
-The dual momentum code lives in the shared folders of the project:
-
 ```
-signals/momentum.py        past N-month return of each ETF at each month-end
-portfolio/dual_momentum.py blended momentum, top-N picks, cash check, trade dates
-backtest/run_strategy.py   first version (12 months, top 3)
-backtest/param_search.py   search over lookback and number of ETFs held
-backtest/run_test.py       locked settings on the test period
+strategies/dual_momentum/momentum.py       past N-month return of each ETF at each month-end
+strategies/dual_momentum/dual_momentum.py  blended momentum, top-N picks, cash check
+strategies/dual_momentum/run_strategy.py   first version (12 months, top 3)
+strategies/dual_momentum/param_search.py   search over lookback and number of ETFs held
+strategies/dual_momentum/run_test.py       locked settings on the test period
 ```
 
 Run from the project folder:
 
 ```bash
-python3 backtest/param_search.py
-python3 backtest/run_test.py
+python3 strategies/dual_momentum/param_search.py
+python3 strategies/dual_momentum/run_test.py
 ```

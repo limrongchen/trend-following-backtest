@@ -8,7 +8,7 @@ sys.path.append(str(ROOT / "backtest"))
 from config import COST
 from metrics import daily_returns, cagr, sharpe, max_drawdown
 from engine import run_backtest
-from portfolio.dual_momentum import to_trade_dates
+from trade_dates import to_trade_dates
 from strategies.ma_filter.moving_average import above_moving_average
 from strategies.ma_filter.ma_filter import ma_filter_weights
 

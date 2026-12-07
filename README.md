@@ -30,7 +30,7 @@ In short: dual momentum gives the best return for the risk taken, and the MA fil
 
 ## How to run
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer. Run everything from the project folder.
 
 ```bash
 git clone https://github.com/limrongchen/trend-following-backtest.git
@@ -39,35 +39,39 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-python3 data/download.py          # download prices into data/prices.csv
-python3 backtest/run_benchmark.py # S&P 500 and 60/40 benchmarks
-python3 backtest/param_search.py  # settings search on the training period
-python3 backtest/run_test.py      # locked settings on the test period
-python3 reports/plot_results.py   # save all comparison charts
+python3 data/download.py                         # download prices into data/prices.csv
+python3 backtest/run_benchmark.py                # S&P 500 and 60/40 benchmarks
 
-python3 strategies/ma_filter/ma_search.py    # strategy 2: settings search
-python3 strategies/ma_filter/run_ma_test.py  # strategy 2: test period
+python3 strategies/dual_momentum/param_search.py # strategy 1: settings search (training period)
+python3 strategies/dual_momentum/run_test.py     # strategy 1: test period
+python3 strategies/ma_filter/ma_search.py        # strategy 2: settings search (training period)
+python3 strategies/ma_filter/run_ma_test.py      # strategy 2: test period, compared with everything
+
+python3 reports/plot_results.py                  # save all charts
 ```
 
 The price data is not included in the repo. Run `data/download.py` first.
 
 ## Project structure
 
+Shared parts (used by every strategy):
+
 ```
 config.py                  settings: ETF list, locked strategy settings, trading cost
 data/download.py           download daily adjusted prices from Yahoo Finance
-signals/momentum.py        past N-month return of each ETF at each month-end
-portfolio/dual_momentum.py blended momentum, top-N picks, cash check, trade dates
 backtest/engine.py         runs a portfolio day by day, with trading costs
 backtest/metrics.py        CAGR, volatility, Sharpe, max drawdown
+backtest/trade_dates.py    month-end signal -> trade on the next month's first day
 backtest/run_benchmark.py  S&P 500 and 60/40
-backtest/run_strategy.py   first version (12 months, top 3)
-backtest/param_search.py   search over lookback and number of ETFs held
-backtest/run_test.py       final test on 2019 to 2026
+reports/plot_results.py    all comparison charts
 reports/check_years.py     2008 and 2022 returns of each ETF
-reports/plot_results.py    equity curve and drawdown charts
-strategies/dual_momentum/  README for strategy 1
-strategies/ma_filter/      strategy 2 code and README
+```
+
+One folder per strategy (code + its own README):
+
+```
+strategies/dual_momentum/  strategy 1: blended momentum, top 4, cash check
+strategies/ma_filter/      strategy 2: 10-month moving average, fixed 1/7 seats
 ```
 
 ## Notes

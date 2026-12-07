@@ -2,11 +2,14 @@ import sys
 from pathlib import Path
 import pandas as pd
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+ROOT = Path(__file__).resolve().parents[2]                 # the project folder
+sys.path.append(str(ROOT))
+sys.path.append(str(ROOT / "backtest"))
 from metrics import daily_returns, cagr, sharpe, max_drawdown
 from engine import run_backtest
-from signals.momentum import momentum
-from portfolio.dual_momentum import dual_momentum_weights, to_trade_dates, blended_momentum
+from strategies.dual_momentum.momentum import momentum
+from trade_dates import to_trade_dates
+from strategies.dual_momentum.dual_momentum import dual_momentum_weights, blended_momentum
 
 
 # check the best parameter for the dual momentum strategy
