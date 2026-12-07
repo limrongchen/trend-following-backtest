@@ -107,8 +107,8 @@ axes[0].legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=4, frameon=
 fig.tight_layout(); fig.savefig(OUT / "v2_allocation.png", dpi=150); plt.close(fig)
 
 # ---------- 7. chart: crisis returns ----------
-show = ["v1 Sectors", "v2 Sec+hedge", "Dual momentum", "SPY"]
-bar_colors = {"v1 Sectors": "#DC2626", "v2 Sec+hedge": "#9333EA", "Dual momentum": "#2563EB", "SPY": "#94A3B8"}
+show = ["v1 Sectors", "v2 Sec+hedge", "SPY", "60/40"]
+bar_colors = {"v1 Sectors": "#DC2626", "v2 Sec+hedge": "#9333EA", "SPY": "#94A3B8", "60/40": "#F59E0B"}
 fig, ax = plt.subplots(figsize=(11, 5))
 x = range(len(events)); width = 0.2
 for i, n in enumerate(show):

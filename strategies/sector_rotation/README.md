@@ -32,6 +32,8 @@ Its Sharpe is a bit lower than the S&P 500's, about the same as 60/40. Its real 
 
 It didn't beat either of the first two. Dual momentum still has the best Sharpe, the MA filter still has the smallest drop.
 
+One thing surprised me: in training, v2 actually beat dual momentum (Sharpe 0.69 vs 0.64). In the test it lost by a lot (0.67 vs 0.96). With a standard error of about 0.34, that 0.05 lead in training was just noise. That's why I don't trust a ranking from one backtest.
+
 ## How it works
 
 The final pool (v2): the 9 SPDR sectors (XLK tech, XLF financials, XLE energy, XLV health care, XLY consumer discretionary, XLP consumer staples, XLI industrials, XLU utilities, XLB materials), plus TLT, IEF, GLD, and cash (BIL).
@@ -158,9 +160,8 @@ But v2 lost to v1 in **2022**. That was an inflation shock, so stocks and bonds 
 | Sharpe | 0.69 | 0.67 |
 | CAGR | 6.8% | 8.7% |
 | Max drawdown | -12.3% | -10.7% |
-| Sharpe vs dual momentum | **higher** (0.69 vs 0.64) | lower (0.67 vs 0.96) |
 
-v2 was very steady between the two periods. But in training it beat dual momentum, and in the test it lost by a lot. With a standard error of about 0.34, the 0.05 lead in training was just noise. That's why I don't trust a ranking from one backtest.
+v2 was very steady between the two periods. Sharpe and drawdown barely moved, which is a good sign that the settings weren't just fitted to the training data.
 
 ## Full results
 
@@ -168,29 +169,29 @@ Numbers include 0.1% cost on every trade. Sharpe is measured on returns above ca
 
 **Test period, yearly returns**
 
-| Year | v2 | v1 | Dual momentum | SPY |
+| Year | v2 | v1 | SPY | 60/40 |
 |---|---|---|---|---|
-| 2019 | 13.4% | 24.3% | 12.7% | 31.1% |
-| 2020 | 10.9% | 12.9% | 20.0% | 18.3% |
-| 2021 | 22.5% | 17.4% | 21.6% | 28.7% |
-| 2022 | -7.1% | **+1.0%** | -9.5% | -18.2% |
-| 2023 | 2.9% | 0.4% | 11.3% | 26.2% |
-| 2024 | 11.9% | 14.0% | 17.9% | 24.9% |
-| 2025 | 10.3% | 3.3% | 24.7% | 17.7% |
-| 2026 | 6.5% | 17.4% | 13.2% | 7.6% |
+| 2019 | 13.4% | 24.3% | 31.1% | 21.7% |
+| 2020 | 10.9% | 12.9% | 18.3% | 16.7% |
+| 2021 | 22.5% | 17.4% | 28.7% | 15.1% |
+| 2022 | -7.1% | **+1.0%** | -18.2% | -16.6% |
+| 2023 | 2.9% | 0.4% | 26.2% | 16.8% |
+| 2024 | 11.9% | 14.0% | 24.9% | 14.2% |
+| 2025 | 10.3% | 3.3% | 17.7% | 13.9% |
+| 2026 | 6.5% | 17.4% | 7.6% | 3.8% |
 
 **Key events**
 
 ![Crisis returns](../../reports/sector_rotation/v2_crisis_returns.png)
 
-| Event | v2 | v1 | Dual momentum | SPY |
+| Event | v2 | v1 | SPY | 60/40 |
 |---|---|---|---|---|
-| 2008 crash (Sep 08 to Mar 09) | +0.6% | -4.1% | **+2.0%** | -46.4% |
-| 2009 rebound (Mar to Dec 09) | 12.1% | 12.3% | 11.2% | **67.4%** |
-| 2015-16 choppy market | **-7.8%** | -10.1% | -9.3% | -13.0% |
-| COVID crash (Feb to Mar 20) | -9.5% | -20.5% | **-6.4%** | -33.7% |
-| 2022 inflation year | -7.1% | **+1.0%** | -9.5% | -18.2% |
-| 2023 AI rally | 2.9% | 0.4% | 11.3% | **26.2%** |
+| 2008 crash (Sep 08 to Mar 09) | **+0.6%** | -4.1% | -46.4% | -27.7% |
+| 2009 rebound (Mar to Dec 09) | 12.1% | 12.3% | **67.4%** | 35.3% |
+| 2015-16 choppy market | -7.8% | -10.1% | -13.0% | **-5.4%** |
+| COVID crash (Feb to Mar 20) | **-9.5%** | -20.5% | -33.7% | -18.7% |
+| 2022 inflation year | -7.1% | **+1.0%** | -18.2% | -16.6% |
+| 2023 AI rally | 2.9% | 0.4% | **26.2%** | 16.8% |
 
 ## Strengths
 

@@ -79,5 +79,5 @@ def summary(names, folder):
 
 
 summary(["Dual momentum"], "dual_momentum")
-summary(["MA filter", "Dual momentum"], "ma_filter")
-summary(["Sector v2", "Sector v1", "Dual momentum", "MA filter"], "sector_rotation")
+summary(["MA filter"], "ma_filter")
+summary(["Sector v2", "Sector v1"], "sector_rotation")
