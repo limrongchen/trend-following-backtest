@@ -4,7 +4,7 @@ Each month, every ETF is checked on its own: if its price is above its 10-month 
 
 Goal: the smallest drops possible, even if it means making less money.
 
-![MA filter vs benchmarks](../../reports/ma_vs_benchmarks.png)
+![MA filter vs benchmarks](../../reports/ma_filter/ma_vs_benchmarks.png)
 
 ## How it works
 
@@ -59,7 +59,7 @@ What I take from this:
 
 ## Compared with dual momentum
 
-![MA filter vs dual momentum](../../reports/ma_vs_dualmom.png)
+![MA filter vs dual momentum](../../reports/ma_filter/ma_vs_dualmom.png)
 
 - Dual momentum always keeps 4 seats invested in the strongest ETFs, so it makes more.
 - The MA filter often holds a lot of cash, so it makes less but falls less.

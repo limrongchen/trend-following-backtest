@@ -4,7 +4,7 @@ Each month, this strategy picks the 4 ETFs with the best recent returns. If any 
 
 Goal: a better Sharpe ratio than the S&P 500 and a 60/40 portfolio, with a smaller biggest drop.
 
-![Equity curve](../../reports/equity_curve.png)
+![Equity curve](../../reports/dual_momentum/dm_vs_benchmarks.png)
 
 ## Results
 

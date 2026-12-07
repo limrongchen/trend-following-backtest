@@ -7,7 +7,9 @@ from matplotlib.ticker import FuncFormatter, NullFormatter
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
 sys.path.append(str(ROOT / "backtest"))
-from config import LOOKBACKS, TOP_N, TEST_START, COST, MA_MONTHS, MA_METHOD
+from config import (LOOKBACKS, TOP_N, TEST_START, COST, MA_MONTHS, MA_METHOD,
+                    SECTOR_TOP_N, SECTOR_DATA_FILE,
+                    SECTOR_HEDGE_ASSETS, SECTOR_HEDGE_TOP_N)
 from engine import run_backtest
 from trade_dates import to_trade_dates
 from strategies.dual_momentum.dual_momentum import dual_momentum_weights, blended_momentum
@@ -19,6 +21,10 @@ prices = pd.read_csv(ROOT / "data/prices.csv", index_col=0, parse_dates=True).lo
 month_starts = prices.groupby(prices.index.to_period("M")).head(1).index
 w_dm = to_trade_dates(dual_momentum_weights(blended_momentum(prices, LOOKBACKS), TOP_N), month_starts)
 w_ma = to_trade_dates(ma_filter_weights(above_moving_average(prices, MA_MONTHS), method=MA_METHOD), month_starts)
+sectors = pd.read_csv(ROOT / SECTOR_DATA_FILE, index_col=0, parse_dates=True).loc["2007-05-30":]
+w_sec = to_trade_dates(dual_momentum_weights(blended_momentum(sectors, LOOKBACKS), SECTOR_TOP_N), month_starts)
+hedge = sectors.drop(columns="BIL").join(prices[SECTOR_HEDGE_ASSETS + ["BIL"]], how="inner")
+w_hedge = to_trade_dates(dual_momentum_weights(blended_momentum(hedge, LOOKBACKS), SECTOR_HEDGE_TOP_N), month_starts)
 start = w_dm.index[0]
 p = prices.loc[start:]
 ms = month_starts[month_starts >= start]
@@ -27,10 +33,12 @@ ms = month_starts[month_starts >= start]
 curves = {
     "Dual momentum": run_backtest(p, w_dm.loc[start:], cost=COST),
     "MA filter":     run_backtest(p, w_ma.loc[start:], cost=COST),
+    "Sector rotation": run_backtest(sectors.loc[start:], w_sec.loc[start:], cost=COST),
+    "Sectors + hedge": run_backtest(hedge.loc[start:], w_hedge.loc[start:], cost=COST),
     "S&P 500 (SPY)": run_backtest(p[["SPY"]], pd.DataFrame({"SPY": 1.0}, index=ms)),
     "60/40":         run_backtest(p[["SPY", "IEF"]], pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=ms)),
 }
-colors = {"Dual momentum": "#2563EB", "MA filter": "#16A34A", "S&P 500 (SPY)": "#94A3B8", "60/40": "#F59E0B"}
+colors = {"Dual momentum": "#2563EB", "MA filter": "#16A34A", "Sector rotation": "#DC2626", "Sectors + hedge": "#9333EA", "S&P 500 (SPY)": "#94A3B8", "60/40": "#F59E0B"}
 
 
 def plot(names, title, filename):
@@ -39,7 +47,7 @@ def plot(names, title, filename):
                                    gridspec_kw={"height_ratios": [3, 1.3]})
     for name in names:
         eq = curves[name]
-        bold = name in ("Dual momentum", "MA filter")
+        bold = name in ("Dual momentum", "MA filter", "Sector rotation", "Sectors + hedge")
         ax1.plot(eq.index, eq, label=name, color=colors[name], lw=2 if bold else 1.4)
         ax2.plot(eq.index, (eq / eq.cummax() - 1) * 100, color=colors[name], lw=1.2)
 
@@ -57,13 +65,18 @@ def plot(names, title, filename):
     ax2.set_ylabel("Drawdown (%)")
 
     fig.tight_layout()
-    fig.savefig(ROOT / "reports" / filename, dpi=150)
+    out = ROOT / "reports" / filename
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"Saved reports/{filename}")
 
 
-# 3. three charts
-plot(["Dual momentum", "S&P 500 (SPY)", "60/40"], "Dual momentum vs benchmarks", "equity_curve.png")
-plot(["MA filter", "S&P 500 (SPY)", "60/40"], "MA filter vs benchmarks", "ma_vs_benchmarks.png")
-plot(["Dual momentum", "MA filter"], "MA filter vs dual momentum", "ma_vs_dualmom.png")
-plot(["Dual momentum", "MA filter", "S&P 500 (SPY)", "60/40"], "All strategies", "all_strategies.png")
+# 3. charts, one folder per strategy (comparison/ = all together)
+plot(["Dual momentum", "S&P 500 (SPY)", "60/40"], "Dual momentum vs benchmarks", "dual_momentum/dm_vs_benchmarks.png")
+plot(["MA filter", "S&P 500 (SPY)", "60/40"], "MA filter vs benchmarks", "ma_filter/ma_vs_benchmarks.png")
+plot(["Dual momentum", "MA filter"], "MA filter vs dual momentum", "ma_filter/ma_vs_dualmom.png")
+plot(["Dual momentum", "MA filter", "S&P 500 (SPY)", "60/40"], "All strategies", "comparison/all_strategies.png")
+plot(["Sector rotation", "S&P 500 (SPY)", "60/40"], "Sector rotation vs benchmarks", "sector_rotation/v1_vs_benchmarks.png")
+plot(["Sector rotation", "Dual momentum", "MA filter"], "Sector rotation vs earlier strategies", "sector_rotation/v1_vs_earlier.png")
+plot(["Sector rotation", "Sectors + hedge", "Dual momentum", "S&P 500 (SPY)"], "Sector rotation: original vs + hedge assets", "sector_rotation/v2_vs_v1.png")
