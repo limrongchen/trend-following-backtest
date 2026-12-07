@@ -1,15 +1,36 @@
-# Experiment: Sector Rotation
+# Strategy 3: Sector Rotation
 
-This is an experiment, not a strategy I would use. I wanted to know if rotating between US stock sectors works better than rotating between asset classes. It did not, and the reasons were useful.
+Each month, rank the 9 US sector ETFs plus long and medium Treasuries (TLT, IEF) and gold (GLD) by momentum. Hold the top 10, each with a 1/10 seat. Any pick weaker than cash (BIL) gives its seat to cash.
 
-I tested two versions:
+I built it in two steps. The first version (v1) used only the 9 sectors and lost to SPY. The final version (v2) added bonds and gold, which halved the drawdown.
 
-- **v1 sectors only:** the 9 SPDR sector ETFs, plus cash (BIL).
-- **v2 sectors + hedge:** the same 9 sectors, plus long and medium Treasuries (TLT, IEF) and gold (GLD).
+![Sector rotation vs benchmarks](../../reports/sector_rotation/final_vs_benchmarks.png)
 
-Both use the same rules as dual momentum: rank by a blend of 3, 6 and 12-month momentum, hold the top N, and any pick that is weaker than cash goes to cash.
+## Summary
 
-![v2 vs v1](../../reports/sector_rotation/v2_vs_v1.png)
+**Why v2 is better than v1**
+
+| | v1 sectors only | v2 sectors + bonds and gold |
+|---|---|---|
+| Where it hides in a crash | cash only | bonds, gold and cash |
+| Months 100% in cash | 8 | 0 |
+| COVID crash (Feb to Mar 2020) | -20.5% | -9.5% |
+| Test Sharpe | 0.60 | 0.67 |
+| Test max drawdown | -20.49% | -10.74% |
+| Full-period volatility | 14.8% | 9.5% |
+
+In a crash the 9 sectors fall together, so v1 can only run to cash, and cash paid almost nothing in 2008 to 2015. In 2008 and 2020 bonds went up, so v2 could hide somewhere that was still making money.
+
+**Main weakness: it reacts slowly and misses rallies**
+
+Momentum looks at the past 3 to 12 months, so it always moves a step behind the market.
+
+| Event | v2 | SPY | What happened |
+|---|---|---|---|
+| 2009 rebound (Mar to Dec 09) | 12.1% | 67.4% | still in cash and bonds when stocks turned up |
+| 2023 AI rally | 2.9% | 26.2% | held last year's winners (energy) while tech went up 56% |
+
+Adding bonds and gold fixes the crash problem. It does not fix the slow-reaction problem. That is why the next strategy (DAA) tests canary assets that react faster.
 
 ## The pools
 
@@ -17,7 +38,7 @@ Both use the same rules as dual momentum: rank by a blend of 3, 6 and 12-month m
 |---|---|
 | **v2** | the 9 sectors above, plus TLT, IEF, GLD, BIL |
 
-## v1: sectors only
+## Step 1, v1: sectors only
 
 ### Choosing N (training period only, Jun 2008 to Dec 2018)
 
@@ -62,9 +83,11 @@ Before the test I guessed it would beat dual momentum, because some sectors grew
 | 2025 | 3.3% | 24.7% | 17.7% |
 | 2026 | 17.4% | 13.2% | 7.6% |
 
-## v2: sectors + hedge
+## v2 (final): sectors + bonds and gold
 
-The fix I tried: give it somewhere better to hide than cash.
+The fix: give it somewhere better to hide than cash.
+
+![v1 vs final](../../reports/sector_rotation/v2_vs_v1.png)
 
 ### Choosing N (training period only)
 
@@ -139,6 +162,12 @@ Months fully in cash: v1 8, v2 0.
 - **v2 helps in normal crashes.** In 2008 and COVID, bonds went up while stocks fell. v2 cut the COVID loss in half.
 - **v2 lost to v1 in 2022.** That was an inflation shock, so stocks and bonds fell together and bonds could not help. v1 held only 4 sectors with energy as one of them. v2 holds 10, so the energy gain was diluted.
 - **Every momentum strategy missed the rebounds.** In 2009 SPY made 67% and all three made about 12%. Momentum looks at the past 3 to 12 months, so it comes back in late. Adding bonds does not fix this.
+
+## Compared with earlier strategies
+
+![Sector rotation vs earlier strategies](../../reports/sector_rotation/final_vs_earlier.png)
+
+Dual momentum still has the best Sharpe. The MA filter still has the smallest drawdown. Sector rotation sits between them on risk, but makes less than dual momentum.
 
 ## Limitations
 
