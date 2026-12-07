@@ -22,3 +22,6 @@ TOP_N = 4                 # hold the 4 strongest ETFs
 TEST_START = "2019-01-01" # out-of-sample test period starts here
 
 COST = 0.001              # 0.1% per $ traded (spread + commission, conservative)
+# --- Moving-average filter: LOCKED on 2026-12-07 after the training-period search (2008-06 to 2018-12) ---
+MA_MONTHS = 10            # price vs its 10-month average (Faber's original setting, middle of a stable range)
+MA_METHOD = "slots"       # each of the 7 risky ETFs has a fixed 1/7 seat; empty seats go to cash
