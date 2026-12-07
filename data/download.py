@@ -12,7 +12,8 @@ import yfinance as yf
 
 # Let this script import config.py from the project folder above it
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from config import TICKERS, START_DATE, DATA_FILE, SECTOR_TICKERS, SECTOR_DATA_FILE, DAA_TICKERS, DAA_DATA_FILE
+from config import (TICKERS, START_DATE, DATA_FILE, SECTOR_TICKERS, SECTOR_DATA_FILE, DAA_TICKERS, DAA_DATA_FILE,
+                    HAA_TICKERS, HAA_DATA_FILE)
 
 
 def download_prices(tickers, tries=3, pause=3) -> pd.DataFrame:
@@ -51,6 +52,7 @@ if __name__ == "__main__":
         ("Main pool (strategies 1-2)", TICKERS, DATA_FILE),
         ("Sector ETFs (strategy 3)", SECTOR_TICKERS, SECTOR_DATA_FILE),
         ("DAA universe (strategy 4)", DAA_TICKERS, DAA_DATA_FILE),
+        ("HAA universe (strategy 4, part 2)", HAA_TICKERS, HAA_DATA_FILE),
     ]
     force = "--force" in sys.argv          # python3 data/download.py --force  -> download everything again
     for name, tickers, file in universes:

@@ -9,7 +9,10 @@ sys.path.append(str(ROOT))
 sys.path.append(str(ROOT / "backtest"))
 from config import (LOOKBACKS, TOP_N, TEST_START, COST, MA_MONTHS, MA_METHOD,
                     SECTOR_TOP_N, SECTOR_DATA_FILE,
-                    SECTOR_HEDGE_ASSETS, SECTOR_HEDGE_TOP_N)
+                    SECTOR_HEDGE_ASSETS, SECTOR_HEDGE_TOP_N,
+                    DAA_DATA_FILE, HAA_DATA_FILE, DAA_TOP_N, DAA_BREADTH, DAA_CANARY)
+from strategies.daa.momentum_13612w import momentum_13612w
+from strategies.daa.daa import daa_weights
 from engine import run_backtest
 from trade_dates import to_trade_dates
 from strategies.dual_momentum.dual_momentum import dual_momentum_weights, blended_momentum
@@ -25,6 +28,11 @@ sectors = pd.read_csv(ROOT / SECTOR_DATA_FILE, index_col=0, parse_dates=True).lo
 w_sec = to_trade_dates(dual_momentum_weights(blended_momentum(sectors, LOOKBACKS), SECTOR_TOP_N), month_starts)
 hedge = sectors.drop(columns="BIL").join(prices[SECTOR_HEDGE_ASSETS + ["BIL"]], how="inner")
 w_hedge = to_trade_dates(dual_momentum_weights(blended_momentum(hedge, LOOKBACKS), SECTOR_HEDGE_TOP_N), month_starts)
+daa_px = pd.read_csv(ROOT / DAA_DATA_FILE, index_col=0, parse_dates=True).join(
+    pd.read_csv(ROOT / HAA_DATA_FILE, index_col=0, parse_dates=True)[["TIP"]], how="left").loc["2007-05-30":]
+daa_mom = momentum_13612w(daa_px)
+w_daa1 = to_trade_dates(daa_weights(daa_mom, DAA_TOP_N, DAA_BREADTH), month_starts).reindex(columns=daa_px.columns, fill_value=0.0)
+w_daa2 = to_trade_dates(daa_weights(daa_mom, DAA_TOP_N, len(DAA_CANARY), canary=DAA_CANARY), month_starts).reindex(columns=daa_px.columns, fill_value=0.0)
 start = w_dm.index[0]
 p = prices.loc[start:]
 ms = month_starts[month_starts >= start]
@@ -34,11 +42,13 @@ curves = {
     "Dual momentum": run_backtest(p, w_dm.loc[start:], cost=COST),
     "MA filter":     run_backtest(p, w_ma.loc[start:], cost=COST),
     "Sector rotation v1 (sectors only)": run_backtest(sectors.loc[start:], w_sec.loc[start:], cost=COST),
+    "DAA original": run_backtest(daa_px.loc[start:], w_daa1.loc[start:], cost=COST),
+    "DAA best attempt (HYG + BND)": run_backtest(daa_px.loc[start:], w_daa2.loc[start:], cost=COST),
     "Sector rotation v2 (final)": run_backtest(hedge.loc[start:], w_hedge.loc[start:], cost=COST),
     "S&P 500 (SPY)": run_backtest(p[["SPY"]], pd.DataFrame({"SPY": 1.0}, index=ms)),
     "60/40":         run_backtest(p[["SPY", "IEF"]], pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=ms)),
 }
-colors = {"Dual momentum": "#2563EB", "MA filter": "#16A34A", "Sector rotation v1 (sectors only)": "#DC2626", "Sector rotation v2 (final)": "#9333EA", "S&P 500 (SPY)": "#94A3B8", "60/40": "#F59E0B"}
+colors = {"DAA original": "#FCA5A5", "DAA best attempt (HYG + BND)": "#DC2626", "Dual momentum": "#2563EB", "MA filter": "#16A34A", "Sector rotation v1 (sectors only)": "#DC2626", "Sector rotation v2 (final)": "#9333EA", "S&P 500 (SPY)": "#94A3B8", "60/40": "#F59E0B"}
 
 
 def plot(names, title, filename):
@@ -47,7 +57,7 @@ def plot(names, title, filename):
                                    gridspec_kw={"height_ratios": [3, 1.3]})
     for name in names:
         eq = curves[name]
-        bold = name in ("Dual momentum", "MA filter", "Sector rotation v1 (sectors only)", "Sector rotation v2 (final)")
+        bold = name in ("DAA best attempt (HYG + BND)", "Dual momentum", "MA filter", "Sector rotation v1 (sectors only)", "Sector rotation v2 (final)")
         ax1.plot(eq.index, eq, label=name, color=colors[name], lw=2 if bold else 1.4)
         ax2.plot(eq.index, (eq / eq.cummax() - 1) * 100, color=colors[name], lw=1.2)
 
@@ -83,3 +93,5 @@ plot(["Sector rotation v1 (sectors only)", "Dual momentum", "MA filter", "S&P 50
 plot(["Sector rotation v1 (sectors only)", "Sector rotation v2 (final)", "S&P 500 (SPY)"], "Sector rotation v1 vs v2", "sector_rotation/v2_vs_v1.png")
 plot(["Sector rotation v2 (final)", "S&P 500 (SPY)", "60/40"], "Sector rotation vs benchmarks", "sector_rotation/final_vs_benchmarks.png")
 plot(["Sector rotation v2 (final)", "Dual momentum", "MA filter", "S&P 500 (SPY)"], "Sector rotation vs earlier strategies", "sector_rotation/final_vs_earlier.png")
+plot(["DAA original", "DAA best attempt (HYG + BND)", "S&P 500 (SPY)", "60/40"], "DAA vs benchmarks", "daa/daa_vs_benchmarks.png")
+plot(["DAA best attempt (HYG + BND)", "Dual momentum", "MA filter", "Sector rotation v2 (final)", "S&P 500 (SPY)"], "DAA vs earlier strategies", "daa/daa_vs_earlier.png")

@@ -41,6 +41,14 @@ DAA_TICKERS = {
 }
 DAA_DATA_FILE = "data/daa_prices.csv"
 
+# HAA universe (Keller & Keuning 2023, "Hybrid Asset Allocation"): TIP is the only canary
+HAA_TICKERS = {
+    "SPY": "US large caps", "IWM": "US small caps", "VWO": "emerging markets", "VEA": "developed markets ex-US",
+    "VNQ": "US real estate", "DBC": "commodities", "IEF": "7-10y Treasuries", "TLT": "20y+ Treasuries",
+    "TIP": "inflation-protected Treasuries (canary)", "BIL": "1-3 month T-bills (cash)",
+}
+HAA_DATA_FILE = "data/haa_prices.csv"
+
 
 # --- v2 strategy: LOCKED on 2026-12-06 after the training-period search (2008-06 to 2018-12) ---
 LOOKBACKS = (3, 6, 12)    # blended momentum: average of 3, 6 and 12-month returns
@@ -60,3 +68,13 @@ SECTOR_TOP_N = 4          # hold the 4 strongest sectors (top 3-5 was a stable r
 # NOTE: the test period was already seen once (by the plain sector run), so its test is not fully out-of-sample.
 SECTOR_HEDGE_ASSETS = ["TLT", "IEF", "GLD"]   # added to the 9 sectors + BIL
 SECTOR_HEDGE_TOP_N = 10   # top 8-12 all had Sharpe 0.69-0.71 (inside noise, SE ~0.34); 10 is the middle
+
+# --- DAA (Keller & Keuning 2018): LOCKED on 2026-12-07 after the training-period search, BEFORE any test run ---
+DAA_TOP_N   = 12   # main pick: breadth 1, top 11-12 were within 0.05 of the best Sharpe; 12 = middle by the plateau rule
+DAA_BREADTH = 1    # one bad canary (VWO or BND) -> 100% defensive. Breadth 1 beat breadth 2 in all 12 rows
+DAA_PAPER_TOP_N, DAA_PAPER_BREADTH = 6, 2   # the paper's own setting, kept as a reference (declared before the test)
+
+# --- DAA canary choice: LOCKED on 2026-12-07 by canary_search.py (training only), BEFORE the test run ---
+# Rule: highest Sharpe in the WORSE half of training (2008-13 vs 2014-18); ties within 0.05 -> fewer alarms.
+DAA_CANARY = ["HYG", "BND"]            # 1 bad = 50% defense, 2 bad = 100%. Worse-half Sharpe 0.82, alarms 41% of months
+DAA_CANARY_REFERENCE = {"Original (VWO + BND)": ["VWO", "BND"], "HYG only": ["HYG"], "HYG + TIP": ["HYG", "TIP"]}
