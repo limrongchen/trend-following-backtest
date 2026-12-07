@@ -85,8 +85,8 @@ What I did:
 Requires Python 3.10 or newer.
 
 ```bash
-git clone <this repo>
-cd project1-trading-agent
+git clone https://github.com/limrongchen/dual-momentum-backtest.git
+cd dual-momentum-backtest
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
