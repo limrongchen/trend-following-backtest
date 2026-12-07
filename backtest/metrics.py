@@ -18,11 +18,6 @@ def volatility(returns):
     return returns.std() * np.sqrt(TRADING_DAYS)
 
 
-def sharpe(returns, rf=0.0):
-    annual_return = returns.mean() * TRADING_DAYS
-    return (annual_return - rf) / volatility(returns)
-
-
 def max_drawdown(equity):
     """equity curve -> worst peak-to-trough fall (a negative number)"""
     peak = equity.cummax()              # highest value so far
