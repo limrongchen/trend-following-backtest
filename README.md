@@ -70,6 +70,7 @@ python3 strategies/ma_filter/run_ma_test.py      # strategy 2: test period, comp
 python3 strategies/sector_rotation/v2_sectors_hedge/compare_report.py  # strategy 3: report with tables and charts
 
 python3 reports/plot_results.py                  # save all charts
+python3 reports/strategy_summary.py              # same summary tables for every strategy
 ```
 
 The price data is not included in the repo. Run `data/download.py` first.
@@ -88,6 +89,7 @@ backtest/run_benchmark.py  S&P 500 and 60/40
 reports/plot_results.py    makes every chart, saved in one folder per strategy:
                            reports/dual_momentum/, ma_filter/, sector_rotation/, comparison/
 reports/check_years.py     2008 and 2022 returns of each ETF
+reports/strategy_summary.py  training vs test, yearly returns and key events for each strategy
 ```
 
 One folder per strategy (code + its own README):
