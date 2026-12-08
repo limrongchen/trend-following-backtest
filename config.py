@@ -13,6 +13,8 @@ TICKERS = {
 }
 
 START_DATE = "2000-01-01"      # download as far back as each ETF goes
+DATA_END = "2026-09-30"        # every data set stops here, the last month of Ken French's data,
+                               # so the ETF strategies and the stock data cover exactly the same test years
 DATA_FILE = "data/prices.csv"
 
 # strategy 3: the 9 original sector ETFs + cash

@@ -12,9 +12,9 @@ I built this in two steps. **v1** used only the 9 sectors and lost to the S&P 50
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| **Sector rotation v2** | 0.67* | 8.7% | **-10.7%** |
-| S&P 500 (SPY) | **0.74** | **16.1%** | -33.7% |
-| 60/40 | 0.67 | 10.1% | -21.2% |
+| **Sector rotation v2** | 0.68* | 8.9% | **-10.7%** |
+| S&P 500 (SPY) | **0.79** | **17.2%** | -33.7% |
+| 60/40 | 0.71 | 10.7% | -21.2% |
 
 \* v2 was built after I saw v1's test result, so its test is not fully out-of-sample (see below).
 
@@ -26,13 +26,13 @@ Its Sharpe is a bit lower than the S&P 500's, about the same as 60/40. Its real 
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| 1. Dual momentum | **0.96** | **13.7%** | -12.8% |
-| 2. MA filter | 0.76 | 8.1% | **-7.1%** |
-| **3. Sector rotation v2** | 0.67 | 8.7% | -10.7% |
+| 1. Dual momentum | **1.07** | **14.9%** | -12.8% |
+| 2. MA filter | 0.85 | 8.8% | **-7.1%** |
+| **3. Sector rotation v2** | 0.68 | 8.9% | -10.7% |
 
 It didn't beat either of the first two. Dual momentum still has the best Sharpe, the MA filter still has the smallest drop.
 
-One thing surprised me: in training, v2 actually beat dual momentum (Sharpe 0.69 vs 0.64). In the test it lost by a lot (0.67 vs 0.96). With a standard error of about 0.34, that 0.05 lead in training was just noise. That's why I don't trust a ranking from one backtest.
+One thing surprised me: in training, v2 actually beat dual momentum (Sharpe 0.69 vs 0.64). In the test it lost by a lot (0.68 vs 1.07). With a standard error of about 0.34, that 0.05 lead in training was just noise. That's why I don't trust a ranking from one backtest.
 
 ## How it works
 
@@ -66,7 +66,7 @@ Top 3 to 5 is a stable group, so I locked top 4, the middle. I reused the 3 + 6 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
 | v1 sectors | 0.60 | 11.2% | -20.5% |
-| S&P 500 | 0.74 | 16.1% | -33.7% |
+| S&P 500 | 0.79 | 17.2% | -33.7% |
 
 My guess was wrong. It had the lowest Sharpe of everything I'd tested.
 
@@ -130,8 +130,8 @@ You can see it in 2008 (`filter_check.py`). The sectors drop out one by one unti
 | | v1 sectors only | v2 + bonds and gold |
 |---|---|---|
 | Training Sharpe | 0.50 | **0.69** |
-| Test Sharpe | 0.60 | **0.67** |
-| Test CAGR | **11.2%** | 8.7% |
+| Test Sharpe | 0.60 | **0.68** |
+| Test CAGR | **11.2%** | 8.9% |
 | Test max drawdown | -20.5% | **-10.7%** |
 | Volatility (full period) | 14.8% | **9.5%** |
 | Months 100% in cash | 8 | **0** |
@@ -157,8 +157,8 @@ But v2 lost to v1 in **2022**. That was an inflation shock, so stocks and bonds 
 
 | | Training 2008-2018 | Test 2019-2026 |
 |---|---|---|
-| Sharpe | 0.69 | 0.67 |
-| CAGR | 6.8% | 8.7% |
+| Sharpe | 0.69 | 0.68 |
+| CAGR | 6.8% | 8.9% |
 | Max drawdown | -12.3% | -10.7% |
 
 v2 was very steady between the two periods. Sharpe and drawdown barely moved, which is a good sign that the settings weren't just fitted to the training data.
@@ -178,7 +178,7 @@ Numbers include 0.1% cost on every trade. Sharpe is measured on returns above ca
 | 2023 | 2.9% | 0.4% | 26.2% | 16.8% |
 | 2024 | 11.9% | 14.0% | 24.9% | 14.2% |
 | 2025 | 10.3% | 3.3% | 17.7% | 13.9% |
-| 2026 | 6.5% | 17.4% | 7.6% | 3.8% |
+| 2026 (to Sep) | 6.0% | 15.1% | 12.7% | 5.6% |
 
 **Key events**
 

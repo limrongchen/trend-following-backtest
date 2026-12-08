@@ -21,10 +21,10 @@ Note: the test period was seen by v1 first, so v2's test is not fully out-of-sam
 |               |   Sharpe |   CAGR % |   Vol % |   MaxDD % |
 |:--------------|---------:|---------:|--------:|----------:|
 | v1 Sectors    |     0.6  |     11.2 |    15.1 |     -20.5 |
-| v2 Sec+hedge  |     0.67 |      8.7 |     9.3 |     -10.7 |
-| Dual momentum |     0.96 |     13.7 |    11.4 |     -12.8 |
-| SPY           |     0.74 |     16.1 |    19.3 |     -33.7 |
-| 60/40         |     0.67 |     10.1 |    11.5 |     -21.2 |
+| v2 Sec+hedge  |     0.68 |      8.9 |     9.3 |     -10.7 |
+| Dual momentum |     1.07 |     14.9 |    11.1 |     -12.8 |
+| SPY           |     0.79 |     17.2 |    19.2 |     -33.7 |
+| 60/40         |     0.71 |     10.7 |    11.5 |     -21.2 |
 
 
 ## A. Full 2008-2026
@@ -32,10 +32,10 @@ Note: the test period was seen by v1 first, so v2's test is not fully out-of-sam
 |               |   Sharpe |   CAGR % |   Vol % |   MaxDD % |
 |:--------------|---------:|---------:|--------:|----------:|
 | v1 Sectors    |     0.54 |      8.5 |    14.8 |     -21   |
-| v2 Sec+hedge  |     0.68 |      7.6 |     9.5 |     -12.3 |
-| Dual momentum |     0.78 |      9.5 |    10.7 |     -14.1 |
-| SPY           |     0.58 |     11.4 |    19.7 |     -50.7 |
-| 60/40         |     0.66 |      8.3 |    11.1 |     -30.4 |
+| v2 Sec+hedge  |     0.69 |      7.7 |     9.5 |     -12.3 |
+| Dual momentum |     0.83 |      9.9 |    10.6 |     -14.1 |
+| SPY           |     0.6  |     11.8 |    19.7 |     -50.7 |
+| 60/40         |     0.67 |      8.5 |    11.1 |     -30.4 |
 
 
 ## B. Return in each event (%)
@@ -53,10 +53,10 @@ Note: the test period was seen by v1 first, so v2's test is not fully out-of-sam
 
 |                  |   v1 all months |   v2 all months |   v1 in 2008 crash |   v2 in 2008 crash |   v1 in 2022 |   v2 in 2022 |
 |:-----------------|----------------:|----------------:|-------------------:|-------------------:|-------------:|-------------:|
-| Stocks (sectors) |              92 |              67 |                  7 |                  3 |           83 |           53 |
+| Stocks (sectors) |              91 |              67 |                  7 |                  3 |           83 |           53 |
 | Bonds (TLT, IEF) |               0 |               9 |                  0 |                 20 |            0 |            0 |
 | Gold (GLD)       |               0 |               6 |                  0 |                  3 |            0 |            3 |
-| Cash (BIL)       |               8 |              18 |                 93 |                 74 |           17 |           43 |
+| Cash (BIL)       |               9 |              18 |                 93 |                 74 |           17 |           43 |
 
 
 Months spent 100% in cash: v1 8, v2 0

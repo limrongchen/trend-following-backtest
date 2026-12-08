@@ -24,7 +24,7 @@ The plateau was the whole 12-month column, middle: **12 months, 12%**. That's ex
 | 6A. Long/short | 0.18 | 2.5% | -64.7% |
 | US stock market | **0.85** | **16.9%** | -24.8% |
 
-Volatility scaling still helped a lot (drawdown -64.7% down to -23.1%), but stock momentum itself was weak in these years. So on a fair comparison this strategy lost to the market, and to my dual momentum (0.96 on 2019-2026). The market Sharpe here (0.85) is higher than SPY's 0.74 on my front page because this is Ken French's whole US market with monthly data, not SPY with daily data, so the two numbers aren't directly comparable.
+Volatility scaling still helped a lot (drawdown -64.7% down to -23.1%), but stock momentum itself was weak in these years. So on a fair comparison this strategy lost to the market, and to my dual momentum (1.07 on the same months). The market Sharpe here (0.85) is higher than SPY's 0.79 on my front page because this is Ken French's whole US market with monthly data, not SPY with daily data, so the two numbers aren't directly comparable.
 
 ## Long run: 100 years
 

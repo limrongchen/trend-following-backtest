@@ -10,7 +10,7 @@ import yfinance as yf
 
 # so this file can find config.py one folder up
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from config import (TICKERS, START_DATE, DATA_FILE, SECTOR_TICKERS, SECTOR_DATA_FILE, DAA_TICKERS, DAA_DATA_FILE,
+from config import (TICKERS, START_DATE, DATA_END, DATA_FILE, SECTOR_TICKERS, SECTOR_DATA_FILE, DAA_TICKERS, DAA_DATA_FILE,
                     HAA_TICKERS, HAA_DATA_FILE)
 
 
@@ -31,7 +31,7 @@ def download_prices(tickers, tries=3, pause=3):
             print(f"  {t}: no data (attempt {attempt}), waiting {pause * 5} seconds...")
             time.sleep(pause * 5)
         time.sleep(pause)
-    return pd.DataFrame(columns).sort_index()
+    return pd.DataFrame(columns).sort_index().loc[:DATA_END]      # same end date for everything
 
 
 def report(prices, tickers):

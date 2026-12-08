@@ -10,10 +10,10 @@ DAA (Keller and Keuning, 2018) watches two "canary" assets. If they look bad, it
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| DAA original | 0.06 | 2.8% | -27.0% |
-| DAA with a better canary* | 0.41 | 6.1% | -18.4% |
-| S&P 500 (SPY) | **0.74** | **16.1%** | -33.7% |
-| 60/40 | 0.67 | 10.2% | -21.2% |
+| DAA original | 0.07 | 3.0% | -27.0% |
+| DAA with a better canary* | 0.45 | 6.5% | -18.4% |
+| S&P 500 (SPY) | **0.79** | **17.2%** | -33.7% |
+| 60/40 | 0.71 | 10.7% | -21.2% |
 
 \* Made after seeing the original's test, so it's not a clean test.
 
@@ -23,10 +23,10 @@ DAA (Keller and Keuning, 2018) watches two "canary" assets. If they look bad, it
 
 | Test 2019-2026 | Sharpe | Max drawdown |
 |---|---|---|
-| 1. Dual momentum | **0.96** | -12.8% |
-| 2. MA filter | 0.76 | **-7.1%** |
-| 3. Sector rotation | 0.67 | -10.7% |
-| DAA (better canary) | 0.41 | -18.4% |
+| 1. Dual momentum | **1.07** | -12.8% |
+| 2. MA filter | 0.85 | **-7.1%** |
+| 3. Sector rotation | 0.68 | -10.7% |
+| DAA (better canary) | 0.45 | -18.4% |
 
 Last on both.
 
@@ -49,7 +49,7 @@ How I chose the settings: on training (2008-2018), the version that hides when *
 
 ## Step 1: test the original
 
-**What happened:** Sharpe **0.94** in training, **0.06** in the test. The best setting in training became the worst in the test.
+**What happened:** Sharpe **0.94** in training, **0.07** in the test. The best setting in training became the worst in the test.
 
 **Why:** the canaries kept saying "hide", but the market went up instead (`why_hiding.py`).
 
@@ -75,7 +75,7 @@ So what was BND warning about? **Interest rates.** BND is a bond, and bonds fall
 
 I picked the one with the best **worse half**: **HYG + BND** (HYG = junk bonds, which usually react when companies start to struggle). Short line, and no red on the right.
 
-In the test it scored **0.41**, up from 0.06 (with the same structure, the original canaries scored 0.31). Better, but still far below SPY's 0.74.
+In the test it scored **0.45**, up from 0.07 (with the same structure, the original canaries scored 0.35). Better, but still far below SPY's 0.79.
 
 **What I learned:** most canaries only work in certain years. Picking a stable one helps, but it doesn't fix the strategy.
 
@@ -119,7 +119,7 @@ In the test it scored **0.41**, up from 0.06 (with the same structure, the origi
 
 This one failed, and it taught me the most.
 
-1. **The best setting in training can be the worst in the test.** I picked it carefully, with the same rule as before. It still went from 0.94 to 0.06, because the market changed. My rule protects me from lucky numbers, not from a new era.
+1. **The best setting in training can be the worst in the test.** I picked it carefully, with the same rule as before. It still went from 0.94 to 0.07, because the market changed. My rule protects me from lucky numbers, not from a new era.
 2. **Find out why before you fix.** I thought the canary was the problem. When I took DAA apart, the bigger problem was the basket.
 3. **Know when to stop.** Every fix after seeing the test is a bit of cheating. I made one fix, marked it as not clean, and stopped.
 

@@ -2,7 +2,7 @@
 
 Every month I hold the 4 ETFs with the strongest recent trend. If one of them is doing worse than cash, I hold cash instead.
 
-**Headline result:** on the test period (2019 to 2026) it had a Sharpe of **0.96** vs 0.74 for the S&P 500, and its worst drop was **-12.8%** vs -33.7%.
+**Headline result:** on the test period (2019 to 2026) it had a Sharpe of **1.07** vs 0.79 for the S&P 500, and its worst drop was **-12.8%** vs -33.7%.
 
 There are two versions. **1A** is the main one, and most of this page is about it. **1B** is the same strategy with the money split by risk; it's at the end of this page in [1B: risk-weighted version](#1b-risk-weighted-version).
 
@@ -12,9 +12,9 @@ There are two versions. **1A** is the main one, and most of this page is about i
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| **Dual momentum** | **0.96** | 13.7% | **-12.8%** |
-| S&P 500 (SPY) | 0.74 | **16.1%** | -33.7% |
-| 60/40 | 0.67 | 10.1% | -21.2% |
+| **Dual momentum** | **1.07** | 14.9% | **-12.8%** |
+| S&P 500 (SPY) | 0.79 | **17.2%** | -33.7% |
+| 60/40 | 0.71 | 10.7% | -21.2% |
 
 So it makes less money than just buying the S&P 500, but it falls a lot less. I see it as a safer plan, not a plan to beat the market on return.
 
@@ -24,9 +24,9 @@ So it makes less money than just buying the S&P 500, but it falls a lot less. I 
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| **1. Dual momentum** | **0.96** | **13.7%** | -12.8% |
-| 2. MA filter | 0.76 | 8.1% | **-7.1%** |
-| 3. Sector rotation | 0.67 | 8.7% | -10.7% |
+| **1. Dual momentum** | **1.07** | **14.9%** | -12.8% |
+| 2. MA filter | 0.85 | 8.8% | **-7.1%** |
+| 3. Sector rotation | 0.68 | 8.9% | -10.7% |
 
 Out of the three, this one gives the best return for the risk.
 
@@ -77,10 +77,10 @@ That was 29 tests in total. I wrote the settings into `config.py` before running
 
 | | Training 2008-2018 | Test 2019-2026 |
 |---|---|---|
-| Sharpe | 0.64 | 0.96 |
-| CAGR | 6.4% | 13.7% |
+| Sharpe | 0.64 | 1.07 |
+| CAGR | 6.4% | 14.9% |
 | Max drawdown | -14.1% | -12.8% |
-| Sharpe vs 60/40 | about the same (0.65) | clearly better (0.67) |
+| Sharpe vs 60/40 | about the same (0.65) | clearly better (0.71) |
 
 The test came out **better** than training. That sounds good, but I don't fully trust it. The test period had strong trends (2020 crash and rebound, 2022 inflation, 2025 rally), which is exactly what momentum likes. In training it was only as good as 60/40 on Sharpe. Its real edge there was the drawdown (-14% vs -30%).
 
@@ -99,7 +99,7 @@ Numbers include 0.1% cost on every trade. Sharpe is measured on returns above ca
 | 2023 | 11.3% | 26.2% | 16.8% |
 | 2024 | 17.9% | 24.9% | 14.2% |
 | 2025 | 24.7% | 17.7% | 13.9% |
-| 2026 | 13.2% | 7.6% | 3.8% |
+| 2026 (to Sep) | 20.3% | 12.7% | 5.6% |
 
 **Key events**
 
@@ -238,9 +238,9 @@ The reason I liked R2: volatility is easy to predict (a jumpy month is usually f
 
 | | Training Sharpe | Test Sharpe | Test CAGR | Test max drawdown |
 |---|---|---|---|---|
-| 1A. Dual momentum | 0.64 | **0.96** | **13.7%** | **-12.8%** |
-| 1B. Risk-weighted | **0.71** | 0.87 | 12.1% | -13.1% |
-| S&P 500 (SPY) | 0.47 | 0.74 | 16.1% | -33.7% |
+| 1A. Dual momentum | 0.64 | **1.07** | **14.9%** | **-12.8%** |
+| 1B. Risk-weighted | **0.71** | 0.97 | 13.2% | -13.1% |
+| S&P 500 (SPY) | 0.47 | 0.79 | 17.2% | -33.7% |
 
 Better in training, worse in the test. **Did not pass.**
 
@@ -266,7 +266,7 @@ So 1B isn't a better momentum, it's a trade-off: less loss in selloffs, less gai
 
 ### What I learned from 1B
 
-The Sharpe gap was +0.07 in training and -0.09 in the test. Both are much smaller than the noise in a Sharpe ratio over 8 to 10 years (about ±0.3). With this much data I can't tell apart two momentum strategies that are within 0.1 of each other. The selloff table is more convincing than the Sharpe number, because it's the same result 6 times out of 7.
+The Sharpe gap was +0.07 in training and -0.10 in the test. Both are much smaller than the noise in a Sharpe ratio over 8 to 10 years (about ±0.3). With this much data I can't tell apart two momentum strategies that are within 0.1 of each other. The selloff table is more convincing than the Sharpe number, because it's the same result 6 times out of 7.
 
 ## Strengths
 

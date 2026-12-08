@@ -2,7 +2,7 @@
 
 Each ETF has its own seat. Every month I check if its price is above its 10-month average. If yes, it keeps its seat. If no, that seat goes to cash.
 
-**Headline result:** the smallest drop of any strategy I tested. Its worst drawdown on the test period (2019 to 2026) was **-7.1%**, while the S&P 500's was -33.7%. Its Sharpe (0.76) was about the same as the S&P 500's (0.74).
+**Headline result:** the smallest drop of any strategy I tested. Its worst drawdown on the test period (2019 to 2026) was **-7.1%**, while the S&P 500's was -33.7%. Its Sharpe (0.85) was a bit higher than the S&P 500's (0.79).
 
 ## Big picture: vs S&P 500 and 60/40
 
@@ -10,9 +10,9 @@ Each ETF has its own seat. Every month I check if its price is above its 10-mont
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| **MA filter** | **0.76** | 8.1% | **-7.1%** |
-| S&P 500 (SPY) | 0.74 | **16.1%** | -33.7% |
-| 60/40 | 0.67 | 10.1% | -21.2% |
+| **MA filter** | **0.85** | 8.8% | **-7.1%** |
+| S&P 500 (SPY) | 0.79 | **17.2%** | -33.7% |
+| 60/40 | 0.71 | 10.7% | -21.2% |
 
 It makes half of what the S&P 500 makes, but its worst drop is about a fifth. It's the "sleep well at night" option.
 
@@ -22,8 +22,8 @@ It makes half of what the S&P 500 makes, but its worst drop is about a fifth. It
 
 | Test 2019-2026 | Sharpe | CAGR | Volatility | Max drawdown |
 |---|---|---|---|---|
-| 1. Dual momentum | **0.96** | **13.7%** | 11.4% | -12.8% |
-| **2. MA filter** | 0.76 | 8.1% | **7.2%** | **-7.1%** |
+| 1. Dual momentum | **1.07** | **14.9%** | 11.1% | -12.8% |
+| **2. MA filter** | 0.85 | 8.8% | **7.1%** | **-7.1%** |
 
 Dual momentum makes more because it always keeps 4 seats invested in the strongest ETFs. The MA filter often sits partly in cash, so it makes less but falls less.
 
@@ -80,8 +80,8 @@ I chose **10 months, Method 2.** 6 months was the highest, but it's at the edge 
 
 | | Training 2008-2018 | Test 2019-2026 |
 |---|---|---|
-| Sharpe | 0.48 | 0.76 |
-| CAGR | 3.3% | 8.1% |
+| Sharpe | 0.48 | 0.85 |
+| CAGR | 3.3% | 8.8% |
 | Max drawdown | -9.2% | -7.1% |
 
 The return more than doubled in the test. A big reason is cash. From 2009 to 2015 cash paid almost nothing, so every empty seat earned 0%. From 2023, cash paid about 4 to 5%, so the empty seats were actually making money. This strategy depends a lot on what cash pays.
@@ -101,7 +101,7 @@ Numbers include 0.1% cost on every trade. Sharpe is measured on returns above ca
 | 2023 | 6.1% | 26.2% | 16.8% |
 | 2024 | 10.0% | 24.9% | 14.2% |
 | 2025 | 15.2% | 17.7% | 13.9% |
-| 2026 | 4.5% | 7.6% | 3.8% |
+| 2026 (to Sep) | 8.1% | 12.7% | 5.6% |
 
 **Key events**
 

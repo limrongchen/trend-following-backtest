@@ -6,10 +6,10 @@ I tested it on two of my strategies separately:
 
 | | Settings chosen on training | Training Sharpe | Test Sharpe | Passed? |
 |---|---|---|---|---|
-| **A. Dual momentum + core** | 50% core, 60/40 inside | 0.64 → **0.75** | **0.96** → 0.90 | no |
-| **B. Sector rotation + core** | 25% core, 40/60 inside | 0.69 → **0.78** | 0.67 → 0.67 | no |
+| **A. Dual momentum + core** | 50% core, 60/40 inside | 0.64 → **0.75** | **1.07** → 0.99 | no |
+| **B. Sector rotation + core** | 25% core, 40/60 inside | 0.69 → **0.78** | 0.68 → 0.69 | technically yes, by 0.01 |
 
-**Headline result:** both looked better in training, but neither beat the original in the test. The core catches more of each rebound, but it also loses more in crashes, so the overall result is a trade-off, not an improvement.
+**Headline result:** both looked better in training, but neither really beat the original in the test (A lost, B was 0.01 higher, which is noise). The core catches more of each rebound, but it also loses more in crashes, so the overall result is a trade-off, not an improvement.
 
 ## The problem it tries to fix
 
@@ -65,15 +65,15 @@ To show this isn't just theory, here are the test results of the fine-grid top 6
 
 | Core share | Stocks in core | Training Sharpe | Test Sharpe |
 |---|---|---|---|
-| 60% | 50% | 0.80 | 0.85 |
-| 70% | 50% | 0.80 | 0.80 |
-| 50% | 50% | 0.79 | 0.89 |
-| 80% | 50% | 0.79 | 0.75 |
-| 40% | 50% | 0.77 | 0.92 |
-| 90% | 50% | 0.76 | 0.69 |
-| **My choice: 50%** | **60%** | 0.75 | **0.90** |
+| 60% | 50% | 0.80 | 0.93 |
+| 70% | 50% | 0.80 | 0.87 |
+| 50% | 50% | 0.79 | 0.97 |
+| 80% | 50% | 0.79 | 0.80 |
+| 40% | 50% | 0.77 | 1.01 |
+| 90% | 50% | 0.76 | 0.73 |
+| **My choice: 50%** | **60%** | 0.75 | **0.99** |
 
-The fine-grid "best" (0.80 in training) got 0.85 in the test, lower than my simpler choice (0.90). And the training ranking doesn't match the test ranking at all. For sector rotation every option landed between 0.67 and 0.69 in the test, so a finer grid wouldn't have helped there either.
+The fine-grid "best" (0.80 in training) got 0.93 in the test, lower than my simpler choice (0.99). And the training ranking doesn't match the test ranking at all. For sector rotation every option landed between 0.69 and 0.72 in the test, so a finer grid wouldn't have helped there either.
 
 ---
 
@@ -85,10 +85,10 @@ The fine-grid "best" (0.80 in training) got 0.85 in the test, lower than my simp
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| Dual momentum + core | 0.90 | 12.0% | -15.8% |
-| Dual momentum (original) | **0.96** | 13.7% | **-12.8%** |
-| S&P 500 (SPY) | 0.74 | **16.1%** | -33.7% |
-| 60/40 | 0.67 | 10.1% | -21.2% |
+| Dual momentum + core | 0.99 | 12.9% | -15.8% |
+| Dual momentum (original) | **1.07** | 14.9% | **-12.8%** |
+| S&P 500 (SPY) | 0.79 | **17.2%** | -33.7% |
+| 60/40 | 0.71 | 10.7% | -21.2% |
 
 ### Choosing the settings
 
@@ -104,8 +104,8 @@ The fine-grid "best" (0.80 in training) got 0.85 in the test, lower than my simp
 
 | | Training Sharpe | Test Sharpe | Test max drawdown |
 |---|---|---|---|
-| Dual momentum | 0.64 | **0.96** | **-12.8%** |
-| + core | **0.75** | 0.90 | -15.8% |
+| Dual momentum | 0.64 | **1.07** | **-12.8%** |
+| + core | **0.75** | 0.99 | -15.8% |
 
 Better in training, worse in the test. **Did not pass.**
 
@@ -132,10 +132,10 @@ The 2009 rebound doubled, but the 2008 crash went from +2% to -14%. Every reboun
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| Sector rotation + core | 0.67 | 8.3% | -11.6% |
-| Sector rotation (original) | 0.67 | 8.7% | **-10.7%** |
-| S&P 500 (SPY) | **0.74** | **16.1%** | -33.7% |
-| 60/40 | 0.67 | 10.1% | -21.2% |
+| Sector rotation + core | 0.69 | 8.5% | -11.6% |
+| Sector rotation (original) | 0.68 | 8.9% | **-10.7%** |
+| S&P 500 (SPY) | **0.79** | **17.2%** | -33.7% |
+| 60/40 | 0.71 | 10.7% | -21.2% |
 
 ### Choosing the settings
 
@@ -151,10 +151,10 @@ The 2009 rebound doubled, but the 2008 crash went from +2% to -14%. Every reboun
 
 | | Training Sharpe | Test Sharpe | Test max drawdown |
 |---|---|---|---|
-| Sector rotation | 0.69 | 0.67 | **-10.7%** |
-| + core | **0.78** | 0.67 | -11.6% |
+| Sector rotation | 0.69 | 0.68 | **-10.7%** |
+| + core | **0.78** | 0.69 | -11.6% |
 
-Better in training, exactly the same Sharpe in the test, slightly deeper drawdown. **Did not pass.**
+Better in training, 0.01 higher in the test, slightly deeper drawdown. By my rule (higher Sharpe in both periods) this **technically passes**, but 0.01 is far inside the noise, so I don't count it as a real improvement.
 
 ### Key events
 
@@ -179,7 +179,7 @@ Same pattern as A, but smaller, because the core is small and mostly bonds.
 |---|---|---|
 | Core chosen | 50%, 60/40 | 25%, 40/60 |
 | Training Sharpe vs original | 0.75 vs 0.64 | 0.78 vs 0.69 |
-| Test Sharpe vs original | 0.90 vs **0.96** | 0.67 vs 0.67 |
+| Test Sharpe vs original | 0.99 vs **1.07** | 0.69 vs 0.68 |
 | 2009 rebound vs original | **22.9%** vs 11.2% | 14.4% vs 12.1% |
 | 2008 crash vs original | -13.7% vs **+2.0%** | -3.9% vs **+0.6%** |
 

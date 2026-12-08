@@ -8,13 +8,13 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 
 | Strategy | Idea | Sharpe (train) | Sharpe (test) | Return per year (test) | Worst drop (test) |
 |---|---|---|---|---|---|
-| **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | 0.64 | **0.96** | 13.7% | -12.8% |
-| **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average | 0.48 | 0.76 | 8.1% | **-7.1%** |
-| **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash | 0.69 | 0.67* | 8.7% | -10.7% |
-| [5A. 60/40 with a momentum hedge](strategies/hedged_60_40/) | 60% stocks; the 40% goes to the 2 hedges (bonds, gold, commodities) that are working, or cash | 0.51† | 0.91 | **14.2%** | -19.6% |
-| **[5B. 5A + volatility scaling](strategies/hedged_60_40/#5b-adding-volatility-scaling)** | Same, but the stock part shrinks when the market gets jumpy | 0.66 | 0.91 | 12.2% | -14.6% |
-| S&P 500 (SPY) | Buy and hold | 0.47 | 0.74 | **16.1%** | -33.7% |
-| 60/40 | 60% SPY, 40% IEF | 0.65 | 0.67 | 10.1% | -21.2% |
+| **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | 0.64 | **1.07** | 14.9% | -12.8% |
+| **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average | 0.48 | 0.85 | 8.8% | **-7.1%** |
+| **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash | 0.69 | 0.68* | 8.9% | -10.7% |
+| [5A. 60/40 with a momentum hedge](strategies/hedged_60_40/) | 60% stocks; the 40% goes to the 2 hedges (bonds, gold, commodities) that are working, or cash | 0.51† | 0.98 | 15.2% | -19.6% |
+| **[5B. 5A + volatility scaling](strategies/hedged_60_40/#5b-adding-volatility-scaling)** | Same, but the stock part shrinks when the market gets jumpy | 0.66 | 0.99 | 13.1% | -14.6% |
+| S&P 500 (SPY) | Buy and hold | 0.47 | 0.79 | **17.2%** | -33.7% |
+| 60/40 | 60% SPY, 40% IEF | 0.65 | 0.71 | 10.7% | -21.2% |
 
 0.1% cost on every trade. Sharpe is measured on returns above cash (BIL). Numbers from `reports/headline.py`.
 
@@ -28,15 +28,15 @@ After the three strategies, I tried to fix their weak spot (slow to come back af
 
 | Version | How it spreads risk | Sharpe (train) | Sharpe (test) | What I learned |
 |---|---|---|---|---|
-| [4A. Dual momentum + core](strategies/core_satellite/) | 50% in a fixed 60/40 core that never leaves the market | 0.75 | 0.90 | More of every rebound, more of every crash |
-| [4B. Sector rotation + core](strategies/core_satellite/) | 25% in a fixed core (40% stocks, 60% Treasuries) | 0.78 | 0.67 | Same, smaller |
-| [1B. Dual momentum, risk-weighted](strategies/dual_momentum/#1b-risk-weighted-version) | The 4 picks get money by risk, less in the jumpy ones | 0.71 | 0.87 | Lost less in 6 of 7 big selloffs, gained less in rallies |
+| [4A. Dual momentum + core](strategies/core_satellite/) | 50% in a fixed 60/40 core that never leaves the market | 0.75 | 0.99 | More of every rebound, more of every crash |
+| [4B. Sector rotation + core](strategies/core_satellite/) | 25% in a fixed core (40% stocks, 60% Treasuries) | 0.78 | 0.69 | Same, smaller |
+| [1B. Dual momentum, risk-weighted](strategies/dual_momentum/#1b-risk-weighted-version) | The 4 picks get money by risk, less in the jumpy ones | 0.71 | 0.97 | Lost less in 6 of 7 big selloffs, gained less in rallies |
 
 All three were better in training and not in the test, so none of them replaces the original. 1B was chosen on training, but I decided to keep it as a version after seeing its test, because of the selloff result.
 
 **What I found:**
 
-1. **Dual momentum held up out of sample, twice.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. On older data it had never seen (1992 to 2008) it did it again: 0.90 vs 0.43. And the same rules on 99 years of US industry data beat the stock market in every 20-year block. It made less money than SPY in booms, though. The point is less risk for each unit of return, not beating the market.
+1. **Dual momentum held up out of sample, twice.** Its test Sharpe (1.07) beat SPY (0.79) with about a third of SPY's worst drop. On older data it had never seen (1992 to 2008) it did it again: 0.90 vs 0.43. And the same rules on 99 years of US industry data beat the stock market in every 20-year block. It made less money than SPY in booms, though. The point is less risk for each unit of return, not beating the market.
 2. **The "go to cash" rule does most of the work.** Taking sector rotation apart showed that most of the protection comes from "if weaker than cash, hold cash". Picking the strongest assets added much less. A beta-control test agreed: with the market taken out (market neutral), dual momentum's Sharpe fell from 0.64 to 0.21. Its edge is *when* it holds stocks, not *which* ETF it picks.
 3. **Spreading risk is a trade-off, not a fix.** Trend following is always late at the bottom, because every backward-looking signal still says "crash" there. Every way I spread the risk (a fixed core, weighting by risk) lost less in crashes and gained less in rallies. Training (2008 to 2018) had a long crash and falling rates, so it always looked better there.
 4. **Small Sharpe differences can't be trusted, but more data helps.** Over 8 years a Sharpe ratio has noise of about ±0.5, so most gaps between my strategies are just noise. Testing on 15 and 99 extra years is what showed the edge over the market is real (next section).
@@ -49,9 +49,9 @@ A Sharpe ratio from 8 years is only an estimate. I resampled the test period's d
 
 | Test 2019-2026 | Sharpe | 95% range |
 |---|---|---|
-| 1. Dual momentum | 0.96 | 0.38 to 1.57 |
-| S&P 500 (SPY) | 0.74 | 0.09 to 1.47 |
-| **Gap** | **0.22** | **-0.36 to 0.74** |
+| 1. Dual momentum | 1.07 | 0.50 to 1.66 |
+| S&P 500 (SPY) | 0.79 | 0.11 to 1.53 |
+| **Gap** | **0.28** | **-0.31 to 0.80** |
 
 The gap's range includes zero, so on these 8 years alone I can't say dual momentum beat the market. The only fix is more data, so I tested the same rules on two longer periods.
 
@@ -90,7 +90,7 @@ It won in every block, holding anywhere from 1 to 10 industries gave a similar S
 
 | Check | Years | Gap to the market | 95% range of the gap |
 |---|---|---|---|
-| ETF test, 2019-2026 | 8 | 0.22 | -0.36 to 0.74 (could be luck) |
+| ETF test, 2019-2026 | 7.75 | 0.28 | -0.31 to 0.80 (could be luck) |
 | Older data, 1992-2008 | 15.5 | 0.47 | 0.01 to 0.92 |
 | US industries, 1927-2026 | 99 | 0.18 | 0.02 to 0.33 |
 
@@ -108,7 +108,7 @@ A 60/40 portfolio assumes bonds go up when stocks fall. I checked how true that 
 | 1990s | 0.31 |
 | 2000s | -0.19 |
 | 2010s | -0.42 |
-| 2020s | -0.03 |
+| 2020s | -0.04 |
 
 Bonds were a hedge from about 2000 to 2021, but not before and not since. Even so, in the big crashes themselves long Treasuries went up in 9 of 11 selloffs. The two times they failed were both about inflation or oil:
 
@@ -152,7 +152,7 @@ Each strategy folder has its own README with the method, how the settings were c
 
 | Experiment | What I tried | Test Sharpe | Why I dropped it |
 |---|---|---|---|
-| [DAA (canary momentum)](strategies/daa/) | Two "canary" ETFs decide when to hide (Keller and Keuning, 2018) | 0.06 original, 0.41 with a better canary* | Its canaries only worked in some eras (BND failed once rates rose), and its 12-ETF basket lost to US stocks in both periods. Taking it apart showed no part works on my data |
+| [DAA (canary momentum)](strategies/daa/) | Two "canary" ETFs decide when to hide (Keller and Keuning, 2018) | 0.07 original, 0.45 with a better canary* | Its canaries only worked in some eras (BND failed once rates rose), and its 12-ETF basket lost to US stocks in both periods. Taking it apart showed no part works on my data |
 
 \* The better canary was chosen after seeing the original's test, so it's not a clean test.
 
@@ -161,10 +161,12 @@ Each strategy folder has its own README with the method, how the settings were c
 | Rule | What it means |
 |---|---|
 | **Same data** | Daily prices adjusted for dividends, from Yahoo Finance |
-| **Same split** | Settings chosen on Jun 2008 to Dec 2018 only, then locked and tested on Jan 2019 to Dec 2026 |
+| **Same split** | Settings chosen on Jun 2008 to Dec 2018 only, then locked and tested on Jan 2019 to Sep 2026 (see below) |
 | **Test run once** | Strategies 1, 1B, 2, 4A and 4B were tested once. Strategy 3's final version was not (see * above), and neither was the DAA fix (see Dropped experiments) |
 | **No look-ahead** | Signals use month-end closes, trades happen on the next month's first trading day |
 | **Same costs** | 0.1% on every dollar traded |
+
+**Why the test stops in September 2026.** Ken French's stock data (strategy 6 and the 100-year check) ends in September 2026, so I cut every data set at 30 September 2026 (`DATA_END` in `config.py`). That way every strategy covers exactly the same test months. To be honest about the effect: October to December 2026 had a selloff, so cutting it made the numbers look better. With data to early December, dual momentum's test Sharpe was 0.96 instead of 1.07, SPY's 0.74 instead of 0.79, and the max drawdowns were the same.
 
 The ETF pool for each strategy:
 

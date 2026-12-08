@@ -4,7 +4,7 @@ Two versions. **5A** is the 60/40 with a momentum hedge (most of this page). **5
 
 60% in US stocks all the time, like a normal 60/40. But the other 40% isn't always bonds: every month it goes to the 2 hedges that are working right now, out of long Treasuries, mid Treasuries, gold and commodities. If a hedge can't beat cash, that part sits in cash.
 
-**Headline result:** it lost to a plain 60/40 in training (Sharpe 0.51 vs 0.65, 2008-2018) but beat it in the test (0.91 vs 0.67, 2019-2026) and on older data (0.61 vs 0.52, 1992-2008). Its best moment was 2022, when bonds fell with stocks: -13.1% vs -20.7%.
+**Headline result:** it lost to a plain 60/40 in training (Sharpe 0.51 vs 0.65, 2008-2018) but beat it in the test (0.98 vs 0.71, 2019-2026) and on older data (0.61 vs 0.52, 1992-2008). Its best moment was 2022, when bonds fell with stocks: -13.1% vs -20.7%.
 
 ## Big picture: vs S&P 500 and 60/40
 
@@ -12,9 +12,9 @@ Two versions. **5A** is the 60/40 with a momentum hedge (most of this page). **5
 
 | Sharpe | 1992-2008 | 2008-2018 | 2019-2026 |
 |---|---|---|---|
-| **5. 60% stocks + momentum hedge** | **0.61** | 0.51 | **0.91** |
-| 60/40 (fixed bonds) | 0.52 | **0.65** | 0.67 |
-| S&P 500 | 0.43 | 0.47 | 0.74 |
+| **5. 60% stocks + momentum hedge** | **0.61** | 0.51 | **0.98** |
+| 60/40 (fixed bonds) | 0.52 | **0.65** | 0.71 |
+| S&P 500 | 0.43 | 0.47 | 0.79 |
 
 The 1992-2008 period uses index funds as stand-ins for the ETFs and has no gold (no data that far back). It's the same data I used to check strategy 1, and I had never looked at it before that.
 
@@ -22,10 +22,10 @@ The 1992-2008 period uses index funds as stand-ins for the ETFs and has no gold 
 
 | 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| 1. Dual momentum | **0.96** | 13.7% | **-12.8%** |
-| **5. 60% stocks + momentum hedge** | 0.91 | **14.2%** | -19.6% |
-| 2. MA filter | 0.76 | 8.1% | -7.1% |
-| 3. Sector rotation | 0.67 | 8.7% | -10.7% |
+| 1. Dual momentum | **1.07** | 14.9% | **-12.8%** |
+| **5. 60% stocks + momentum hedge** | 0.98 | **15.2%** | -19.6% |
+| 2. MA filter | 0.85 | 8.8% | -7.1% |
+| 3. Sector rotation | 0.68 | 8.9% | -10.7% |
 
 It's a different kind of strategy from 1, 2 and 3. Those can leave the stock market completely. This one always keeps 60% in stocks, so it's for someone who wants to stay invested and only make the bond part smarter.
 
@@ -70,7 +70,7 @@ All four are within 0.05 of each other, which is way inside the noise, so I took
 
 The important thing in this table: **every setting lost to the plain 60/40 in training.** 2008 to 2018 had falling rates, so bonds were the best hedge almost the whole time, and switching away from them only cost money. With my other strategies, losing to the benchmark in training would have stopped me from running the test. Here I had already seen the test results before adding this training step (my first version fixed top 2 without testing 1, 3 or 4), so I'm keeping it, but as a trade-off, not as a better 60/40.
 
-**What I also tried: picking hedges by correlation (H2).** "Which hedge is working" could also mean "which one doesn't move with stocks". So I locked a second version at the same time: hold the 2 hedges with the lowest correlation to SPY over the last 3 months. It made almost no difference (Sharpe 0.49, 0.69, 0.64 vs 60/40's 0.52, 0.65, 0.67), because for most of the last 20 years the asset least correlated with stocks was bonds. So it mostly just held bonds.
+**What I also tried: picking hedges by correlation (H2).** "Which hedge is working" could also mean "which one doesn't move with stocks". So I locked a second version at the same time: hold the 2 hedges with the lowest correlation to SPY over the last 3 months. It made almost no difference (Sharpe 0.49, 0.69, 0.73 vs 60/40's 0.52, 0.65, 0.71), because for most of the last 20 years the asset least correlated with stocks was bonds. So it mostly just held bonds.
 
 To be honest: both versions were fixed before running, but choosing H1 over H2 and making it a strategy happened after I saw all three periods.
 
@@ -78,10 +78,10 @@ To be honest: both versions were fixed before running, but choosing H1 over H2 a
 
 | | Extra check 1992-2008 | Training 2008-2018 | Test 2019-2026 |
 |---|---|---|---|
-| Sharpe, strategy 5 | **0.61** | 0.51 | **0.91** |
-| Sharpe, 60/40 | 0.52 | **0.65** | 0.67 |
-| CAGR, strategy 5 | **10.0%** | 5.9% | **14.2%** |
-| CAGR, 60/40 | 8.8% | **7.0%** | 10.1% |
+| Sharpe, strategy 5 | **0.61** | 0.51 | **0.98** |
+| Sharpe, 60/40 | 0.52 | **0.65** | 0.71 |
+| CAGR, strategy 5 | **10.0%** | 5.9% | **15.2%** |
+| CAGR, 60/40 | 8.8% | **7.0%** | 10.7% |
 | Max drawdown, strategy 5 | -28.8% | -34.2% | **-19.6%** |
 | Max drawdown, 60/40 | **-24.0%** | **-30.4%** | -21.2% |
 
@@ -144,9 +144,9 @@ I wrote the grid and the rule into `config.py` before running: target 10/12/15/1
 
 | Sharpe | Older data 1992-2008 | Training 2008-2018 | Test 2019-2026 |
 |---|---|---|---|
-| **5B. + volatility scaling** | **0.63** | **0.66** | **0.91** |
-| 5A | 0.61 | 0.51 | **0.91** |
-| 60/40 | 0.52 | 0.65 | 0.67 |
+| **5B. + volatility scaling** | **0.63** | **0.66** | **0.99** |
+| 5A | 0.61 | 0.51 | 0.98 |
+| 60/40 | 0.52 | 0.65 | 0.71 |
 
 | Max drawdown | Older data | Training | Test |
 |---|---|---|---|
@@ -154,7 +154,7 @@ I wrote the grid and the rule into `config.py` before running: target 10/12/15/1
 | 5A | -28.8% | -34.2% | -19.6% |
 | 60/40 | **-24.0%** | -30.4% | -21.2% |
 
-5B beat the 60/40 in all three periods, which 5A didn't. In the test its Sharpe was the same as 5A, but with a smaller drop.
+5B beat the 60/40 in all three periods, which 5A didn't. In the test its Sharpe was about the same as 5A (0.99 vs 0.98), but with a smaller drop.
 
 **Selloffs:** 5B lost less than 5A in all 7.
 
@@ -168,7 +168,7 @@ I wrote the grid and the rule into `config.py` before running: target 10/12/15/1
 
 Source: `reports/hedged_60_40/vol_results.md`.
 
-**The cost:** less return in calm bull markets. In the test it made 12.2% a year vs 14.2% for 5A, because it was sometimes in cash when the market went up.
+**The cost:** less return in calm bull markets. In the test it made 13.1% a year vs 15.2% for 5A, because it was sometimes in cash when the market went up.
 
 To be honest about one thing: my run of the test was cut off while saving the chart, after the numbers had been saved. I ran it again only to save the chart, with the same locked settings, and the numbers came out identical.
 
@@ -182,7 +182,7 @@ To be honest about one thing: my run of the test was cut off while saving the ch
 
 - **It doesn't make crashes smaller.** In 2000-02, 2008 and 2020 it lost about the same as a 60/40. The 60% in stocks is the problem: no hedge choice can make up for a big stock loss on 60% of the money. Strategy 1 does much better in crashes because it can sell stocks too.
 - **The hedge follows the past, so it can pick the wrong one.** Before the 2011 euro crisis, commodities and gold had been going up, so it held 37% in them. Commodities then fell 19.7% while Treasuries rose 34.6%, and it lost twice as much as a 60/40.
-- **2019-2026 was helped by gold.** It held 14% gold on average in that period, and gold had a very strong run. Without that, the gap to 60/40 would be smaller.
+- **2019-2026 was helped by gold.** It held 15% gold on average in that period, and gold had a very strong run. Without that, the gap to 60/40 would be smaller.
 - **Lost in 2008-2018.** Falling rates made bonds the best hedge almost the whole time, and switching away from them only cost money.
 
 ## Reflection

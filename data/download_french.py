@@ -14,7 +14,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from config import FRENCH_INDUSTRY_FILE, FRENCH_FACTORS_FILE, FRENCH_MOM_FILE
+from config import FRENCH_INDUSTRY_FILE, FRENCH_FACTORS_FILE, FRENCH_MOM_FILE, DATA_END
 
 BASE = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
 
@@ -39,7 +39,7 @@ def read_monthly(zip_name):
     df = pd.read_csv(io.StringIO("\n".join(rows)), header=None, names=["Date"] + header[1:])
     df["Date"] = pd.to_datetime(df["Date"].astype(str).str.strip(), format="%Y%m") + pd.offsets.MonthEnd(0)
     df = df.set_index("Date").astype(float) / 100        # French gives returns in percent
-    return df
+    return df.loc[:DATA_END]
 
 
 ind = read_monthly("10_Industry_Portfolios_CSV.zip")
