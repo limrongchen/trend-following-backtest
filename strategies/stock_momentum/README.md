@@ -2,9 +2,31 @@
 
 Every month, buy the 10% of US stocks that went up the most over the past year and short the 10% that went down the most. It's market neutral: it doesn't need the market to go up. Two versions: **6A** is the plain long/short, **6B** adds volatility scaling, which cuts the position when it gets jumpy.
 
-**Headline result:** on the test (1976 to 2026), 6B had a Sharpe of **0.71** vs 0.48 for the plain long/short and 0.56 for the stock market, with a worst drop of **-28.9%** vs -80.8% and -50.3%. All before trading costs.
+**Headline result:** on the same periods as my other strategies (pick settings on 2008-2018, test on 2019-2026), 6B had a test Sharpe of only **0.29**, far below the US stock market's 0.85. Over 100 years it looks much better (test 1976-2026: 0.71 vs 0.56), but almost all of that comes from before 2008. All before trading costs.
 
-## Big picture: vs the stock market
+## Same periods as my other strategies
+
+To compare it fairly with strategies 1 to 5, I used the same split: settings chosen on Jun 2008 to Dec 2018, test on Jan 2019 onwards, run once. Same grid and same rule as below.
+
+| Training 2008-2018, Sharpe | 6 months | 12 months |
+|---|---|---|
+| Target 10% | 0.25 | 0.29 |
+| Target 12% | 0.24 | **0.29** |
+| Target 15% | 0.24 | 0.32 |
+| Target 20% | 0.25 | 0.32 |
+| 6A, no scaling | 0.07 | |
+
+The plateau was the whole 12-month column, middle: **12 months, 12%**. That's exactly the same setting the 1927-1975 training picked, so the setting itself is stable.
+
+| Test 2019-2026 | Sharpe | CAGR | Max drawdown |
+|---|---|---|---|
+| **6B. + volatility scaling** | **0.29** | 6.0% | **-23.1%** |
+| 6A. Long/short | 0.18 | 2.5% | -64.7% |
+| US stock market | **0.85** | **16.9%** | -24.8% |
+
+Volatility scaling still helped a lot (drawdown -64.7% down to -23.1%), but stock momentum itself was weak in these years. So on a fair comparison this strategy lost to the market, and to my dual momentum (0.96 on 2019-2026). The market Sharpe here (0.85) is higher than SPY's 0.74 on my front page because this is Ken French's whole US market with monthly data, not SPY with daily data, so the two numbers aren't directly comparable.
+
+## Long run: 100 years
 
 ![Stock momentum long/short](../../reports/stock_momentum/long_short.png)
 
@@ -50,7 +72,7 @@ I wrote everything into `config.py` before downloading the data.
 - The plateau (within 0.05 of the best) was the 12-month column at 10, 12 and 15%. Its middle: **12 months, 12%**.
 - Why it works: momentum crashes happen when the market is very jumpy, right after a big fall, so a volatility rule cuts the position just before the worst months.
 
-## Training vs test
+## Training vs test (100-year split)
 
 | | Training 1927-1975 | Test 1976-2026 |
 |---|---|---|
@@ -98,12 +120,14 @@ Source: `reports/stock_momentum/results.md`.
 ## Limitations
 
 - **No trading costs.** Stock momentum changes a large part of its holdings every month, and shorting costs money too. Real results would be clearly lower. French's data doesn't give me the turnover, so I can't estimate it properly.
-- **Weak since 2008.** Even with scaling, the Sharpe was only 0.29 in 2008-2026, below the stock market's 0.67. Momentum in US stocks has been much weaker in the last 20 years.
+- **Weak since 2008.** On the same periods as my other strategies, the test Sharpe was 0.29 vs the market's 0.85. Momentum in US stocks has been much weaker in the last 20 years, maybe because so many funds now trade it.
 - **I can't trade French's portfolios directly.** They're research portfolios. To trade this I'd need real stock-level data (CRSP, through the NUS Business School database) and would have to handle shorting, borrow fees and costs myself.
 
 ## Reflection
 
 I wanted to see if momentum could work as a real hedge-fund strategy, not only as a way to time the market. With ETFs it couldn't: once the market was taken out, almost nothing was left. With thousands of stocks it can, because there are many more independent bets.
+
+But when I tested it on the same years as my other strategies, it lost clearly to the market. An edge that was strong for 80 years can fade, so a 100-year backtest isn't a promise about the next 10.
 
 The more interesting lesson was the crashes. The plain version lost 88% in 1932 and 74% in 2009, enough to wipe out anyone running it. The same simple idea I used in 5B, hold less when things get jumpy, cut those to about -20%. Across this whole project, **managing how much risk you hold turned out to matter more than finding a better signal.**
 

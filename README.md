@@ -134,13 +134,13 @@ My beta-control test showed that with 7 ETFs, almost nothing is left once the ma
 
 ![Stock momentum long/short](reports/stock_momentum/long_short.png)
 
-| Test 1976-2026 | Sharpe | Max drawdown |
+| Sharpe, before trading costs | Same split as my other strategies (test 2019-2026) | 100-year split (test 1976-2026) |
 |---|---|---|
-| **6B. Long/short + volatility scaling** | **0.71** | **-28.9%** |
-| 6A. Long/short | 0.48 | -80.8% |
-| US stock market | 0.56 | -50.3% |
+| **6B. Long/short + volatility scaling** | 0.29 | **0.71** |
+| 6A. Long/short | 0.18 | 0.48 |
+| US stock market | **0.85** | 0.56 |
 
-The plain version works (correlation with the market -0.36) but crashes after market bottoms: -88% in 1932, -74% in 2009, when the shorted losers bounced hardest. Scaling the position by volatility, with settings picked on 1927-1975, cut 2009 to -21.9%. Before trading costs, which would be significant here.
+Over 100 years it works: market neutral (correlation -0.36), and volatility scaling cut its crashes after market bottoms (2009: -74% down to -21.9%). Both splits picked the same setting. **But on the same years as my other strategies it lost clearly to the market:** stock momentum has been weak since 2008. A long backtest doesn't promise the edge is still there.
 
 ## Why I built this
 

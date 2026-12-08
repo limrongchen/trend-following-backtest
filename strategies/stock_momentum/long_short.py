@@ -140,3 +140,32 @@ fig.tight_layout()
 fig.savefig(OUT / "long_short.png", dpi=150)
 plt.close(fig)
 print("Saved reports/stock_momentum/results.md and long_short.png")
+
+# ---- same periods as strategy 1: pick on Jun 2008 - Dec 2018, test Jan 2019 onwards ----
+# same grid and the same rule (middle of the plateau, must beat 6A on training)
+TRAIN1 = ("2008-06-01", "2018-12-31")
+TEST1 = ("2019-01-01", None)
+grid1 = []
+for months in MOM_VOL_MONTHS:
+    for target in MOM_VOL_TARGETS:
+        grid1.append({"vol months": months, "target %": int(target * 100), **stats(scaled(target, months), *TRAIN1)})
+grid1 = pd.DataFrame(grid1)
+plain_train1 = stats(plain, *TRAIN1)
+print(f"\n=== Same periods as strategy 1: training Jun 2008 - Dec 2018 ===\n{grid1.to_string(index=False)}")
+print(f"plain L/S (6A) on this training: {plain_train1}")
+best1 = grid1["Sharpe"].max()
+plateau1 = grid1[grid1["Sharpe"] >= best1 - 0.05]
+m1 = plateau1["vol months"].mode().iloc[0]
+targets1 = sorted(plateau1[plateau1["vol months"] == m1]["target %"])
+t1 = targets1[(len(targets1) - 1) // 2]
+go1 = grid1[(grid1["vol months"] == m1) & (grid1["target %"] == t1)]["Sharpe"].iloc[0] > plain_train1["Sharpe"]
+print(f"plateau: {list(zip(plateau1['vol months'], plateau1['target %']))} -> pick {m1} months, {t1}%. beats 6A on training: {go1}")
+same = pd.DataFrame({"6A. Long/short": stats(plain, *TEST1), "US stock market": stats(mkt, *TEST1)}).T
+if go1:
+    same.loc[f"6B. + vol scaling ({m1} months, {t1}%)"] = stats(scaled(t1 / 100, m1), *TEST1)
+print(f"\n=== Test Jan 2019 - Sep 2026 (run once) ===\n{same.to_string()}")
+with open(OUT / "results.md", "a") as f:
+    f.write(f"\n## Same periods as strategy 1\n\nTraining Jun 2008 - Dec 2018:\n\n{grid1.to_markdown(index=False)}\n\n"
+            f"6A on this training: Sharpe {plain_train1['Sharpe']}, max drawdown {plain_train1['MaxDD %']}%. "
+            f"Plateau: {list(zip(plateau1['vol months'], plateau1['target %']))}. Picked {m1} months, {t1}%.\n\n"
+            f"Test Jan 2019 - Sep 2026 (run once):\n\n{same.to_markdown()}\n")
