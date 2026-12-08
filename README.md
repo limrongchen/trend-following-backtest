@@ -31,6 +31,25 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 4. **Better in training doesn't mean better in the test.** 4A and 4B beat their originals in training and not in the test. 2008 to 2018 had falling rates that made bonds look great, and choices made on that period leaned too much towards bonds.
 5. **Small Sharpe differences can't be trusted.** With 8 to 10 years of data, a Sharpe ratio has noise of about ±0.3. 1B was +0.07 better in training and -0.09 worse in the test. What's more convincing is that it lost less in 6 of 7 big selloffs: a trade-off between less loss in crashes and less gain in rallies, not a better strategy.
 
+## How sure am I about these numbers?
+
+A Sharpe ratio from 8 years of data is only an estimate. To see how much it could move, I resampled each strategy's daily returns in one-month blocks, 5000 times (`reports/bootstrap.py`).
+
+![Bootstrap ranges](reports/comparison/bootstrap.png)
+
+| Test 2019-2026 | Sharpe | 90% range | Runs where it beat SPY |
+|---|---|---|---|
+| 1. Dual momentum | 0.96 | 0.48 to 1.47 | 77% |
+| 4A. Dual momentum + core | 0.90 | 0.36 to 1.47 | 83% |
+| S&P 500 (SPY) | 0.74 | 0.19 to 1.38 | |
+| 60/40 | 0.67 | 0.11 to 1.30 | 23% |
+
+What this tells me:
+- **Every range is wide**, about ±0.5. So 0.96 doesn't mean "about 1", it means "somewhere between 0.5 and 1.5".
+- **Dual momentum beat SPY in 77% of the resampled runs** in the test, and in 83% over the whole 2008-2026 period. That's encouraging, but not proof.
+- **Strategies that move together can be compared more precisely.** 1A and 1B hold mostly the same ETFs, so their noise cancels out, and 1A had the higher test Sharpe in 93% of runs. But in training it was the other way round. So the gap between them depends on the market period, not on luck within one period.
+- **None of the ranges reach 2.0.** For a long-only, monthly ETF strategy with no leverage, a backtest Sharpe near 2 would make me suspect overfitting, not celebrate.
+
 ## Why I built this
 
 I joined a hackathon where we built an AI trading agent. My bot depended too much on AI for the strategy and the backtest, and it didn't work well in the end. So I wanted to learn backtesting myself and build something simple that I understand.
@@ -90,6 +109,7 @@ python3 strategies/core_satellite/run_test.py       # strategy 4: test period
 python3 reports/plot_results.py                  # save all charts
 python3 reports/strategy_summary.py              # same summary tables for every strategy
 python3 reports/headline.py                      # front page table and test-period chart
+python3 reports/bootstrap.py                     # how sure am I about each Sharpe (block bootstrap)
 ```
 
 The price data is not included in the repo. Run `data/download.py` first.
@@ -110,6 +130,7 @@ reports/plot_results.py    makes every chart, saved in one folder per strategy:
 reports/check_years.py     2008 and 2022 returns of each ETF
 reports/strategy_summary.py  training vs test, yearly returns and key events for each strategy
 reports/headline.py        the table and chart at the top of this README
+reports/bootstrap.py       90% ranges for every Sharpe ratio (block bootstrap)
 ```
 
 One folder per strategy (code + its own README):
