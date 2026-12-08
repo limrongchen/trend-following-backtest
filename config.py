@@ -129,3 +129,16 @@ HEDGE_STOCK_SHARE = 0.6
 HEDGE_ASSETS = ["TLT", "IEF", "GLD", "DBC"]
 HEDGE_PICKS = 2
 HEDGE_CORR_DAYS = 63
+
+# ---- 5V: strategy 5 + volatility scaling on the stock part (locked before running anything) ----
+# stock share = 60% x min(1, target vol / SPY's recent vol), the cut goes to cash, never above 60% (no leverage).
+# the 40% hedge part is unchanged. checked monthly like everything else.
+# grid on training 2008-2018: target 10/12/15/18/20% x lookback 21/63 days.
+# pick: middle of the Sharpe plateau (within 0.05 of best). only go to the test if it beats plain strategy 5 on training
+# risk limit, same as I used before: training max drawdown no worse than -25% (half of SPY's -50.7%)
+RISK_MAX_DD = -25.0
+VOL_TARGETS = [0.10, 0.12, 0.15, 0.18, 0.20]
+VOL_WINDOWS = [21, 63]
+# picked on training: the 21-day row was best at every target, its middle target is 15% (Sharpe 0.66)
+VOL_TARGET = 0.15
+VOL_DAYS = 21

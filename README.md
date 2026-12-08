@@ -11,7 +11,8 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 | **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | 0.64 | **0.96** | 13.7% | -12.8% |
 | **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average | 0.48 | 0.76 | 8.1% | **-7.1%** |
 | **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash | 0.69 | 0.67* | 8.7% | -10.7% |
-| **[5. 60/40 with a momentum hedge](strategies/hedged_60_40/)** | 60% stocks always; the 40% goes to the 2 hedges (bonds, gold, commodities) that are working, or cash | 0.51† | 0.91 | **14.2%** | -19.6% |
+| [5A. 60/40 with a momentum hedge](strategies/hedged_60_40/) | 60% stocks; the 40% goes to the 2 hedges (bonds, gold, commodities) that are working, or cash | 0.51† | 0.91 | **14.2%** | -19.6% |
+| **[5B. 5A + volatility scaling](strategies/hedged_60_40/#5b-adding-volatility-scaling)** | Same, but the stock part shrinks when the market gets jumpy | 0.66 | 0.91 | 12.2% | -14.6% |
 | S&P 500 (SPY) | Buy and hold | 0.47 | 0.74 | **16.1%** | -33.7% |
 | 60/40 | 60% SPY, 40% IEF | 0.65 | 0.67 | 10.1% | -21.2% |
 
@@ -19,7 +20,7 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 
 \* Strategy 3 was built in two steps. The first version (sectors only) scored 0.60 on the test, and the final version was made after seeing that, so its test is not fully clean.
 
-† Strategy 5 lost to 60/40 in training (0.51 vs 0.65) at every setting, then beat it in the test and on 1992-2008 (0.61 vs 0.52). It's a trade-off: it wins when bonds stop working as a hedge.
+† 5A lost to 60/40 in training (0.51 vs 0.65) at every setting, then beat it in the test and on 1992-2008 (0.61 vs 0.52). It's a trade-off: it wins when bonds stop working as a hedge.
 
 ### Building on these: spreading the risk
 
@@ -124,6 +125,8 @@ All 11 selloffs are in [`reports/comparison/hedges.md`](reports/comparison/hedge
 **Where strategy 1 hid.** In growth scares it held bonds (42% in 2007-09, 39% in 2000-02). In 2022 it held no bonds at all, and had 48% in cash and 22% in commodities instead. That's the real difference from 60/40: **60/40 assumes the hedge, momentum checks which hedge is working.** It only finds out with a lag, though, so in a fast crash it still gets hit first.
 
 I turned this into [strategy 5](strategies/hedged_60_40/): a 60/40 whose 40% goes to whichever hedges are working. It beat 60/40 in 2 of 3 periods and lost much less in 2022, but it lost about as much as 60/40 in the big crashes. The 60% in stocks decides the crash loss, not the hedge next to it.
+
+So the fix had to be holding less stock in dangerous times. Adding **volatility scaling** (5B: cut the stock part when SPY gets jumpy) beat the 60/40 in all three periods and lost less than 5A in all 7 selloffs (2008: -12.5% vs -29.2%).
 
 ## Why I built this
 

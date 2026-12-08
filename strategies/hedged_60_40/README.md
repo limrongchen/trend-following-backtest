@@ -1,5 +1,7 @@
 # Strategy 5: 60/40 with a Momentum Hedge
 
+Two versions. **5A** is the 60/40 with a momentum hedge (most of this page). **5B** adds volatility scaling on top: it cuts the stock part when the market gets jumpy. 5B is the better one, see [5B: adding volatility scaling](#5b-adding-volatility-scaling).
+
 60% in US stocks all the time, like a normal 60/40. But the other 40% isn't always bonds: every month it goes to the 2 hedges that are working right now, out of long Treasuries, mid Treasuries, gold and commodities. If a hedge can't beat cash, that part sits in cash.
 
 **Headline result:** it lost to a plain 60/40 in training (Sharpe 0.51 vs 0.65, 2008-2018) but beat it in the test (0.91 vs 0.67, 2019-2026) and on older data (0.61 vs 0.52, 1992-2008). Its best moment was 2022, when bonds fell with stocks: -13.1% vs -20.7%.
@@ -111,6 +113,65 @@ So it lost in training and won in both other periods. That fits the hedge analys
 
 Source: `reports/hedged_60_40/results.md`.
 
+## 5B: adding volatility scaling
+
+5A's problem was clear: in big crashes it lost about as much as a 60/40, because 60% stayed in stocks no matter what. So I needed to hold less stock when things get dangerous, without trying to predict the market.
+
+**The rule.** Stock share = 60% × min(1, target volatility ÷ SPY's recent volatility). When SPY gets jumpy, the stock part shrinks and the cut goes to cash. When it calms down, it goes back to 60%. Never above 60%, so no leverage. The 40% hedge part is the same as 5A.
+
+This works because volatility is easy to predict (a jumpy month is usually followed by another jumpy month), and big crashes happen when it's high. I tried volatility targeting once before on strategy 1 and it did nothing, because strategy 1 already sells stocks when their trend turns down. 5A never sells stocks, so here it has something to do.
+
+### How I chose the settings (training only)
+
+I wrote the grid and the rule into `config.py` before running: target 10/12/15/18/20% × volatility measured over 21 or 63 trading days, max drawdown must be better than -25%, pick the middle of the plateau, and only go to the test if it beats 5A on training.
+
+| Training 2008-2018, Sharpe | 21 days | 63 days |
+|---|---|---|
+| Target 10% | 0.64 | 0.62 |
+| Target 12% | 0.65 | 0.62 |
+| **Target 15%** | **0.66** | 0.62 |
+| Target 18% | 0.67 | 0.62 |
+| Target 20% | 0.66 | 0.61 |
+| 5A, no scaling | 0.51 | |
+
+- **Every setting beat 5A** (0.61 to 0.67 vs 0.51) and passed the -25% drawdown limit (5A was -34.2%).
+- **21 days was better than 63 at every target**: crashes are fast, so the short window notices them earlier.
+- The 21-day row is flat (0.64 to 0.67), so I took its middle: **21 days, 15% target**.
+
+### Test result
+
+![5B in three periods](../../reports/hedged_60_40/vol_periods.png)
+
+| Sharpe | Older data 1992-2008 | Training 2008-2018 | Test 2019-2026 |
+|---|---|---|---|
+| **5B. + volatility scaling** | **0.63** | **0.66** | **0.91** |
+| 5A | 0.61 | 0.51 | **0.91** |
+| 60/40 | 0.52 | 0.65 | 0.67 |
+
+| Max drawdown | Older data | Training | Test |
+|---|---|---|---|
+| **5B** | -25.3% | **-18.9%** | **-14.6%** |
+| 5A | -28.8% | -34.2% | -19.6% |
+| 60/40 | **-24.0%** | -30.4% | -21.2% |
+
+5B beat the 60/40 in all three periods, which 5A didn't. In the test its Sharpe was the same as 5A, but with a smaller drop.
+
+**Selloffs:** 5B lost less than 5A in all 7.
+
+| Selloff | 5B | 5A | 60/40 |
+|---|---|---|---|
+| 2000-02 dot-com | **-18.1%** | -24.4% | -21.6% |
+| 2008 crash | **-12.5%** | -29.2% | -27.7% |
+| 2011 euro crisis | -10.7% | -14.1% | **-6.6%** |
+| 2020 COVID | **-13.0%** | -19.1% | -18.7% |
+| 2022 inflation | **-9.6%** | -13.1% | -20.7% |
+
+Source: `reports/hedged_60_40/vol_results.md`.
+
+**The cost:** less return in calm bull markets. In the test it made 12.2% a year vs 14.2% for 5A, because it was sometimes in cash when the market went up.
+
+To be honest about one thing: my run of the test was cut off while saving the chart, after the numbers had been saved. I ran it again only to save the chart, with the same locked settings, and the numbers came out identical.
+
 ## Strengths
 
 - **It handles inflation selloffs.** In 2022 bonds and stocks fell together. A 60/40 lost 20.7%, this lost 13.1% because it held commodities and cash instead of bonds.
@@ -136,6 +197,8 @@ But the bigger lesson was the opposite of what I expected. I thought picking the
 strategies/hedged_60_40/hedge.py         the weights: 60% stocks + the top 2 hedges (momentum or correlation)
 strategies/hedged_60_40/train_search.py  how many hedges (training)
 strategies/hedged_60_40/run_periods.py   all three periods, selloffs, holdings, chart
+strategies/hedged_60_40/vol_train_search.py  5B: target and window (training)
+strategies/hedged_60_40/vol_run_periods.py   5B: all three periods, run once
 ```
 
 Run from the project folder (needs `python3 data/download_long.py` for 1992-2008):
@@ -143,4 +206,6 @@ Run from the project folder (needs `python3 data/download_long.py` for 1992-2008
 ```bash
 python3 strategies/hedged_60_40/train_search.py
 python3 strategies/hedged_60_40/run_periods.py
+python3 strategies/hedged_60_40/vol_train_search.py
+python3 strategies/hedged_60_40/vol_run_periods.py
 ```
