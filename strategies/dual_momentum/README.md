@@ -114,7 +114,7 @@ Numbers include 0.1% cost on every trade. Sharpe is measured on returns above ca
 
 ## 1B: risk-weighted version
 
-My idea here was that a good momentum strategy shouldn't only look at return, risk matters more. So I tried putting risk into 1A. Same pool, same top 4, same 3/6/12 blend, same cash rule, and only one thing changes.
+This came after [strategy 4](../core_satellite/). There I spread the risk between a momentum strategy and a fixed stock/bond core. Here I spread it inside dual momentum itself: a good momentum strategy shouldn't only look at return, risk matters too. Same pool, same top 4, same 3/6/12 blend, same cash rule, and only one thing changes.
 
 ### What I tried (training only)
 

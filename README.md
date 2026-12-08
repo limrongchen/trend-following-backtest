@@ -9,11 +9,8 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 | Strategy | Idea | Sharpe (train) | Sharpe (test) | Return per year (test) | Worst drop (test) |
 |---|---|---|---|---|---|
 | **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | 0.64 | **0.96** | 13.7% | -12.8% |
-| [1B. Dual momentum, risk-weighted](strategies/dual_momentum/#1b-risk-weighted-version) | Same, but the 4 picks get money by risk (less in the jumpy ones) | 0.71 | 0.87† | 12.1% | -13.1% |
 | **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average | 0.48 | 0.76 | 8.1% | **-7.1%** |
 | **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash | 0.69 | 0.67* | 8.7% | -10.7% |
-| **[4A. Dual momentum + core](strategies/core_satellite/)** | 50% in a fixed 60/40 core that never leaves the market | 0.75 | 0.90 | 12.0% | -15.8% |
-| **[4B. Sector rotation + core](strategies/core_satellite/)** | 25% in a fixed core (40% stocks, 60% Treasuries) | 0.78 | 0.67 | 8.3% | -11.6% |
 | S&P 500 (SPY) | Buy and hold | 0.47 | 0.74 | **16.1%** | -33.7% |
 | 60/40 | 60% SPY, 40% IEF | 0.65 | 0.67 | 10.1% | -21.2% |
 
@@ -21,15 +18,24 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 
 \* Strategy 3 was built in two steps. The first version (sectors only) scored 0.60 on the test, and the final version was made after seeing that, so its test is not fully clean.
 
-† 1B was picked on training before its test, but I decided to keep it as a version after seeing the test, because it lost less in 6 of 7 big selloffs even though its Sharpe was lower.
+### Building on these: spreading the risk
+
+After the three strategies, I tried to fix their weak spot (slow to come back after a crash) by spreading the risk in two ways.
+
+| Version | How it spreads risk | Sharpe (train) | Sharpe (test) | What I learned |
+|---|---|---|---|---|
+| [4A. Dual momentum + core](strategies/core_satellite/) | 50% in a fixed 60/40 core that never leaves the market | 0.75 | 0.90 | More of every rebound, more of every crash |
+| [4B. Sector rotation + core](strategies/core_satellite/) | 25% in a fixed core (40% stocks, 60% Treasuries) | 0.78 | 0.67 | Same, smaller |
+| [1B. Dual momentum, risk-weighted](strategies/dual_momentum/#1b-risk-weighted-version) | The 4 picks get money by risk, less in the jumpy ones | 0.71 | 0.87 | Lost less in 6 of 7 big selloffs, gained less in rallies |
+
+All three were better in training and not in the test, so none of them replaces the original. 1B was chosen on training, but I decided to keep it as a version after seeing its test, because of the selloff result.
 
 **What I found:**
 
 1. **Dual momentum held up out of sample.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. It made less money than SPY per year, though. The point is less risk for each unit of return, not beating the market.
 2. **The "go to cash" rule does most of the work.** Taking sector rotation apart showed that most of the protection comes from "if weaker than cash, hold cash". Picking the strongest assets added much less.
-3. **Trend following is always late at the bottom.** At the 2009 and 2020 lows every backward-looking signal still said "crash", so the strategies missed part of the rebound. I tried to fix this in several ways (a fixed core, a faster signal, canaries). Each one traded crash protection for rebound speed, none improved the test.
-4. **Better in training doesn't mean better in the test.** 4A and 4B beat their originals in training and not in the test. 2008 to 2018 had falling rates that made bonds look great, and choices made on that period leaned too much towards bonds.
-5. **Small Sharpe differences can't be trusted.** With 8 to 10 years of data, a Sharpe ratio has noise of about ±0.3. 1B was +0.07 better in training and -0.09 worse in the test. What's more convincing is that it lost less in 6 of 7 big selloffs: a trade-off between less loss in crashes and less gain in rallies, not a better strategy.
+3. **Spreading risk is a trade-off, not a fix.** Trend following is always late at the bottom, because every backward-looking signal still says "crash" there. Every way I spread the risk (a fixed core, weighting by risk) lost less in crashes and gained less in rallies. Training (2008 to 2018) had a long crash and falling rates, so it always looked better there.
+4. **Small Sharpe differences can't be trusted.** Over 8 years a Sharpe ratio has noise of about ±0.5 (next section). Most of the gaps between my strategies are smaller than that.
 
 ## How sure am I about these numbers?
 
