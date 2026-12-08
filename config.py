@@ -132,7 +132,7 @@ HEDGE_ASSETS = ["TLT", "IEF", "GLD", "DBC"]
 HEDGE_PICKS = 2
 HEDGE_CORR_DAYS = 63
 
-# ---- 5V: strategy 5 + volatility scaling on the stock part (locked before running anything) ----
+# ---- strategy 6: strategy 5 + volatility scaling on the stock part (locked before running anything) ----
 # stock share = 60% x min(1, target vol / SPY's recent vol), the cut goes to cash, never above 60% (no leverage).
 # the 40% hedge part is unchanged. checked monthly like everything else.
 # grid on training 2008-2018: target 10/12/15/18/20% x lookback 21/63 days.
@@ -153,7 +153,7 @@ VOL_DAYS = 21
 BETA_TARGETS = [0.0, 0.25, 0.5]
 BETA_DAYS = 63
 
-# ---- stock momentum long/short on 100 years (locked before downloading) ----
+# ---- strategy 7: stock momentum long/short on 100 years (locked before downloading) ----
 # Ken French's 10 portfolios formed on prior 2-12 month return, value-weighted, monthly, built from every
 # NYSE/AMEX/NASDAQ stock at the time (dead ones too). French's sorts, nothing changed by me.
 #   L/S: long the top decile (winners), short the bottom decile (losers), every month

@@ -70,12 +70,12 @@ Training Jun 2008 - Dec 2018:
 |           12 |         15 |     0.32 |      4.3 |    16.8 |     -35.1 |           -18.2 |
 |           12 |         20 |     0.32 |      4.8 |    20.1 |     -44.7 |           -24.2 |
 
-6A on this training: Sharpe 0.07, max drawdown -80.8%. Plateau: [(12, 10), (12, 12), (12, 15), (12, 20)]. Picked 12 months, 12%.
+7A on this training: Sharpe 0.07, max drawdown -80.8%. Plateau: [(12, 10), (12, 12), (12, 15), (12, 20)]. Picked 12 months, 12%.
 
 Test Jan 2019 - Sep 2026 (run once):
 
 |                                    |   Sharpe |   CAGR % |   Vol % |   MaxDD % |   Worst month % |
 |:-----------------------------------|---------:|---------:|--------:|----------:|----------------:|
-| 6A. Long/short                     |     0.18 |      2.5 |    35   |     -64.7 |           -32.1 |
+| 7A. Long/short                     |     0.18 |      2.5 |    35   |     -64.7 |           -32.1 |
 | US stock market                    |     0.85 |     16.9 |    17   |     -24.8 |           -13.4 |
-| 6B. + vol scaling (12 months, 12%) |     0.29 |      6   |    14.9 |     -23.1 |           -14.6 |
+| 7B. + vol scaling (12 months, 12%) |     0.29 |      6   |    14.9 |     -23.1 |           -14.6 |

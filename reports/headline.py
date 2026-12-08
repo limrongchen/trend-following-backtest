@@ -23,7 +23,8 @@ from strategies.bases import bases
 from strategies.core_satellite.core_satellite import core_satellite_weights
 from strategies.dual_momentum.dual_momentum import blended_momentum
 from strategies.dual_momentum.risk_weighting import risk_weights, month_end_vol
-from strategies.hedged_60_40.hedge import hedge_weights, vol_scaled
+from strategies.hedged_60_40.hedge import hedge_weights
+from strategies.vol_scaled_60_40.vol_scaling import vol_scaled
 
 TRAIN = ("2008-06-02", "2018-12-31")
 TEST = (TEST_START, None)
@@ -54,8 +55,8 @@ S = {
         dm_w, CORE_SHARE["Dual momentum"], CORE_STOCKS["Dual momentum"]), COST),
     "4B. Sector rotation + core": (sec_pool, core_satellite_weights(
         sec_w, CORE_SHARE["Sector rotation"], CORE_STOCKS["Sector rotation"]), COST),
-    "5A. 60/40 with momentum hedge": (prices, w_5, COST),
-    "5B. 5A + volatility scaling": (prices, w_5b, COST),
+    "5. 60/40 with momentum hedge": (prices, w_5, COST),
+    "6. 60/40 hedge + volatility scaling": (prices, w_5b, COST),
     "S&P 500 (SPY)": (prices[["SPY"]], pd.DataFrame({"SPY": 1.0}, index=month_starts), 0),
     "60/40": (prices[["SPY", "IEF"]], pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=month_starts), 0),
 }

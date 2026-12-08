@@ -11,8 +11,8 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 | **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | 0.64 | **1.07** | 14.9% | -12.8% |
 | **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average | 0.48 | 0.85 | 8.8% | **-7.1%** |
 | **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash | 0.69 | 0.68* | 8.9% | -10.7% |
-| [5A. 60/40 with a momentum hedge](strategies/hedged_60_40/) | 60% stocks; the 40% goes to the 2 hedges (bonds, gold, commodities) that are working, or cash | 0.51† | 0.98 | 15.2% | -19.6% |
-| **[5B. 5A + volatility scaling](strategies/hedged_60_40/#5b-adding-volatility-scaling)** | Same, but the stock part shrinks when the market gets jumpy | 0.66 | 0.99 | 13.1% | -14.6% |
+| [5. 60/40 with a momentum hedge](strategies/hedged_60_40/) | 60% stocks; the 40% goes to the 2 hedges (bonds, gold, commodities) that are working, or cash | 0.51† | 0.98 | 15.2% | -19.6% |
+| **[6. 60/40 hedge + volatility scaling](strategies/vol_scaled_60_40/)** | Strategy 5, but the stock part shrinks when the market gets jumpy | 0.66 | 0.99 | 13.1% | -14.6% |
 | S&P 500 (SPY) | Buy and hold | 0.47 | 0.79 | **17.2%** | -33.7% |
 | 60/40 | 60% SPY, 40% IEF | 0.65 | 0.71 | 10.7% | -21.2% |
 
@@ -20,7 +20,7 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 
 \* Strategy 3 was built in two steps. The first version (sectors only) scored 0.60 on the test, and the final version was made after seeing that, so its test is not fully clean.
 
-† 5A lost to 60/40 in training (0.51 vs 0.65) at every setting, then beat it in the test and on 1992-2008 (0.61 vs 0.52). It's a trade-off: it wins when bonds stop working as a hedge.
+† Strategy 5 lost to 60/40 in training (0.51 vs 0.65) at every setting, then beat it in the test and on 1992-2008 (0.61 vs 0.52). It's a trade-off: it wins when bonds stop working as a hedge.
 
 ### Building on these: spreading the risk
 
@@ -126,18 +126,18 @@ All 11 selloffs are in [`reports/comparison/hedges.md`](reports/comparison/hedge
 
 I turned this into [strategy 5](strategies/hedged_60_40/): a 60/40 whose 40% goes to whichever hedges are working. It beat 60/40 in 2 of 3 periods and lost much less in 2022, but it lost about as much as 60/40 in the big crashes. The 60% in stocks decides the crash loss, not the hedge next to it.
 
-So the fix had to be holding less stock in dangerous times. Adding **volatility scaling** (5B: cut the stock part when SPY gets jumpy) beat the 60/40 in all three periods and lost less than 5A in all 7 selloffs (2008: -12.5% vs -29.2%).
+So the fix had to be holding less stock in dangerous times. Adding **volatility scaling** ([strategy 6](strategies/vol_scaled_60_40/): cut the stock part when SPY gets jumpy) beat the 60/40 in all three periods and lost less than strategy 5 in all 7 selloffs (2008: -12.5% vs -29.2%).
 
 ## Market neutral: stock momentum long/short (100 years)
 
-My beta-control test showed that with 7 ETFs, almost nothing is left once the market is taken out. Hedge funds run momentum market neutral across thousands of stocks instead, so I tested that too ([strategy 6](strategies/stock_momentum/)): every month, long the 10% of US stocks with the best past year and short the worst 10%, using Ken French's data (every listed stock, dead ones included, so no survivorship bias). Rules locked before downloading.
+My beta-control test showed that with 7 ETFs, almost nothing is left once the market is taken out. Hedge funds run momentum market neutral across thousands of stocks instead, so I tested that too ([strategy 7](strategies/stock_momentum/)): every month, long the 10% of US stocks with the best past year and short the worst 10%, using Ken French's data (every listed stock, dead ones included, so no survivorship bias). Rules locked before downloading.
 
 ![Stock momentum long/short](reports/stock_momentum/long_short.png)
 
 | Sharpe, before trading costs | Same split as my other strategies (test 2019-2026) | 100-year split (test 1976-2026) |
 |---|---|---|
-| **6B. Long/short + volatility scaling** | 0.29 | **0.71** |
-| 6A. Long/short | 0.18 | 0.48 |
+| **7B. Long/short + volatility scaling** | 0.29 | **0.71** |
+| 7A. Long/short | 0.18 | 0.48 |
 | US stock market | **0.85** | 0.56 |
 
 Over 100 years it works: market neutral (correlation -0.36), and volatility scaling cut its crashes after market bottoms (2009: -74% down to -21.9%). Both splits picked the same setting. **But on the same years as my other strategies it lost clearly to the market:** stock momentum has been weak since 2008. A long backtest doesn't promise the edge is still there.
@@ -166,7 +166,7 @@ Each strategy folder has its own README with the method, how the settings were c
 | **No look-ahead** | Signals use month-end closes, trades happen on the next month's first trading day |
 | **Same costs** | 0.1% on every dollar traded |
 
-**Why the test stops in September 2026.** Ken French's stock data (strategy 6 and the 100-year check) ends in September 2026, so I cut every data set at 30 September 2026 (`DATA_END` in `config.py`). That way every strategy covers exactly the same test months. To be honest about the effect: October to December 2026 had a selloff, so cutting it made the numbers look better. With data to early December, dual momentum's test Sharpe was 0.96 instead of 1.07, SPY's 0.74 instead of 0.79, and the max drawdowns were the same.
+**Why the test stops in September 2026.** Ken French's stock data (strategy 7 and the 100-year check) ends in September 2026, so I cut every data set at 30 September 2026 (`DATA_END` in `config.py`). That way every strategy covers exactly the same test months. To be honest about the effect: October to December 2026 had a selloff, so cutting it made the numbers look better. With data to early December, dual momentum's test Sharpe was 0.96 instead of 1.07, SPY's 0.74 instead of 0.79, and the max drawdowns were the same.
 
 The ETF pool for each strategy:
 
@@ -215,7 +215,9 @@ python3 reports/headline.py                      # front page table and test-per
 python3 reports/bootstrap.py                     # how sure am I about each Sharpe (block bootstrap)
 python3 reports/hedges.py                        # when do bonds protect stocks (1986-2026)
 python3 strategies/hedged_60_40/run_periods.py   # strategy 5: three periods
-python3 strategies/stock_momentum/long_short.py  # strategy 6: stock momentum long/short, 1928-2026
+python3 strategies/vol_scaled_60_40/train_search.py  # strategy 6: volatility scaling (training)
+python3 strategies/vol_scaled_60_40/run_test.py      # strategy 6: three periods
+python3 strategies/stock_momentum/long_short.py  # strategy 7: stock momentum long/short, 1928-2026
 ```
 
 The price data is not included in the repo. Run `data/download.py` first.
@@ -254,7 +256,8 @@ strategies/daa/             dropped experiment: DAA, a better canary, and taking
 strategies/core_satellite/  strategy 4: a fixed stock/bond core + a momentum strategy (4A dual momentum, 4B sector rotation)
 strategies/bases.py         the two base strategies that strategy 4 builds on
 strategies/hedged_60_40/    strategy 5: 60% stocks + a hedge picked by momentum each month
-strategies/stock_momentum/  strategy 6: stock momentum long/short on Ken French's data, 1928-2026
+strategies/vol_scaled_60_40/ strategy 6: strategy 5 + volatility scaling on the stock part
+strategies/stock_momentum/  strategy 7: stock momentum long/short on Ken French's data, 1928-2026
 ```
 
 ## Notes

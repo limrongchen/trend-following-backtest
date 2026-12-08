@@ -46,10 +46,12 @@ python3 strategies/core_satellite/fine_grid_check.py
 echo "== strategy 5: 60/40 with a momentum hedge =="
 python3 strategies/hedged_60_40/train_search.py
 python3 strategies/hedged_60_40/run_periods.py
-python3 strategies/hedged_60_40/vol_train_search.py
-python3 strategies/hedged_60_40/vol_run_periods.py
 
-echo "== strategy 6: stock momentum long/short =="
+echo "== strategy 6: 60/40 hedge + volatility scaling =="
+python3 strategies/vol_scaled_60_40/train_search.py
+python3 strategies/vol_scaled_60_40/run_test.py
+
+echo "== strategy 7: stock momentum long/short =="
 python3 strategies/stock_momentum/long_short.py
 
 echo "== dropped: DAA =="
