@@ -37,7 +37,7 @@ All three were better in training and not in the test, so none of them replaces 
 **What I found:**
 
 1. **Dual momentum held up out of sample, twice.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. On older data it had never seen (1992 to 2008) it did it again: 0.90 vs 0.43. And the same rules on 99 years of US industry data beat the stock market in every 20-year block. It made less money than SPY in booms, though. The point is less risk for each unit of return, not beating the market.
-2. **The "go to cash" rule does most of the work.** Taking sector rotation apart showed that most of the protection comes from "if weaker than cash, hold cash". Picking the strongest assets added much less.
+2. **The "go to cash" rule does most of the work.** Taking sector rotation apart showed that most of the protection comes from "if weaker than cash, hold cash". Picking the strongest assets added much less. A beta-control test agreed: with the market taken out (market neutral), dual momentum's Sharpe fell from 0.64 to 0.21. Its edge is *when* it holds stocks, not *which* ETF it picks.
 3. **Spreading risk is a trade-off, not a fix.** Trend following is always late at the bottom, because every backward-looking signal still says "crash" there. Every way I spread the risk (a fixed core, weighting by risk) lost less in crashes and gained less in rallies. Training (2008 to 2018) had a long crash and falling rates, so it always looked better there.
 4. **Small Sharpe differences can't be trusted, but more data helps.** Over 8 years a Sharpe ratio has noise of about ±0.5, so most gaps between my strategies are just noise. Testing on 15 and 99 extra years is what showed the edge over the market is real (next section).
 

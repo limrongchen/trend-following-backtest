@@ -142,3 +142,11 @@ VOL_WINDOWS = [21, 63]
 # picked on training: the 21-day row was best at every target, its middle target is 15% (Sharpe 0.66)
 VOL_TARGET = 0.15
 VOL_DAYS = 21
+
+# ---- 1C: strategy 1 with a beta control (locked before running anything) ----
+# each month-end: estimate the beta to SPY of the portfolio I'm about to hold (today's weights, last 63 days of
+# prices, so no look-ahead), then short SPY to bring it to the target. short proceeds sit in cash (BIL).
+# grid on training 2008-2018: target beta 0 / 0.25 / 0.5. pick the middle of the plateau,
+# and only go to the test if it beats plain 1A's training Sharpe
+BETA_TARGETS = [0.0, 0.25, 0.5]
+BETA_DAYS = 63

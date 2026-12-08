@@ -190,6 +190,27 @@ Higher Sharpe and smaller drop in all 5 blocks.
 
 **What this tells me.** The edge is real but modest: about 0.2 of Sharpe over the market, every era, mostly by losing less in crashes. It didn't save it from 1929-32 (-65%), because with only stocks and a monthly signal there was nowhere to hide early enough. That's also why the ETF version, with bonds and gold in the pool, has much smaller drops.
 
+## Where does the edge come from? A beta-control test
+
+Many hedge funds control their **beta** (how much they move with the market): they hold their picks and short the market so that the market's ups and downs mostly cancel out. I tried that on 1A to see what's left.
+
+**The rule** (written into `config.py` before running): every month-end, estimate the beta to SPY of the portfolio I'm about to hold, using the last 63 days of prices, then short SPY to bring it to a target. The short proceeds sit in cash. Targets tried on training: 0 (market neutral), 0.25 and 0.5. It only goes to the test if it beats 1A on training.
+
+| Training 2008-2018 | Sharpe | CAGR | Max drawdown | Actual beta |
+|---|---|---|---|---|
+| **1A, no control** | **0.64** | **6.4%** | **-14.1%** | 0.20 |
+| Target beta 0 (market neutral) | 0.21 | 1.4% | -15.3% | 0.01 |
+| Target beta 0.25 | 0.44 | 3.6% | -23.1% | 0.25 |
+| Target beta 0.5 | 0.49 | 5.6% | -34.1% | 0.50 |
+
+All three lost to 1A, so I never ran them on the test. But the result explains where 1A's edge comes from:
+
+- **1A's beta isn't fixed.** It averages only 0.20, but it's high in bull markets (holding stocks) and close to zero in crashes (holding bonds, gold or cash). That moving beta is the edge.
+- **A fixed beta destroys it.** To keep beta at 0.5, the control has to *buy* SPY in a crash, exactly when 1A has stepped out. The drawdown went from -14.1% to -34.1%.
+- **Market neutral leaves very little.** Take the market out completely and the Sharpe drops to 0.21. So most of 1A's return comes from *when* it holds stocks, not from *which* ETF it picks.
+
+That fits everything else I found: the "go to cash" rule does most of the work (strategy 3), and crash losses depend on how much stock you hold (strategy 5). Market-neutral funds can make it work because they pick among thousands of stocks, which gives them many small independent edges. With 7 ETFs there isn't enough left once the market is taken out.
+
 ## 1B: risk-weighted version
 
 This came after [strategy 4](../core_satellite/). There I spread the risk between a momentum strategy and a fixed stock/bond core. Here I spread it inside dual momentum itself: a good momentum strategy shouldn't only look at return, risk matters too. Same pool, same top 4, same 3/6/12 blend, same cash rule, and only one thing changes.
@@ -279,6 +300,8 @@ strategies/dual_momentum/param_search.py   search over lookback and top N (train
 strategies/dual_momentum/run_test.py       locked settings on the test period
 strategies/dual_momentum/long_history.py     1A on stand-in funds, Nov 1992 to May 2008
 strategies/dual_momentum/century_check.py    1A rules on Ken French's 10 industries, 1927-2026
+strategies/dual_momentum/beta_control.py     short SPY to hold a target beta
+strategies/dual_momentum/beta_train_search.py  beta targets 0 / 0.25 / 0.5 on training
 strategies/dual_momentum/risk_weighting.py   1B: the risk versions (R1, R2 = 1B, R3)
 strategies/dual_momentum/risk_common.py      shared setup for the 1B scripts
 strategies/dual_momentum/risk_train_check.py 1B: the 3 versions on training, and both halves

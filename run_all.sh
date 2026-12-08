@@ -21,6 +21,7 @@ python3 strategies/dual_momentum/run_test.py
 python3 strategies/dual_momentum/risk_train_check.py
 python3 strategies/dual_momentum/risk_test.py
 python3 strategies/dual_momentum/long_history.py
+python3 strategies/dual_momentum/beta_train_search.py
 python3 strategies/dual_momentum/century_check.py
 
 echo "== strategy 2: MA filter =="
