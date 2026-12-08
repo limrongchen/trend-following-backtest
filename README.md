@@ -35,30 +35,25 @@ All three were better in training and not in the test, so none of them replaces 
 1. **Dual momentum held up out of sample, twice.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. On older data it had never seen (1992 to 2008) it did it again: 0.90 vs 0.43. And the same rules on 99 years of US industry data beat the stock market in every 20-year block. It made less money than SPY in booms, though. The point is less risk for each unit of return, not beating the market.
 2. **The "go to cash" rule does most of the work.** Taking sector rotation apart showed that most of the protection comes from "if weaker than cash, hold cash". Picking the strongest assets added much less.
 3. **Spreading risk is a trade-off, not a fix.** Trend following is always late at the bottom, because every backward-looking signal still says "crash" there. Every way I spread the risk (a fixed core, weighting by risk) lost less in crashes and gained less in rallies. Training (2008 to 2018) had a long crash and falling rates, so it always looked better there.
-4. **Small Sharpe differences can't be trusted.** Over 8 years a Sharpe ratio has noise of about ±0.5 (next section). Most of the gaps between my strategies are smaller than that.
+4. **Small Sharpe differences can't be trusted, but more data helps.** Over 8 years a Sharpe ratio has noise of about ±0.5, so most gaps between my strategies are just noise. Testing on 15 and 99 extra years is what showed the edge over the market is real (next section).
 
-## How sure am I about these numbers?
+## How do I know it's not luck?
 
-A Sharpe ratio from 8 years of data is only an estimate. To see how much it could move, I resampled each strategy's daily returns in one-month blocks, 5000 times (`reports/bootstrap.py`).
+### The problem: 8 years of test data can't prove much
 
-![Bootstrap ranges](reports/comparison/bootstrap.png)
+A Sharpe ratio from 8 years is only an estimate. I resampled the test period's daily returns in one-month blocks, 5000 times ([`reports/bootstrap.py`](reports/bootstrap.py), [full table and chart](reports/comparison/bootstrap.md)):
 
-| Test 2019-2026 | Sharpe | 90% range | Runs where it beat SPY |
-|---|---|---|---|
-| 1. Dual momentum | 0.96 | 0.48 to 1.47 | 77% |
-| 4A. Dual momentum + core | 0.90 | 0.36 to 1.47 | 83% |
-| S&P 500 (SPY) | 0.74 | 0.19 to 1.38 | |
-| 60/40 | 0.67 | 0.11 to 1.30 | 23% |
+| Test 2019-2026 | Sharpe | 95% range |
+|---|---|---|
+| 1. Dual momentum | 0.96 | 0.38 to 1.57 |
+| S&P 500 (SPY) | 0.74 | 0.09 to 1.47 |
+| **Gap** | **0.22** | **-0.36 to 0.74** |
 
-What this tells me:
-- **Every range is wide**, about ±0.5. So 0.96 doesn't mean "about 1", it means "somewhere between 0.5 and 1.5".
-- **Dual momentum beat SPY in 77% of the resampled runs** in the test, and in 83% over the whole 2008-2026 period. That's encouraging, but not proof.
-- **Strategies that move together can be compared more precisely.** 1A and 1B hold mostly the same ETFs, so their noise cancels out, and 1A had the higher test Sharpe in 93% of runs. But in training it was the other way round. So the gap between them depends on the market period, not on luck within one period.
-- **None of the ranges reach 2.0.** For a long-only, monthly ETF strategy with no leverage, a backtest Sharpe near 2 would make me suspect overfitting, not celebrate.
+The gap's range includes zero, so on these 8 years alone I can't say dual momentum beat the market. The only fix is more data, so I tested the same rules on two longer periods.
 
-## Checking on older data (1992 to 2008)
+### Evidence 1: 1992 to 2008, data I had never looked at
 
-8 years of test data can't prove much, and I'd looked at that period many times. So I ran strategy 1 with **unchanged rules** on 15 years that came before my data, using index funds as stand-ins for the ETFs (gold left out, it has no data that far back). I wrote the rules down before downloading anything. Details in the [strategy 1 README](strategies/dual_momentum/#checking-on-older-data-1992-to-2008).
+ETFs didn't exist yet, so I used index funds that track the same markets (gold left out, no data that far back). Rules unchanged and written down before downloading. [Details](strategies/dual_momentum/#checking-on-older-data-1992-to-2008).
 
 ![1A on older data](reports/dual_momentum/long_history.png)
 
@@ -68,11 +63,11 @@ What this tells me:
 | S&P 500 (VFINX) | 0.43 | 10.0% | -47.5% |
 | 60/40 | 0.52 | 8.8% | -24.0% |
 
-In the dot-com crash (2000 to 2002) it lost 1.9% while the S&P 500 lost 47.4%. The gap to the S&P 500 had a 95% bootstrap range of 0.01 to 0.92: just above zero, and the first time I can say the difference isn't luck at the 95% level.
+In the dot-com crash (2000 to 2002) it lost 1.9% while the S&P 500 lost 47.4%. The gap to the S&P 500 had a 95% range of 0.01 to 0.92: just above zero.
 
-## Checking on 100 years of US stocks
+### Evidence 2: 99 years of US stocks
 
-To get much more data without survivorship bias, I ran the strategy 1 rules on Ken French's 10 US industry portfolios, which are built from every listed stock at the time, dead companies included (monthly, 1927 to 2026). Rules written down and committed before running. Details in the [strategy 1 README](strategies/dual_momentum/#checking-on-100-years-of-us-stocks).
+To get much more data without survivorship bias, I ran the same rules on Ken French's 10 US industry portfolios, which are built from every listed stock at the time, dead companies included (monthly, 1927 to 2026). Rules committed before running. [Details](strategies/dual_momentum/#checking-on-100-years-of-us-stocks).
 
 ![100 years](reports/dual_momentum/century_check.png)
 
@@ -85,7 +80,17 @@ To get much more data without survivorship bias, I ran the strategy 1 rules on K
 | 2007-2026 | **0.69** | 0.64 |
 | **Whole period** | **0.62** | 0.44 |
 
-It won in every block, holding anywhere from 1 to 10 industries gave a similar Sharpe (0.61 to 0.66), and over 99 years the gap to the market had a 95% bootstrap range of 0.02 to 0.33. **So the edge is real, but modest:** about 0.2 of Sharpe, mostly from losing less in crashes.
+It won in every block, holding anywhere from 1 to 10 industries gave a similar Sharpe (0.61 to 0.66), and over 99 years the gap to the market had a 95% range of 0.02 to 0.33.
+
+### So
+
+| Check | Years | Gap to the market | 95% range of the gap |
+|---|---|---|---|
+| ETF test, 2019-2026 | 8 | 0.22 | -0.36 to 0.74 (could be luck) |
+| Older data, 1992-2008 | 15.5 | 0.47 | 0.01 to 0.92 |
+| US industries, 1927-2026 | 99 | 0.18 | 0.02 to 0.33 |
+
+The more data, the narrower the range, and it stays above zero. **The edge is real but modest:** about 0.2 of Sharpe over the market, mostly from losing less in crashes.
 
 ## Why I built this
 
@@ -178,7 +183,7 @@ reports/plot_results.py    makes every chart, saved in one folder per strategy:
 reports/check_years.py     2008 and 2022 returns of each ETF
 reports/strategy_summary.py  training vs test, yearly returns and key events for each strategy
 reports/headline.py        the table and chart at the top of this README
-reports/bootstrap.py       90% ranges for every Sharpe ratio (block bootstrap)
+reports/bootstrap.py       95% ranges for every Sharpe ratio (block bootstrap)
 data/download_long.py      stand-in index funds for the older-data check (1992-2008)
 data/download_french.py    Ken French's 10 industries and market factors, monthly from 1926
 ```
