@@ -48,8 +48,8 @@
 | 3 v1. Sectors only (first version) | 0.62 | -64.8% | 5 of 5 |
 | 4A. Dual momentum + core | 0.64 | -58.0% | 5 of 5 |
 | 4B. Sector rotation + core | 0.69 | -41.4% | 5 of 5 |
-| 5. 60/40 with a momentum hedge | 0.53 | -63.3% | 4 of 5 |
-| 6. 60/40 hedge + volatility scaling | 0.58 | -45.3% | 4 of 5 |
+| 5. Momentum-hedged 60/40 | 0.53 | -63.3% | 4 of 5 |
+| 6. Volatility-scaled 60/40 | 0.58 | -45.3% | 4 of 5 |
 | The market | 0.44 | -83.7% |  |
 | 60/40 | 0.48 | -62.9% | 3 of 5 |
 
@@ -66,8 +66,8 @@
 | 3 v1. Sectors only (first version) | 0.40 | 1.17 | 0.34 | 0.76 | 0.69 |
 | 4A. Dual momentum + core | 0.42 | 1.13 | 0.35 | 0.80 | 0.85 |
 | 4B. Sector rotation + core | 0.49 | 1.21 | 0.38 | 0.79 | 0.87 |
-| 5. 60/40 with a momentum hedge | 0.29 | 0.97 | 0.39 | 0.65 | 0.83 |
-| 6. 60/40 hedge + volatility scaling | 0.29 | 0.98 | 0.39 | 0.61 | 0.95 |
+| 5. Momentum-hedged 60/40 | 0.29 | 0.97 | 0.39 | 0.65 | 0.83 |
+| 6. Volatility-scaled 60/40 | 0.29 | 0.98 | 0.39 | 0.61 | 0.95 |
 | The market | 0.26 | 0.98 | 0.18 | 0.57 | 0.67 |
 | 60/40 | 0.32 | 0.95 | 0.18 | 0.70 | 0.70 |
 
@@ -90,8 +90,8 @@ Strategy 7 (stock momentum long/short), monthly [[jt]](https://doi.org/10.1111/j
 | 3 v1. Sectors only (first version) | **0.60** | **0.86** | 0.61 |
 | 4A. Dual momentum + core | **0.60** | **0.92** | 0.81 |
 | 4B. Sector rotation + core | **0.65** | **1.00** | 0.75 |
-| 5. 60/40 with a momentum hedge | **0.47** | **0.68** | **1.04** |
-| 6. 60/40 hedge + volatility scaling | **0.51** | **0.91** | **1.03** |
+| 5. Momentum-hedged 60/40 | **0.47** | **0.68** | **1.04** |
+| 6. Volatility-scaled 60/40 | **0.51** | **0.91** | **1.03** |
 | The market | 0.40 | 0.57 | 0.85 |
 | 60/40 | 0.44 | 0.71 | 0.73 |
 
@@ -108,8 +108,8 @@ Bold = beat the market in that period. **In the test years, strategies 1 to 4 al
 | 3 v1. Sectors only (first version) | 0.61 (-0.06 to 1.29) | 19% | 0.62 (0.41 to 0.84) | 99% |
 | 4A. Dual momentum + core | 0.81 (0.17 to 1.48) | 44% | 0.64 (0.43 to 0.86) | 100% |
 | 4B. Sector rotation + core | 0.75 (0.13 to 1.45) | 35% | 0.69 (0.48 to 0.91) | 100% |
-| 5. 60/40 with a momentum hedge | 1.04 (0.40 to 1.75) | 96% | 0.53 (0.33 to 0.74) | 100% |
-| 6. 60/40 hedge + volatility scaling | 1.03 (0.39 to 1.75) | 92% | 0.58 (0.37 to 0.80) | 100% |
+| 5. Momentum-hedged 60/40 | 1.04 (0.40 to 1.75) | 96% | 0.53 (0.33 to 0.74) | 100% |
+| 6. Volatility-scaled 60/40 | 1.03 (0.39 to 1.75) | 92% | 0.58 (0.37 to 0.80) | 100% |
 | The market | 0.85 (0.17 to 1.55) |  | 0.44 (0.24 to 0.65) |  |
 | 60/40 | 0.73 (0.07 to 1.43) | 16% | 0.48 (0.27 to 0.69) | 95% |
 

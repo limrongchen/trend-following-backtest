@@ -6,7 +6,7 @@
 3 v1. Sectors only,0.53,-0.12,1.31,18.0
 4A. Dual momentum + core,1.03,0.35,1.73,95.0
 4B. Sector rotation + core,0.76,0.09,1.51,54.0
-5. 60/40 with a momentum hedge,0.99,0.3,1.72,94.0
-6. 60/40 hedge + volatility scaling,1.01,0.35,1.72,91.0
+5. Momentum-hedged 60/40,0.99,0.3,1.72,94.0
+6. Volatility-scaled 60/40,1.01,0.35,1.72,91.0
 S&P 500 (VFINX),0.77,0.08,1.51,
 60/40,0.73,0.04,1.46,24.0

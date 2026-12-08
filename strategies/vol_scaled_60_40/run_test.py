@@ -41,7 +41,7 @@ for label, (prices, hedges, a, b) in PERIODS.items():
     mom = blended_momentum(prices, LOOKBACKS)
     plain = hedge_weights(prices, hedges, stock_share=HEDGE_STOCK_SHARE, picks=HEDGE_PICKS, how="momentum", mom=mom)
     versions = {
-        "5. 60/40 with momentum hedge": (to_trade_dates(plain, ms), COST),
+        "5. Momentum-hedged 60/40": (to_trade_dates(plain, ms), COST),
         "6. + volatility scaling": (to_trade_dates(vol_scaled(plain, prices, VOL_TARGET, VOL_DAYS), ms), COST),
         "60/40": (pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=ms), 0),
         "1. Dual momentum": (to_trade_dates(dual_momentum_weights(mom.dropna(), TOP_N), ms), COST),
@@ -75,7 +75,7 @@ md += ["\n## Big selloffs (%)\n", ev.to_markdown(), ""]
 
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.8))
 for ax, (label, curves) in zip(axes, curves_all.items()):
-    for name, color, lw in [("6. + volatility scaling", "#DC2626", 2.2), ("5. 60/40 with momentum hedge", "#FCA5A5", 1.5),
+    for name, color, lw in [("6. + volatility scaling", "#DC2626", 2.2), ("5. Momentum-hedged 60/40", "#FCA5A5", 1.5),
                             ("60/40", "#F59E0B", 1.5), ("S&P 500", "#94A3B8", 1.2)]:
         eq = curves[name] / curves[name].iloc[0] * 100
         ax.plot(eq.index, eq, color=color, lw=lw, label=f"{name} ({tables[label].loc[name, 'Sharpe']:.2f})")

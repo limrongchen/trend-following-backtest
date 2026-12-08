@@ -72,7 +72,7 @@ def key(label):
 ORDER = ["1A", "1B", "2", "3", "3 v1", "4A", "4B", "5", "6", "Market", "60/40"]
 NAME = {"1A": "1A. Dual momentum", "1B": "1B. Dual momentum, risk-weighted", "2": "2. MA filter", "3": "3. Sector rotation",
         "3 v1": "3 v1. Sectors only (first version)", "4A": "4A. Dual momentum + core", "4B": "4B. Sector rotation + core",
-        "5": "5. 60/40 with a momentum hedge", "6": "6. 60/40 hedge + volatility scaling", "Market": "The market", "60/40": "60/40"}
+        "5": "5. Momentum-hedged 60/40", "6": "6. Volatility-scaled 60/40", "Market": "The market", "60/40": "60/40"}
 PAGE = {"1A": "strategies/dual_momentum/README.md", "1B": "strategies/dual_momentum/1B.md", "2": "strategies/ma_filter/README.md",
         "3": "strategies/sector_rotation/README.md", "4A": "strategies/core_satellite/4A.md", "4B": "strategies/core_satellite/4B.md",
         "5": "strategies/hedged_60_40/README.md", "6": "strategies/vol_scaled_60_40/README.md"}
@@ -446,7 +446,7 @@ def replace_block(path, tag, text):
 front = ["| Strategy | Version | Test Sharpe (real ETFs) | Confidence, 8-year test | Confidence, 34 years (1992-2026) | Confidence, 99 years | 20-year blocks won (of 5) |",
          "|---|---|---|---|---|---|---|"]
 FAMILY = {"1A": "1. Dual momentum", "1B": "", "2": "2. Moving-average filter", "3": "3. Sector rotation", "4A": "4. Core + satellite",
-          "4B": "", "5": "5. 60/40 with a momentum hedge", "6": "6. 60/40 hedge + volatility scaling"}
+          "4B": "", "5": "5. Momentum-hedged 60/40", "6": "6. Volatility-scaled 60/40"}
 VERSION = {"1A": "1A. Basic", "1B": "1B. Risk-weighted", "2": "2", "3": "3", "4A": "4A. On dual momentum", "4B": "4B. On sector rotation", "5": "5", "6": "6"}
 for k in ORDER:
     if k in ("Market", "60/40", "3 v1"):

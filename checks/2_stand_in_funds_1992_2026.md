@@ -37,8 +37,8 @@ The rule (written before downloading): for each ETF, use the fund or index that 
 | 3 v1. Sectors only (first version) | **0.70** | -19.5% |
 | 4A. Dual momentum + core | **0.83** | -14.9% |
 | 4B. Sector rotation + core | **0.74** | -12.3% |
-| 5. 60/40 with a momentum hedge | **0.65** | -29.1% |
-| 6. 60/40 hedge + volatility scaling | **0.66** | -25.6% |
+| 5. Momentum-hedged 60/40 | **0.65** | -29.1% |
+| 6. Volatility-scaled 60/40 | **0.66** | -25.6% |
 | The market | 0.43 | -47.5% |
 | 60/40 | 0.52 | -24.0% |
 
@@ -63,8 +63,8 @@ Strategy 7 (stock momentum long/short) uses Ken French's monthly stock data, so 
 | 3 v1. Sectors only (first version) | **0.70** | **0.71** | 0.53 |
 | 4A. Dual momentum + core | **0.83** | **0.63** | **1.03** |
 | 4B. Sector rotation + core | **0.74** | **0.80** | 0.76 |
-| 5. 60/40 with a momentum hedge | **0.65** | **0.48** | **0.99** |
-| 6. 60/40 hedge + volatility scaling | **0.66** | **0.61** | **1.01** |
+| 5. Momentum-hedged 60/40 | **0.65** | **0.48** | **0.99** |
+| 6. Volatility-scaled 60/40 | **0.66** | **0.61** | **1.01** |
 | The market | 0.43 | 0.46 | 0.77 |
 | 60/40 | 0.52 | 0.58 | 0.73 |
 
@@ -81,8 +81,8 @@ Bold = beat the S&P 500 (VFINX) in that period. The training and test numbers lo
 | 3 v1. Sectors only (first version) | 0.53 (-0.12 to 1.31) | 18% | 0.65 (0.34 to 0.98) | 85% |
 | 4A. Dual momentum + core | 1.03 (0.35 to 1.73) | 95% | 0.82 (0.51 to 1.13) | 100% |
 | 4B. Sector rotation + core | 0.76 (0.09 to 1.51) | 54% | 0.76 (0.46 to 1.08) | 99% |
-| 5. 60/40 with a momentum hedge | 0.99 (0.30 to 1.72) | 94% | 0.67 (0.38 to 0.99) | 99% |
-| 6. 60/40 hedge + volatility scaling | 1.01 (0.35 to 1.72) | 91% | 0.73 (0.44 to 1.04) | 99% |
+| 5. Momentum-hedged 60/40 | 0.99 (0.30 to 1.72) | 94% | 0.67 (0.38 to 0.99) | 99% |
+| 6. Volatility-scaled 60/40 | 1.01 (0.35 to 1.72) | 91% | 0.73 (0.44 to 1.04) | 99% |
 | The market | 0.77 (0.08 to 1.51) |  | 0.52 (0.23 to 0.83) |  |
 | 60/40 | 0.73 (0.04 to 1.46) | 24% | 0.59 (0.29 to 0.92) | 99% |
 

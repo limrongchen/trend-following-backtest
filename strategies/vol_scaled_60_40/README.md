@@ -1,4 +1,4 @@
-# Strategy 6: 60/40 Hedge with Volatility Scaling
+# Strategy 6: Volatility-Scaled 60/40
 
 Strategy 5 (60% stocks, the 40% in whichever hedges are working) with one more rule: when the stock market gets jumpy, cut the stock part and hold cash instead. When it calms down, go back to 60%.
 
@@ -19,8 +19,8 @@ Strategy 5 (60% stocks, the 40% in whichever hedges are working) with one more r
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
 | 1. Dual momentum | **1.07** | **14.9%** | **-12.8%** |
-| **6. 60/40 hedge + volatility scaling** | 0.99 | 13.1% | -14.6% |
-| 5. 60/40 with a momentum hedge | 0.98 | 15.2% | -19.6% |
+| **6. Volatility-scaled 60/40** | 0.99 | 13.1% | -14.6% |
+| 5. Momentum-hedged 60/40 | 0.98 | 15.2% | -19.6% |
 | 2. MA filter | 0.85 | 8.8% | -7.1% |
 
 ## How it works

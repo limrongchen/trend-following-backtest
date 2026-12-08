@@ -27,8 +27,8 @@ Training = Jun 2008 to Dec 2018. Test = Jan 2019 to Sep 2026. The rules were nev
 | 3 v1. Sectors only (first version) |  |  | 0.70 | 0.71 | 0.53 | 0.60 | 0.86 | 0.61 |
 | 4A. Dual momentum + core | 0.75 | 0.99 | 0.83 | 0.63 | 1.03 | 0.60 | 0.92 | 0.81 |
 | 4B. Sector rotation + core | 0.78 | 0.69 | 0.74 | 0.80 | 0.76 | 0.65 | 1.00 | 0.75 |
-| 5. 60/40 with a momentum hedge | 0.51 | 0.98 | 0.65 | 0.48 | 0.99 | 0.47 | 0.68 | 1.04 |
-| 6. 60/40 hedge + volatility scaling | 0.66 | 0.99 | 0.66 | 0.61 | 1.01 | 0.51 | 0.91 | 1.03 |
+| 5. Momentum-hedged 60/40 | 0.51 | 0.98 | 0.65 | 0.48 | 0.99 | 0.47 | 0.68 | 1.04 |
+| 6. Volatility-scaled 60/40 | 0.66 | 0.99 | 0.66 | 0.61 | 1.01 | 0.51 | 0.91 | 1.03 |
 | The market | 0.47 | 0.79 | 0.43 | 0.46 | 0.77 | 0.40 | 0.57 | 0.85 |
 | 60/40 | 0.65 | 0.71 | 0.52 | 0.58 | 0.73 | 0.44 | 0.71 | 0.73 |
 
@@ -45,8 +45,8 @@ The market is SPY for the ETFs, the Vanguard 500 fund for the stand-ins, and Ken
 | 3 v1. Sectors only (first version) |  |  | 18% | 85% | 19% | **99%** |
 | 4A. Dual momentum + core | 87% | **98%** | **95%** | **100%** | 44% | **100%** |
 | 4B. Sector rotation + core | 29% | 81% | 54% | **99%** | 35% | **100%** |
-| 5. 60/40 with a momentum hedge | 90% | 89% | 94% | **99%** | **96%** | **100%** |
-| 6. 60/40 hedge + volatility scaling | 83% | 92% | 91% | **99%** | 92% | **100%** |
+| 5. Momentum-hedged 60/40 | 90% | 89% | 94% | **99%** | **96%** | **100%** |
+| 6. Volatility-scaled 60/40 | 83% | 92% | 91% | **99%** | 92% | **100%** |
 | 60/40 | 19% | 91% | 24% | **99%** | 16% | **95%** |
 
 ## What this says, honestly

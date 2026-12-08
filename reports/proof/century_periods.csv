@@ -6,7 +6,7 @@
 3 v1. Sectors only,0.6,0.86,0.61
 4A. Dual momentum + core,0.6,0.92,0.81
 4B. Sector rotation + core,0.65,1.0,0.75
-5. 60/40 with a momentum hedge,0.47,0.68,1.04
-6. 60/40 hedge + volatility scaling,0.51,0.91,1.03
+5. Momentum-hedged 60/40,0.47,0.68,1.04
+6. Volatility-scaled 60/40,0.51,0.91,1.03
 US stock market,0.4,0.57,0.85
 60/40 (market / bond),0.44,0.71,0.73

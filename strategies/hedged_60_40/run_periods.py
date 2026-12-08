@@ -117,7 +117,7 @@ for ax, (label, curves) in zip(axes, curves_all.items()):
                  loc="left", fontweight="bold", fontsize=10)
     ax.legend(frameon=False, fontsize=8, loc="upper left")
     ax.grid(alpha=0.3)
-fig.suptitle("Strategy 5: 60/40 with a momentum hedge vs plain 60/40 (Sharpe in brackets, nothing tuned)",
+fig.suptitle("Strategy 5: momentum-hedged 60/40 vs plain 60/40 (Sharpe in brackets, nothing tuned)",
              x=0.01, ha="left", fontweight="bold")
 fig.tight_layout()
 fig.savefig(OUT / "periods.png", dpi=150)

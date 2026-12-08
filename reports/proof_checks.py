@@ -121,8 +121,8 @@ curves_a = {
     "4A. Dual momentum + core": curve_a(core_satellite_weights(w_1a, CORE_SHARE["Dual momentum"], CORE_STOCKS["Dual momentum"])),
     "4B. Sector rotation + core": curve_a(core_satellite_weights(w_3v2.reindex(columns=pool3.columns, fill_value=0.0),
                                                                  CORE_SHARE["Sector rotation"], CORE_STOCKS["Sector rotation"]), pool3),
-    "5. 60/40 with a momentum hedge": curve_a(plain5),
-    "6. 60/40 hedge + volatility scaling": curve_a(vol_scaled(plain5, pa, VOL_TARGET, VOL_DAYS)),
+    "5. Momentum-hedged 60/40": curve_a(plain5),
+    "6. Volatility-scaled 60/40": curve_a(vol_scaled(plain5, pa, VOL_TARGET, VOL_DAYS)),
     "S&P 500 (VFINX)": curve_a(pd.DataFrame({"SPY": 1.0}, index=mom_a.index), cost=0),
     "60/40": curve_a(pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=mom_a.index), cost=0),
 }
@@ -266,8 +266,8 @@ curves_b = {
     "3 v1. Sectors only": monthly_backtest(w3v1, rets),
     "4A. Dual momentum + core": monthly_backtest(with_core(w1, CORE_SHARE["Dual momentum"], CORE_STOCKS["Dual momentum"]), rc),
     "4B. Sector rotation + core": monthly_backtest(with_core(w3v2, CORE_SHARE["Sector rotation"], CORE_STOCKS["Sector rotation"]), rc),
-    "5. 60/40 with a momentum hedge": monthly_backtest(w5, rc5),
-    "6. 60/40 hedge + volatility scaling": monthly_backtest(w6.dropna(), rc5),
+    "5. Momentum-hedged 60/40": monthly_backtest(w5, rc5),
+    "6. Volatility-scaled 60/40": monthly_backtest(w6.dropna(), rc5),
     "US stock market": monthly_backtest(pd.DataFrame({"SPY": 1.0}, index=mom_b.index), rc, cost=0),
     "60/40 (market / bond)": monthly_backtest(pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=mom_b.index), rc, cost=0),
 }
@@ -334,12 +334,12 @@ def chart(curves, picks, title, sub, path, start=None):
 
 curves_a_old = {k: v.loc[:A_END] for k, v in curves_a.items()}
 chart(curves_a_old, [("1A. Dual momentum", "#2563EB", 2), ("2. MA filter", "#16A34A", 1.6),
-                 ("6. 60/40 hedge + volatility scaling", "#DC2626", 1.6), ("S&P 500 (VFINX)", "#94A3B8", 1.3),
+                 ("6. Volatility-scaled 60/40", "#DC2626", 1.6), ("S&P 500 (VFINX)", "#94A3B8", 1.3),
                  ("60/40", "#F59E0B", 1.3)],
       "Nov 1992 to May 2008: data none of my strategies was built on",
       "Stand-in index funds for the ETFs, gold futures from 2000. Value of $1, log scale. 0.1% cost.", OUT / "older_data.png")
 chart(curves_b, [("1A. Dual momentum", "#2563EB", 1.8), ("3. Sector rotation (v2)", "#9333EA", 1.4),
-                 ("6. 60/40 hedge + volatility scaling", "#DC2626", 1.4), ("US stock market", "#94A3B8", 1.3),
+                 ("6. Volatility-scaled 60/40", "#DC2626", 1.4), ("US stock market", "#94A3B8", 1.3),
                  ("60/40 (market / bond)", "#F59E0B", 1.2)],
       "1927 to 2026: my rules on 99 years of US industries, bonds and (from 1971) gold",
       "Ken French's 10 industries, a 10-year bond built from its yield, gold from Sep 1971. Value of $1, log scale.",

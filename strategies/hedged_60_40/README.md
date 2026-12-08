@@ -1,4 +1,4 @@
-# Strategy 5: 60/40 with a Momentum Hedge
+# Strategy 5: Momentum-Hedged 60/40
 
 60% in US stocks all the time, like a normal 60/40. But the other 40% isn't always bonds: every month it goes to the 2 hedges that are working right now, out of long Treasuries, mid Treasuries, gold and commodities. If a hedge can't beat cash, that part sits in cash.
 

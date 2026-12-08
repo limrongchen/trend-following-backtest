@@ -16,8 +16,8 @@ This is the main data: the real ETFs, daily, from Yahoo Finance. Settings were c
 | 3. Sector rotation | **0.69** | 0.68 |
 | 4A. Dual momentum + core | **0.75** | **0.99** |
 | 4B. Sector rotation + core | **0.78** | 0.69 |
-| 5. 60/40 with a momentum hedge | **0.51** | **0.98** |
-| 6. 60/40 hedge + volatility scaling | **0.66** | **0.99** |
+| 5. Momentum-hedged 60/40 | **0.51** | **0.98** |
+| 6. Volatility-scaled 60/40 | **0.66** | **0.99** |
 | The market | 0.47 | 0.79 |
 | 60/40 | 0.65 | 0.71 |
 
@@ -35,8 +35,8 @@ Bold = beat SPY in that period.
 | 3. Sector rotation | 0.68 (0.05 to 1.30) | 30% | 68% |
 | 4A. Dual momentum + core | 0.99 (0.33 to 1.66) | 87% | 98% |
 | 4B. Sector rotation + core | 0.69 (0.04 to 1.35) | 29% | 81% |
-| 5. 60/40 with a momentum hedge | 0.98 (0.30 to 1.68) | 90% | 89% |
-| 6. 60/40 hedge + volatility scaling | 0.99 (0.34 to 1.65) | 83% | 92% |
+| 5. Momentum-hedged 60/40 | 0.98 (0.30 to 1.68) | 90% | 89% |
+| 6. Volatility-scaled 60/40 | 0.99 (0.34 to 1.65) | 83% | 92% |
 | The market | 0.79 (0.11 to 1.53) |  |  |
 | 60/40 | 0.71 (0.01 to 1.45) | 19% | 91% |
 
