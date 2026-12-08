@@ -454,8 +454,11 @@ for k in ORDER:
     blocks = str(B_all.loc[k, "beats market, 20-year blocks"]).split(" ")[0]
     c = [pct(etf[k]["luck test"]), pct(A[k]["luck all"]), pct(B[k]["luck all"])]
     c = [bold_if(x, int(x[:-1]) >= 95) for x in c]
-    fam = f"**{FAMILY[k]}**" if FAMILY[k] else ""
-    front.append(f"| {fam} | [{VERSION[k]}]({PAGE[k]}) | {f2(etf[k]['test'])} | " + " | ".join(c) + f" | {blocks} |")
+    if k in ("1A", "1B", "4A", "4B"):          # strategies with versions: name in column 1, clickable version in column 2
+        fam, ver = (f"**{FAMILY[k]}**" if FAMILY[k] else ""), f"[{VERSION[k]}]({PAGE[k]})"
+    else:                                      # one version only: click the name
+        fam, ver = f"**[{FAMILY[k]}]({PAGE[k]})**", ""
+    front.append(f"| {fam} | {ver} | {f2(etf[k]['test'])} | " + " | ".join(c) + f" | {blocks} |")
 front_text = f"""## Is it luck?
 
 **Confidence** = in how many of 5000 made-up histories (resampled from the real returns) the strategy had a higher Sharpe than the market. Bold = 95% or more. Each data set uses one asset list for every period. [How this works, the data, and why some assets are missing](checks/).
