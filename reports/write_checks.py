@@ -478,18 +478,18 @@ richer = [k for k in ORDER if k in END.index and k not in ("Market", "60/40") an
 richer_txt = ", ".join(richer) if richer else "none of them"
 front_text = f"""## Is it luck?
 
-**Confidence** = in how many of 5000 made-up histories (resampled from the real returns) the strategy had a higher Sharpe than the market. Bold = 95% or more. Each data set uses one asset list for every period. [How this works, the data, and why some assets are missing](checks/).
+A good test result could just be luck, so I checked. **Confidence** = out of 5000 made-up histories (made by reshuffling the real returns), how often the strategy had a higher Sharpe than the market. Bold = 95% or more. Each data set keeps the same assets for every period. [How this works, where the data comes from, and why some assets are missing](checks/).
 
 ![34 years vs the S&P 500](reports/proof/long_run.png)
 
-**"Beating the S&P 500" means two different things here.** Over 34 years every strategy had a higher Sharpe than the S&P 500 (more return for each unit of risk, with much smaller crashes). But in plain money, only {richer_txt} ended with more: $1 became ${END['1A']:.0f} in dual momentum and ${END['Market']:.0f} in the S&P 500. The others gave up some return to fall much less.
+**"Beating the S&P 500" can mean two things.** Over 34 years every strategy had a higher Sharpe than the S&P 500, so more return for the risk and much smaller crashes. But in actual money, only {richer_txt} ended up with more: $1 turned into ${END['1A']:.0f} with dual momentum and ${END['Market']:.0f} with the S&P 500. The others gave up some return so they'd fall a lot less.
 
 {chr(10).join(front)}
 
-- **Over long periods the confidence is high**: 93% to 100% on 34 years, 99% to 100% on 99 years.
-- **Over the 8-year test alone it isn't**: no strategy reaches 95%. 8 years is too short to prove anything ([why](checks/README.md#what-confidence-means-here)).
-- **The test-year win depends on the assets.** Dual momentum (1A, 1B, 4A) beat the market in 2019-2026 with ETFs and with stand-in funds, but lost on 99-year data (US industries, one bond, gold). Part of its win came from being able to hold the Nasdaq, international stocks, long bonds and commodities.
-- **Strategies 5 and 6 beat the market in the test years on all three data sets**, but were only about even with 60/40 in training.
+- **Over long periods the confidence is high**: 93% to 100% on 34 years, and 99% to 100% on 99 years.
+- **On the 8-year test by itself it isn't**: no strategy gets to 95%. 8 years is just too short to prove anything ([why](checks/README.md#what-confidence-means-here)).
+- **The test-year win depends on the assets.** Dual momentum (1A, 1B, 4A) beat the market in 2019-2026 with ETFs and with the stand-in funds, but lost on the 99-year data (only US industries, one bond and gold). So part of the win came from being able to hold the Nasdaq, international stocks, long bonds and commodities.
+- **Strategies 5 and 6 beat the market in the test years on all three data sets**, but in training they were only about even with a 60/40.
 
 Details: [1. Real ETFs](checks/1_real_etfs.md) · [2. Stand-in funds 1992-2026](checks/2_stand_in_funds_1992_2026.md) · [3. 99 years](checks/3_hundred_years.md) · [4. Cross-asset hedges](checks/4_cross_asset_hedges.md)"""
 replace_block(ROOT / "README.md", "luck", front_text)
