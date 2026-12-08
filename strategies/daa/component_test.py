@@ -1,14 +1,14 @@
-"""Diagnosis: take DAA apart and test each piece against the simplest alternative.
-No setting is changed here. Each test is run on training AND test; a piece is "useful" only if it wins in both.
-  1. Canary (WHEN to hide):    SPY timed by the canary (hide in BIL)  vs  hold SPY all the time
-  2. Offensive pool (WHAT):    top 6 of the 12 by momentum, no canary  vs  all 12 equal weight
-                               and: all 12 equal weight                vs  SPY  (is the basket itself the problem?)
-  3. Defensive pool (WHERE):   full DAA hiding in best of SHY/IEF/LQD  vs  full DAA hiding in BIL
-Outputs: tables + reports/daa/component_test.md + reports/daa/component_test.png"""
+# taking DAA apart: test each piece against the simplest thing I could do instead.
+# no settings changed. each piece runs on training and test, it only counts as useful if it wins in both.
+#   1. canary (when to hide):   SPY timed by the canary (hide in BIL) vs just holding SPY
+#   2. offensive pool (what):   top 6 of the 12 by momentum, no canary vs all 12 equal weight
+#      2b. all 12 equal weight vs SPY (is the basket itself the problem?)
+#   3. defensive pool (where):  full DAA hiding in best of SHY/IEF/LQD vs full DAA hiding in BIL
 import sys
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter, NullFormatter
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT))
@@ -22,6 +22,8 @@ from strategies.daa.daa import daa_weights, OFFENSIVE
 
 TRAIN = ("2008-06-02", "2018-12-31")
 TEST = (TEST_START, None)
+OUT = ROOT / "reports" / "daa"
+
 daa = pd.read_csv(ROOT / DAA_DATA_FILE, index_col=0, parse_dates=True)
 tip = pd.read_csv(ROOT / HAA_DATA_FILE, index_col=0, parse_dates=True)[["TIP"]]
 prices = daa.join(tip, how="left").loc["2007-05-30":]
@@ -34,9 +36,9 @@ def trade(w):
     return to_trade_dates(w, month_starts).reindex(columns=prices.columns, fill_value=0.0)
 
 
-defend = (mom[DAA_CANARY] <= 0).sum(axis=1) / len(DAA_CANARY)        # share the canary sends to defense
+defend = (mom[DAA_CANARY] <= 0).sum(axis=1) / len(DAA_CANARY)   # how much the canary sends to defense
 
-# ---- weights for every version ----
+# weights for each version
 spy_timed = pd.DataFrame({"SPY": 1 - defend, "BIL": defend})
 spy_hold = pd.DataFrame({"SPY": 1.0}, index=mom.index)
 top6 = pd.DataFrame(0.0, index=mom.index, columns=OFFENSIVE)
@@ -46,7 +48,8 @@ equal12 = pd.DataFrame(1 / len(OFFENSIVE), index=mom.index, columns=OFFENSIVE)
 daa_bonds = daa_weights(mom, DAA_TOP_N, len(DAA_CANARY), canary=DAA_CANARY)
 daa_cash = daa_weights(mom, DAA_TOP_N, len(DAA_CANARY), canary=DAA_CANARY, defensive=["BIL"])
 
-tests = [   # (piece, version, weights, cost)
+# (piece, version, weights, cost). first of each pair = DAA's piece, second = the simple version
+tests = [
     ("1. Canary (when to hide)", "SPY timed by canary", spy_timed, COST),
     ("1. Canary (when to hide)", "Hold SPY (simple)", spy_hold, 0),
     ("2. Offensive pool (what)", "Top 6 by momentum", top6, COST),
@@ -58,30 +61,38 @@ tests = [   # (piece, version, weights, cost)
 ]
 
 
-def stats(w, cost, a, b):
-    w = trade(w).loc[a:b]
-    eq = run_backtest(prices.loc[w.index[0]:b], w, cost=cost)
+def stats(w, cost, start, end):
+    w = trade(w).loc[start:end]
+    eq = run_backtest(prices.loc[w.index[0]:end], w, cost=cost)
     return sharpe(daily_returns(eq).dropna(), bil), cagr(eq) * 100, max_drawdown(eq) * 100
 
 
 rows = []
 for piece, name, w, cost in tests:
-    tr, te = stats(w, cost, *TRAIN), stats(w, cost, *TEST)
+    tr = stats(w, cost, *TRAIN)
+    te = stats(w, cost, *TEST)
     rows.append({"piece": piece, "version": name,
                  "Sharpe train": round(tr[0], 2), "Sharpe test": round(te[0], 2),
                  "CAGR train %": round(tr[1], 1), "CAGR test %": round(te[1], 1),
                  "MaxDD train %": round(tr[2], 1), "MaxDD test %": round(te[2], 1)})
 table = pd.DataFrame(rows)
 
-# verdict: does the DAA piece (first row of each pair) beat the simple version in BOTH periods?
+# verdict: does DAA's piece beat the simple one in both periods?
 verdicts = []
 for piece, g in table.groupby("piece", sort=False):
     a, b = g.iloc[0], g.iloc[1]
-    wins = [a["Sharpe train"] > b["Sharpe train"], a["Sharpe test"] > b["Sharpe test"]]
-    v = "useful (wins in both)" if all(wins) else ("NOT useful (loses in both)" if not any(wins) else "unstable (wins in one)")
+    win_train = a["Sharpe train"] > b["Sharpe train"]
+    win_test = a["Sharpe test"] > b["Sharpe test"]
+    if win_train and win_test:
+        v = "useful (wins in both)"
+    elif not win_train and not win_test:
+        v = "NOT useful (loses in both)"
+    else:
+        v = "unstable (wins in one)"
     verdicts.append({"piece": piece, "DAA version": a["version"], "simple version": b["version"],
                      "train": f'{a["Sharpe train"]:.2f} vs {b["Sharpe train"]:.2f}',
-                     "test": f'{a["Sharpe test"]:.2f} vs {b["Sharpe test"]:.2f}', "verdict": v})
+                     "test": f'{a["Sharpe test"]:.2f} vs {b["Sharpe test"]:.2f}',
+                     "verdict": v})
 verdicts = pd.DataFrame(verdicts)
 
 print(table.to_string(index=False))
@@ -89,32 +100,48 @@ print("\nVERDICT (Sharpe, DAA piece vs simple version)\n" + verdicts.to_string(i
 md = ["# DAA taken apart: is each piece useful?\n",
       f"Generated by `strategies/daa/component_test.py`. Canary {' + '.join(DAA_CANARY)}, top {DAA_TOP_N}, 0.1% cost, "
       "Sharpe over cash. A piece is useful only if it beats the simple version in both periods.\n",
-      "\n## Verdict\n", verdicts.to_markdown(index=False), "", "\n## All numbers\n", table.to_markdown(index=False), ""]
-out = ROOT / "reports" / "daa"
-(out / "component_test.md").write_text("\n".join(md))
+      "\n## Verdict\n", verdicts.to_markdown(index=False), "",
+      "\n## All numbers\n", table.to_markdown(index=False), ""]
+(OUT / "component_test.md").write_text("\n".join(md))
 
-# chart: one panel per piece, growth of $100 over the whole period (log scale), test period shaded.
-# You can see WHEN the DAA piece pulls ahead and WHEN it falls behind, not just one number.
-from matplotlib.ticker import FuncFormatter, NullFormatter
-pairs = [(tests[i], tests[i + 1]) for i in range(0, len(tests), 2)]
+
+# chart: one panel per piece, $100 over the whole period (log scale), test period shaded.
+# this shows when DAA's piece pulls ahead or falls behind, not just one number
+def dollars(v, _):
+    return f"${v:,.0f}"
+
+
 fig, axes = plt.subplots(2, 2, figsize=(14, 8.5), sharex=True)
-for ax, (a, b) in zip(axes.flat, pairs):
+for k, ax in enumerate(axes.flat):
+    a = tests[2 * k]
+    b = tests[2 * k + 1]
     piece = a[0]
     for (pc, name, w, cost), color, lw in [(a, "#2563EB", 2), (b, "#94A3B8", 1.6)]:
         ww = trade(w).loc[TRAIN[0]:]
         eq = run_backtest(prices.loc[ww.index[0]:], ww, cost=cost)
         ax.plot(eq.index, eq, color=color, lw=lw, label=name)
     ax.axvspan(pd.Timestamp(TEST_START), prices.index[-1], color="#94A3B8", alpha=0.1)
-    ax.set_yscale("log"); ax.set_yticks([50, 100, 200, 400, 800])
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:,.0f}")); ax.yaxis.set_minor_formatter(NullFormatter())
-    verdict = verdicts.loc[verdicts["piece"] == piece, "verdict"].iloc[0]
-    col = "#16A34A" if verdict.startswith("useful") else ("#DC2626" if verdict.startswith("NOT") else "#D97706")
+    ax.set_yscale("log")
+    ax.set_yticks([50, 100, 200, 400, 800])
+    ax.yaxis.set_major_formatter(FuncFormatter(dollars))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+
+    v = verdicts[verdicts["piece"] == piece].iloc[0]
+    if v["verdict"].startswith("useful"):
+        col = "#16A34A"
+    elif v["verdict"].startswith("NOT"):
+        col = "#DC2626"
+    else:
+        col = "#D97706"
     ax.set_title(piece, loc="left", fontweight="bold", fontsize=10.5, pad=18)
-    ax.text(0, 1.01, f"{verdict}   (Sharpe: train {verdicts.loc[verdicts['piece'] == piece, 'train'].iloc[0]}, "
-            f"test {verdicts.loc[verdicts['piece'] == piece, 'test'].iloc[0]})",
+    ax.text(0, 1.01, f"{v['verdict']}   (Sharpe: train {v['train']}, test {v['test']})",
             transform=ax.transAxes, fontsize=8.5, color=col, fontweight="bold", va="bottom")
-    ax.legend(frameon=False, fontsize=8.5, loc="upper left"); ax.grid(alpha=0.3)
+    ax.legend(frameon=False, fontsize=8.5, loc="upper left")
+    ax.grid(alpha=0.3)
+
 fig.suptitle("DAA taken apart: blue = DAA's piece, grey = the simple version (shaded = test period)",
              x=0.01, ha="left", fontweight="bold")
-fig.tight_layout(); fig.savefig(out / "component_test.png", dpi=150); plt.close(fig)
+fig.tight_layout()
+fig.savefig(OUT / "component_test.png", dpi=150)
+plt.close(fig)
 print("\nSaved reports/daa/component_test.md and component_test.png")

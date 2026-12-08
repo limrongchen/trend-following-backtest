@@ -2,12 +2,10 @@ import pandas as pd
 
 
 def ma_filter_weights(signal, cash="BIL", method="slots"):
-    """
-    signal : True/False table (month-ends x ETFs) from above_moving_average
-    method : "slots" -> each risky ETF has a fixed 1/N seat, empty seats go to cash (Method 2)
-             "equal" -> split the money equally among the ETFs that are on   (Method 1)
-    return : weights table, each row sums to 1
-    """
+    # signal : True/False table (month-ends x ETFs) from above_moving_average
+    # method : "slots" -> each risky ETF has a fixed 1/N seat, empty seats go to cash (Method 2)
+    #          "equal" -> split the money equally among the ETFs that are on   (Method 1)
+    # return : weights table, each row sums to 1
     risky = [t for t in signal.columns if t != cash]       # the 7 ETFs we judge (everything except cash)
     weights = pd.DataFrame(0.0, index=signal.index, columns=signal.columns)
 

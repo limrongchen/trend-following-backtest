@@ -2,10 +2,8 @@ import pandas as pd
 
 
 def momentum(prices, lookback_months):
-    """
-    Past N-month return of each ETF, measured at every month-end.
-    Uses only month-end closes -> no look-ahead.
-    """
+    # Past N-month return of each ETF, measured at every month-end.
+    # Uses only month-end closes -> no look-ahead.
     month_end = prices.resample("ME").last()     # last close of each month
     return month_end / month_end.shift(lookback_months) - 1
 

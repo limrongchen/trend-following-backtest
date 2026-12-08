@@ -53,6 +53,28 @@ Why these constraints:
 
 Sharpe is a ratio, not linear, so I couldn't use a linear program (lpSolve). With only 12 candidates, I checked every one, like the corner-point method (`optimize_core.py`).
 
+### Why only 12 options, and not decimals or a finer grid?
+
+A fair question: if I'm optimising, why not let x1 and x2 be any number, like 47.3%? I tried a 10% grid (99 options per base, `fine_grid_check.py`) to see what changes. I kept the 12 options for three reasons:
+
+1. **The top is flat.** On the 10% grid, the best 6 options for dual momentum all had training Sharpe between 0.76 and 0.80. For sector rotation it was 0.78 to 0.82. A gap of 0.04 is far smaller than the noise in a Sharpe ratio over 10 years (about 0.3), so "the best" on a fine grid is basically picked by luck.
+2. **The fine-grid winners sit right on the constraint line.** For dual momentum, all 6 had upside capture between 50.7% and 51.3%, just above the 50% limit. A small change in the data would push them out of the feasible region. That's a fragile answer.
+3. **More options means more overfitting.** The more settings I try, the more likely one of them looks good in training just by chance.
+
+To show this isn't just theory, here are the test results of the fine-grid top 6 for dual momentum. I only looked at these after my setting was locked, they weren't used to choose anything:
+
+| Core share | Stocks in core | Training Sharpe | Test Sharpe |
+|---|---|---|---|
+| 60% | 50% | 0.80 | 0.85 |
+| 70% | 50% | 0.80 | 0.80 |
+| 50% | 50% | 0.79 | 0.89 |
+| 80% | 50% | 0.79 | 0.75 |
+| 40% | 50% | 0.77 | 0.92 |
+| 90% | 50% | 0.76 | 0.69 |
+| **My choice: 50%** | **60%** | 0.75 | **0.90** |
+
+The fine-grid "best" (0.80 in training) got 0.85 in the test, lower than my simpler choice (0.90). And the training ranking doesn't match the test ranking at all. For sector rotation every option landed between 0.67 and 0.69 in the test, so a finer grid wouldn't have helped there either.
+
 ---
 
 ## A. Dual momentum + core
@@ -208,6 +230,7 @@ strategies/core_satellite/core_satellite.py    core + satellite weights (and the
 strategies/core_satellite/optimize_core.py     choose the core: maximise Sharpe with capture constraints (training)
 strategies/core_satellite/run_test.py          test period, run once
 strategies/core_satellite/smart_core_check.py  why a "smart" core doesn't work (training)
+strategies/core_satellite/fine_grid_check.py   why I didn't use a finer grid (10% steps)
 ```
 
 Run from the project folder:
@@ -216,4 +239,5 @@ Run from the project folder:
 python3 strategies/core_satellite/optimize_core.py
 python3 strategies/core_satellite/run_test.py
 python3 strategies/core_satellite/smart_core_check.py
+python3 strategies/core_satellite/fine_grid_check.py
 ```

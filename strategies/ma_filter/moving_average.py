@@ -2,10 +2,8 @@ import pandas as pd
 
 
 def above_moving_average(prices, months=10):
-    """
-    At each month-end: is each ETF's price above its N-month average?
-    Returns a True/False table (month-ends x ETFs).
-    """
+    # At each month-end: is each ETF's price above its N-month average?
+    # Returns a True/False table (month-ends x ETFs).
     month_end = prices.resample("ME").last()          # same as momentum.py
     ma = month_end.rolling(months).mean()                 # N-month moving average
     return month_end > ma

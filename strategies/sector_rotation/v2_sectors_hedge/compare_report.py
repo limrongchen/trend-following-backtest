@@ -1,5 +1,5 @@
-"""v2 vs v1 report: tables + charts that show WHY adding bonds and gold helped.
-Outputs: printed tables, reports/sector_rotation/v2_report.md, v2_allocation.png, v2_crisis_returns.png"""
+# v1 vs v2: tables and charts to show why adding bonds and gold helped
+# saves reports/sector_rotation/v2_report.md, v2_allocation.png, v2_crisis_returns.png
 import sys
 from pathlib import Path
 import pandas as pd
@@ -15,16 +15,20 @@ OUT.mkdir(parents=True, exist_ok=True)
 prices, sectors, hedge, month_starts = load_data()
 bil = prices["BIL"].pct_change()
 
-# ---------- 1. every strategy as (pool, weights) ----------
-fixed = lambda cols: pd.DataFrame(cols, index=month_starts)
+
+def fixed(weights):
+    # same weights every month (for the benchmarks)
+    return pd.DataFrame(weights, index=month_starts)
+
+
 strategies = {
-    "v1 Sectors":    (sectors, momentum_weights(sectors, SECTOR_TOP_N, month_starts)),
-    "v2 Sec+hedge":  (hedge,   momentum_weights(hedge, SECTOR_HEDGE_TOP_N, month_starts)),
-    "Dual momentum": (prices,  momentum_weights(prices, TOP_N, month_starts)),
-    "SPY":           (prices[["SPY"]],        fixed({"SPY": 1.0})),
-    "60/40":         (prices[["SPY", "IEF"]], fixed({"SPY": 0.6, "IEF": 0.4})),
+    "v1 Sectors": (sectors, momentum_weights(sectors, SECTOR_TOP_N, month_starts)),
+    "v2 Sec+hedge": (hedge, momentum_weights(hedge, SECTOR_HEDGE_TOP_N, month_starts)),
+    "Dual momentum": (prices, momentum_weights(prices, TOP_N, month_starts)),
+    "SPY": (prices[["SPY"]], fixed({"SPY": 1.0})),
+    "60/40": (prices[["SPY", "IEF"]], fixed({"SPY": 0.6, "IEF": 0.4})),
 }
-start = strategies["v1 Sectors"][1].index[0]          # first month every signal exists (2008-06)
+start = strategies["v1 Sectors"][1].index[0]   # first month where every signal exists
 
 
 def run(name, a, b):
@@ -40,46 +44,55 @@ def stats(eq):
             "Vol %": round(volatility(r) * 100, 1), "MaxDD %": round(max_drawdown(eq) * 100, 1)}
 
 
-# ---------- 2. Table A: performance in each period ----------
+# table A: each period
 periods = {"Training 2008-2018": (TRAIN_START, TRAIN_END), "Test 2019-2026": (TEST_START, None),
            "Full 2008-2026": (start, None)}
 tables = {}
 for pname, (a, b) in periods.items():
     tables[pname] = pd.DataFrame({n: stats(run(n, a, b)) for n in strategies}).T
 
-# ---------- 3. Table B: return in each crisis / turning point ----------
-full = {n: run(n, start, None) for n in strategies}
+# table B: return during each crash / rebound
 events = {
-    "2008 crash (Sep 08-Mar 09)":   ("2008-08-29", "2009-03-09"),
-    "2009 rebound (Mar-Dec 09)":    ("2009-03-09", "2009-12-31"),
-    "COVID crash (Feb-Mar 20)":     ("2020-02-19", "2020-03-23"),
-    "2022 inflation year":          ("2021-12-31", "2022-12-30"),
-    "2023 AI rally":                ("2022-12-30", "2023-12-29"),
+    "2008 crash (Sep 08-Mar 09)": ("2008-08-29", "2009-03-09"),
+    "2009 rebound (Mar-Dec 09)": ("2009-03-09", "2009-12-31"),
+    "COVID crash (Feb-Mar 20)": ("2020-02-19", "2020-03-23"),
+    "2022 inflation year": ("2021-12-31", "2022-12-30"),
+    "2023 AI rally": ("2022-12-30", "2023-12-29"),
 }
-crisis = pd.DataFrame({n: {e: round((eq.asof(pd.Timestamp(b)) / eq.asof(pd.Timestamp(a)) - 1) * 100, 1)
-                           for e, (a, b) in events.items()} for n, eq in full.items()})
+crisis = {}
+for n in strategies:
+    eq = run(n, start, None)
+    crisis[n] = {}
+    for e, (a, b) in events.items():
+        crisis[n][e] = round((eq.asof(pd.Timestamp(b)) / eq.asof(pd.Timestamp(a)) - 1) * 100, 1)
+crisis = pd.DataFrame(crisis)
 
-# ---------- 4. Table C: where the money sits (average weight by asset type) ----------
+# table C: where the money sits on average
 buckets = {"Stocks (sectors)": list(sectors.columns.drop("BIL")), "Bonds (TLT, IEF)": ["TLT", "IEF"],
            "Gold (GLD)": ["GLD"], "Cash (BIL)": ["BIL"]}
 
 
 def by_bucket(w):
-    return pd.DataFrame({b: w.reindex(columns=c, fill_value=0).sum(axis=1) for b, c in buckets.items()})
+    out = {}
+    for b, cols in buckets.items():
+        out[b] = w.reindex(columns=cols, fill_value=0).sum(axis=1)
+    return pd.DataFrame(out)
 
 
 alloc_v1 = by_bucket(strategies["v1 Sectors"][1].loc[start:])
 alloc_v2 = by_bucket(strategies["v2 Sec+hedge"][1].loc[start:])
 where = pd.DataFrame({
-    "v1 all months": alloc_v1.mean(), "v2 all months": alloc_v2.mean(),
-    "v1 in 2008 crash": alloc_v1.loc["2008-09":"2009-03"].mean(), "v2 in 2008 crash": alloc_v2.loc["2008-09":"2009-03"].mean(),
-    "v1 in 2022": alloc_v1.loc["2022"].mean(), "v2 in 2022": alloc_v2.loc["2022"].mean(),
+    "v1 all months": alloc_v1.mean(),
+    "v2 all months": alloc_v2.mean(),
+    "v1 in 2008 crash": alloc_v1.loc["2008-09":"2009-03"].mean(),
+    "v2 in 2008 crash": alloc_v2.loc["2008-09":"2009-03"].mean(),
+    "v1 in 2022": alloc_v1.loc["2022"].mean(),
+    "v2 in 2022": alloc_v2.loc["2022"].mean(),
 }).mul(100).round(0)
+cash_v1 = int((alloc_v1["Cash (BIL)"] > 0.99).sum())   # months fully in cash
+cash_v2 = int((alloc_v2["Cash (BIL)"] > 0.99).sum())
 
-# months spent 100% in cash
-cash_months = {"v1": int((alloc_v1["Cash (BIL)"] > 0.99).sum()), "v2": int((alloc_v2["Cash (BIL)"] > 0.99).sum())}
-
-# ---------- 5. print + save tables ----------
+# print everything and save it
 md = ["# v2 (sectors + hedge) vs v1 (sectors only)\n",
       "Generated by `strategies/sector_rotation/v2_sectors_hedge/compare_report.py`. 0.1% cost, Sharpe over cash.\n",
       "Note: the test period was seen by v1 first, so v2's test is not fully out-of-sample.\n"]
@@ -89,28 +102,34 @@ for pname, t in tables.items():
 print(f"\n=== B. Return in each event (%) ===\n{crisis.to_string()}")
 md += ["\n## B. Return in each event (%)\n", crisis.to_markdown(), ""]
 print(f"\n=== C. Average weight by asset type (%) ===\n{where.to_string()}")
-print(f"\nMonths spent 100% in cash: v1 {cash_months['v1']}, v2 {cash_months['v2']}")
+print(f"\nMonths spent 100% in cash: v1 {cash_v1}, v2 {cash_v2}")
 md += ["\n## C. Average weight by asset type (%)\n", where.to_markdown(), "",
-       f"\nMonths spent 100% in cash: v1 {cash_months['v1']}, v2 {cash_months['v2']}\n"]
+       f"\nMonths spent 100% in cash: v1 {cash_v1}, v2 {cash_v2}\n"]
 (OUT / "v2_report.md").write_text("\n".join(md))
 
-# ---------- 6. chart: allocation over time ----------
+# chart 1: what it held over time
 colors = {"Stocks (sectors)": "#EF4444", "Bonds (TLT, IEF)": "#2563EB", "Gold (GLD)": "#EAB308", "Cash (BIL)": "#CBD5E1"}
 fig, axes = plt.subplots(2, 1, figsize=(11, 6.5), sharex=True)
-for ax, (title, a) in zip(axes, [("v1 sectors only: can only hide in cash", alloc_v1),
-                                 ("v2 sectors + hedge: can hide in bonds and gold", alloc_v2)]):
+panels = [("v1 sectors only: can only hide in cash", alloc_v1),
+          ("v2 sectors + hedge: can hide in bonds and gold", alloc_v2)]
+for ax, (title, a) in zip(axes, panels):
     ax.stackplot(a.index, [a[c] * 100 for c in a.columns], labels=a.columns,
                  colors=[colors[c] for c in a.columns], step="post")
-    ax.set_ylim(0, 100); ax.set_ylabel("% of portfolio"); ax.set_title(title, loc="left", fontweight="bold")
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("% of portfolio")
+    ax.set_title(title, loc="left", fontweight="bold")
     ax.axvspan(pd.Timestamp(TEST_START), a.index[-1], color="black", alpha=0.05)
 axes[0].legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=4, frameon=False, fontsize=9)
-fig.tight_layout(); fig.savefig(OUT / "v2_allocation.png", dpi=150); plt.close(fig)
+fig.tight_layout()
+fig.savefig(OUT / "v2_allocation.png", dpi=150)
+plt.close(fig)
 
-# ---------- 7. chart: crisis returns ----------
+# chart 2: crash / rebound returns as bars
 show = ["v1 Sectors", "v2 Sec+hedge", "SPY", "60/40"]
 bar_colors = {"v1 Sectors": "#DC2626", "v2 Sec+hedge": "#9333EA", "SPY": "#94A3B8", "60/40": "#F59E0B"}
 fig, ax = plt.subplots(figsize=(11, 5))
-x = range(len(events)); width = 0.2
+x = range(len(events))
+width = 0.2
 for i, n in enumerate(show):
     vals = crisis[n].values
     bars = ax.bar([j + (i - 1.5) * width for j in x], vals, width, label=n, color=bar_colors[n])
@@ -118,8 +137,13 @@ for i, n in enumerate(show):
         ax.text(b.get_x() + b.get_width() / 2, v + (1 if v >= 0 else -1), f"{v:.0f}",
                 ha="center", va="bottom" if v >= 0 else "top", fontsize=7)
 ax.axhline(0, color="black", lw=0.8)
-ax.set_xticks(list(x)); ax.set_xticklabels(events.keys(), fontsize=9)
-ax.set_ylabel("Return (%)"); ax.grid(axis="y", alpha=0.3); ax.legend(frameon=False)
+ax.set_xticks(list(x))
+ax.set_xticklabels(events.keys(), fontsize=9)
+ax.set_ylabel("Return (%)")
+ax.grid(axis="y", alpha=0.3)
+ax.legend(frameon=False)
 ax.set_title("Return in each crisis and turning point (0.1% cost)", loc="left", fontweight="bold")
-fig.tight_layout(); fig.savefig(OUT / "v2_crisis_returns.png", dpi=150); plt.close(fig)
+fig.tight_layout()
+fig.savefig(OUT / "v2_crisis_returns.png", dpi=150)
+plt.close(fig)
 print("\nSaved reports/sector_rotation/v2_report.md, v2_allocation.png, v2_crisis_returns.png")

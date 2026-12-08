@@ -14,12 +14,12 @@ def cagr(equity):   #Compound Annual Growth Rate
     return total_growth ** (1 / years) - 1             # total growth per year, minus 1 to get the growth rate (cagr)
 
 def volatility(returns):
-    """daily returns -> annualised volatility"""
+    # daily returns -> annualised volatility
     return returns.std() * np.sqrt(TRADING_DAYS)
 
 
 def max_drawdown(equity):
-    """equity curve -> worst peak-to-trough fall (a negative number)"""
+    # equity curve -> worst peak-to-trough fall (a negative number)
     peak = equity.cummax()              # highest value so far
     drawdown = equity / peak - 1       # how far below the peak each day
     return drawdown.min()             # the worst day
@@ -30,7 +30,7 @@ def report(name, equity, rf_returns=None):
           f"Vol {volatility(r):6.2%} | Sharpe {sharpe(r, rf_returns):.2f} | MaxDD {max_drawdown(equity):.2%}")
     
 def sharpe(returns, rf_returns=None):
-    """annualised Sharpe. rf_returns = daily returns of cash (BIL); None -> rf = 0"""
+    # annualised Sharpe. rf_returns = daily returns of cash (BIL); None -> rf = 0
     if rf_returns is not None:
         returns = returns - rf_returns.reindex(returns.index).fillna(0)   # excess return over cash
     return returns.mean() * TRADING_DAYS / volatility(returns)

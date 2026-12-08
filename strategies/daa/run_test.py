@@ -1,4 +1,4 @@
-"""DAA test period, run once. B (our pick) is the main strategy, A (paper) is the reference. Both locked first."""
+# DAA on the test period (ran once). B = my setting (main), A = the paper's setting (just to compare)
 import sys
 from pathlib import Path
 import pandas as pd
@@ -23,7 +23,8 @@ mom = momentum_13612w(daa)
 
 def daa_run(top_n, breadth):
     w = to_trade_dates(daa_weights(mom, top_n, breadth), month_starts).loc[TEST_START:]
-    return run_backtest(daa.loc[TEST_START:], w.reindex(columns=daa.columns, fill_value=0.0), cost=COST)
+    w = w.reindex(columns=daa.columns, fill_value=0.0)
+    return run_backtest(daa.loc[TEST_START:], w, cost=COST)
 
 
 p = prices.loc[TEST_START:]
@@ -32,8 +33,8 @@ bil = p["BIL"].pct_change()
 w_dm = to_trade_dates(dual_momentum_weights(blended_momentum(prices, LOOKBACKS), TOP_N), month_starts)
 
 print(f"DAA OUT-OF-SAMPLE TEST (run once!)  (from {p.index[0].date()}, {COST:.1%} cost, Sharpe over cash)")
-report("DAA B (ours)",  daa_run(DAA_TOP_N, DAA_BREADTH), bil)
+report("DAA B (ours)", daa_run(DAA_TOP_N, DAA_BREADTH), bil)
 report("DAA A (paper)", daa_run(DAA_PAPER_TOP_N, DAA_PAPER_BREADTH), bil)
-report("DualMom",       run_backtest(p, w_dm.loc[TEST_START:], cost=COST), bil)
-report("SPY",           run_backtest(p[["SPY"]], pd.DataFrame({"SPY": 1.0}, index=ms)), bil)
-report("60/40",         run_backtest(p[["SPY", "IEF"]], pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=ms)), bil)
+report("DualMom", run_backtest(p, w_dm.loc[TEST_START:], cost=COST), bil)
+report("SPY", run_backtest(p[["SPY"]], pd.DataFrame({"SPY": 1.0}, index=ms)), bil)
+report("60/40", run_backtest(p[["SPY", "IEF"]], pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=ms)), bil)

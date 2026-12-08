@@ -1,4 +1,4 @@
-"""v1 training search: hold the top N of the 9 sectors (losers vs BIL go to cash)."""
+# v1: only the 9 sectors + cash. try holding the top 1 to 5 (training only)
 import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[3]))
@@ -15,4 +15,5 @@ print("v1 SECTORS ONLY, training period (0.1% cost, Sharpe over cash)")
 for n in [1, 2, 3, 4, 5]:
     w = momentum_weights(sectors, n, month_starts).loc[TRAIN_START:TRAIN_END]
     report(f"top {n}", run_backtest(train, w, cost=COST), bil)
-# Result: top 3-5 is a plateau (0.45 / 0.50 / 0.48), so top 4 (the middle) was locked.
+
+# top 3, 4, 5 were all close (0.45 / 0.50 / 0.48), so I took 4, the middle one

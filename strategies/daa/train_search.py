@@ -1,4 +1,4 @@
-"""DAA training search: top N (1-12) x breadth (1 or 2). Paper's setting: top 6, breadth 2."""
+# DAA: try top N = 1..12 and breadth 1 or 2 on training. the paper uses top 6, breadth 2
 import sys
 from pathlib import Path
 import pandas as pd
@@ -13,7 +13,7 @@ from trade_dates import to_trade_dates
 from strategies.daa.momentum_13612w import momentum_13612w
 from strategies.daa.daa import daa_weights
 
-TRAIN_START, TRAIN_END = "2008-06-02", "2018-12-31"   # same split as every strategy
+TRAIN_START, TRAIN_END = "2008-06-02", "2018-12-31"
 
 prices = pd.read_csv(ROOT / DAA_DATA_FILE, index_col=0, parse_dates=True).loc["2007-05-30":]
 month_starts = prices.groupby(prices.index.to_period("M")).head(1).index
@@ -27,7 +27,8 @@ for breadth in (1, 2):
         w = to_trade_dates(daa_weights(mom, n, breadth), month_starts).loc[TRAIN_START:TRAIN_END]
         w = w.reindex(columns=prices.columns, fill_value=0.0)
         eq = run_backtest(train, w, cost=COST)
-        rows.append({"breadth": breadth, "top N": n, "Sharpe": sharpe(daily_returns(eq).dropna(), bil),
+        rows.append({"breadth": breadth, "top N": n,
+                     "Sharpe": sharpe(daily_returns(eq).dropna(), bil),
                      "CAGR %": cagr(eq) * 100, "MaxDD %": max_drawdown(eq) * 100})
 
 table = pd.DataFrame(rows).round(2)

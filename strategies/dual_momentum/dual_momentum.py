@@ -4,11 +4,9 @@ from strategies.dual_momentum.momentum import momentum
 
 
 def dual_momentum_weights(mom, top_n, cash="BIL"):
-    """
-    mom   : momentum table (month-ends x ETFs)
-    top_n : how many ETFs to hold
-    return: weights table, same shape, each row sums to 1
-    """
+    # mom   : momentum table (month-ends x ETFs)
+    # top_n : how many ETFs to hold
+    # return: weights table, same shape, each row sums to 1
     weights = pd.DataFrame(0.0, index=mom.index, columns=mom.columns)
 
     for date, row in mom.iterrows():          # one month-end at a time
@@ -26,5 +24,5 @@ def dual_momentum_weights(mom, top_n, cash="BIL"):
     return weights
 
 def blended_momentum(prices, lookbacks=(3, 6, 12)):
-    """Average of several lookback momentums -> less dependent on any single choice."""
+    # Average of several lookback momentums -> less dependent on any single choice.
     return sum(momentum(prices, lb) for lb in lookbacks) / len(lookbacks)

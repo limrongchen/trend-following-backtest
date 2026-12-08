@@ -2,11 +2,9 @@ import pandas as pd
 
 
 def run_backtest(prices, weights, start_value=100.0, cost=0.0):
-    """
-    prices : daily prices, one column per ETF
-    weights: target weights, one row per rebalance date (each row sums to 1)
-    returns: equity curve = portfolio value every day
-    """
+    # prices : daily prices, one column per ETF
+    # weights: target weights, one row per rebalance date (each row sums to 1)
+    # returns: equity curve = portfolio value every day
     returns = prices.pct_change().fillna(0)   # day 1 has no return -> treat as 0
     holdings = None                           # $ in each ETF (None = not invested yet)
     values = []

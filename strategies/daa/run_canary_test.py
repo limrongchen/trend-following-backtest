@@ -1,5 +1,5 @@
-"""Test period, run once: DAA with the canary chosen on training (HYG + BND).
-The three reference setups were declared before this run and cannot replace the main one."""
+# DAA with the canary I picked on training (HYG + BND), test period, ran once.
+# the other three are just for comparison, I decided that before running it
 import sys
 from pathlib import Path
 import pandas as pd
@@ -7,7 +7,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT))
 sys.path.append(str(ROOT / "backtest"))
-from config import (COST, TEST_START, DAA_DATA_FILE, HAA_DATA_FILE, DAA_TOP_N, DAA_CANARY, DAA_CANARY_REFERENCE)
+from config import COST, TEST_START, DAA_DATA_FILE, HAA_DATA_FILE, DAA_TOP_N, DAA_CANARY, DAA_CANARY_REFERENCE
 from metrics import report
 from engine import run_backtest
 from trade_dates import to_trade_dates
@@ -24,7 +24,9 @@ bil = p["BIL"].pct_change()
 
 
 def run(canary):
-    w = to_trade_dates(daa_weights(mom, DAA_TOP_N, len(canary), canary=canary), month_starts).loc[TEST_START:]
+    # breadth = number of canaries, so 1 bad = 50% defense, 2 bad = 100%
+    w = daa_weights(mom, DAA_TOP_N, len(canary), canary=canary)
+    w = to_trade_dates(w, month_starts).loc[TEST_START:]
     return run_backtest(p, w.reindex(columns=prices.columns, fill_value=0.0), cost=COST)
 
 

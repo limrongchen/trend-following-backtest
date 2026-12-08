@@ -1,7 +1,5 @@
-"""Step 1 of the pipeline: download daily prices for the asset pool.
-
-Run from the project folder:  python3 data/download.py
-"""
+# download daily prices from yahoo finance
+# run from the project folder: python3 data/download.py
 import sys
 from pathlib import Path
 
@@ -10,21 +8,20 @@ import time
 import pandas as pd
 import yfinance as yf
 
-# Let this script import config.py from the project folder above it
+# so this file can find config.py one folder up
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from config import (TICKERS, START_DATE, DATA_FILE, SECTOR_TICKERS, SECTOR_DATA_FILE, DAA_TICKERS, DAA_DATA_FILE,
                     HAA_TICKERS, HAA_DATA_FILE)
 
 
-def download_prices(tickers, tries=3, pause=3) -> pd.DataFrame:
-    """Download adjusted daily closes ONE ticker at a time, with a short pause between
-    them, because Yahoo blocks us when we ask for too much too fast.
-    A ticker that comes back empty is retried after a longer wait."""
+def download_prices(tickers, tries=3, pause=3):
+    # one ticker at a time with a pause in between, yahoo blocked me when I
+    # downloaded everything at once. if a ticker comes back empty, wait and retry
     columns = {}
     for t in tickers:
         for attempt in range(1, tries + 1):
-            # auto_adjust=True -> prices are adjusted (复权) for dividends and splits,
-            # so a % change in price = the TOTAL return an investor really got.
+            # auto_adjust=True adjusts for dividends and splits (复权),
+            # so the % change is the real total return
             raw = yf.download(t, start=START_DATE, auto_adjust=True, progress=False)
             close = raw["Close"].squeeze() if not raw.empty else pd.Series(dtype=float)
             if close.notna().any():
@@ -37,7 +34,7 @@ def download_prices(tickers, tries=3, pause=3) -> pd.DataFrame:
     return pd.DataFrame(columns).sort_index()
 
 
-def report(prices: pd.DataFrame, tickers) -> None:
+def report(prices, tickers):
     print(f"Rows (trading days): {len(prices)}")
     print("\nFirst date with data for each ETF:")
     for t in prices.columns:
@@ -49,12 +46,12 @@ def report(prices: pd.DataFrame, tickers) -> None:
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
     universes = [
-        ("Main pool (strategies 1-2)", TICKERS, DATA_FILE),
-        ("Sector ETFs (strategy 3)", SECTOR_TICKERS, SECTOR_DATA_FILE),
-        ("DAA universe (strategy 4)", DAA_TICKERS, DAA_DATA_FILE),
-        ("HAA universe (strategy 4, part 2)", HAA_TICKERS, HAA_DATA_FILE),
+        ("Main pool", TICKERS, DATA_FILE),
+        ("Sector ETFs", SECTOR_TICKERS, SECTOR_DATA_FILE),
+        ("DAA", DAA_TICKERS, DAA_DATA_FILE),
+        ("TIP and friends (for the DAA canary test)", HAA_TICKERS, HAA_DATA_FILE),
     ]
-    force = "--force" in sys.argv          # python3 data/download.py --force  -> download everything again
+    force = "--force" in sys.argv    # add --force to download everything again
     for name, tickers, file in universes:
         print(f"\n===== {name} =====")
         if (root / file).exists() and not force:
@@ -63,8 +60,8 @@ if __name__ == "__main__":
         prices = download_prices(tickers)
         missing = [t for t in tickers if t not in prices.columns]
         if missing:
-            print(f"Still no data for {missing}. NOT saving {file}, so the old file stays safe.")
-            print("Wait a few minutes and run this script again.")
+            print(f"still no data for {missing}, not saving {file} (old file stays)")
+            print("wait a few minutes and try again")
             continue
         report(prices, tickers)
         prices.to_csv(root / file)
