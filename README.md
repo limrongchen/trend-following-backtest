@@ -128,6 +128,20 @@ I turned this into [strategy 5](strategies/hedged_60_40/): a 60/40 whose 40% goe
 
 So the fix had to be holding less stock in dangerous times. Adding **volatility scaling** (5B: cut the stock part when SPY gets jumpy) beat the 60/40 in all three periods and lost less than 5A in all 7 selloffs (2008: -12.5% vs -29.2%).
 
+## Market neutral: stock momentum long/short (100 years)
+
+My beta-control test showed that with 7 ETFs, almost nothing is left once the market is taken out. Hedge funds run momentum market neutral across thousands of stocks instead, so I tested that too ([strategy 6](strategies/stock_momentum/)): every month, long the 10% of US stocks with the best past year and short the worst 10%, using Ken French's data (every listed stock, dead ones included, so no survivorship bias). Rules locked before downloading.
+
+![Stock momentum long/short](reports/stock_momentum/long_short.png)
+
+| Test 1976-2026 | Sharpe | Max drawdown |
+|---|---|---|
+| **6B. Long/short + volatility scaling** | **0.71** | **-28.9%** |
+| 6A. Long/short | 0.48 | -80.8% |
+| US stock market | 0.56 | -50.3% |
+
+The plain version works (correlation with the market -0.36) but crashes after market bottoms: -88% in 1932, -74% in 2009, when the shorted losers bounced hardest. Scaling the position by volatility, with settings picked on 1927-1975, cut 2009 to -21.9%. Before trading costs, which would be significant here.
+
 ## Why I built this
 
 I joined a hackathon where we built an AI trading agent. My bot depended too much on AI for the strategy and the backtest, and it didn't work well in the end. So I wanted to learn backtesting myself and build something simple that I understand.
@@ -199,6 +213,7 @@ python3 reports/headline.py                      # front page table and test-per
 python3 reports/bootstrap.py                     # how sure am I about each Sharpe (block bootstrap)
 python3 reports/hedges.py                        # when do bonds protect stocks (1986-2026)
 python3 strategies/hedged_60_40/run_periods.py   # strategy 5: three periods
+python3 strategies/stock_momentum/long_short.py  # strategy 6: stock momentum long/short, 1928-2026
 ```
 
 The price data is not included in the repo. Run `data/download.py` first.
@@ -237,6 +252,7 @@ strategies/daa/             dropped experiment: DAA, a better canary, and taking
 strategies/core_satellite/  strategy 4: a fixed stock/bond core + a momentum strategy (4A dual momentum, 4B sector rotation)
 strategies/bases.py         the two base strategies that strategy 4 builds on
 strategies/hedged_60_40/    strategy 5: 60% stocks + a hedge picked by momentum each month
+strategies/stock_momentum/  strategy 6: stock momentum long/short on Ken French's data, 1928-2026
 ```
 
 ## Notes

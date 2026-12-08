@@ -1,0 +1,122 @@
+# Strategy 6: Stock Momentum Long/Short (1928-2026)
+
+Every month, buy the 10% of US stocks that went up the most over the past year and short the 10% that went down the most. It's market neutral: it doesn't need the market to go up. Two versions: **6A** is the plain long/short, **6B** adds volatility scaling, which cuts the position when it gets jumpy.
+
+**Headline result:** on the test (1976 to 2026), 6B had a Sharpe of **0.71** vs 0.48 for the plain long/short and 0.56 for the stock market, with a worst drop of **-28.9%** vs -80.8% and -50.3%. All before trading costs.
+
+## Big picture: vs the stock market
+
+![Stock momentum long/short](../../reports/stock_momentum/long_short.png)
+
+| Aug 1928 to Sep 2026 | Sharpe | CAGR | Max drawdown | Worst month |
+|---|---|---|---|---|
+| **6B. Long/short + volatility scaling** | **0.77** | **13.8%** | **-32.0%** | **-21.4%** |
+| 6A. Long/short | 0.49 | 12.8% | -95.5% | -77.7% |
+| US stock market | 0.44 | 10.1% | -83.7% | -28.7% |
+
+The whole-period numbers for 6B include the training years it was tuned on, so the test table below is the fair one.
+
+## Vs my other strategies
+
+It isn't directly comparable: different data (individual stocks, not ETFs), different period, no costs. But it fills the gap my beta-control test found. With 7 ETFs, taking the market out of dual momentum left a Sharpe of only 0.21. With thousands of stocks, a market-neutral momentum strategy has a Sharpe of 0.49 on its own, because it's making many small bets at once instead of a few big ones.
+
+Its correlation with the stock market was **-0.36**, so it tends to make money when stocks don't. That's what makes it a real hedge, unlike my other strategies, which all hold stocks in good times.
+
+## How it works
+
+**Data.** Ken French sorts every NYSE, AMEX and NASDAQ stock each month by its return from 12 months ago to 1 month ago (skipping the last month, because very short-term returns tend to reverse) into 10 groups, value-weighted. It includes companies that later went bust, so there's no survivorship bias. I didn't download thousands of stocks from Yahoo because Yahoo only has companies that still exist, which would make the past winners look much better than they really were.
+
+**6A.** Long the top group (winners), short the bottom group (losers). A long/short costs nothing to set up, so the return is cash plus winners minus losers.
+
+**6B.** Same, but every month the position is scaled by min(1, target volatility ÷ the long/short's volatility over the previous months). When it gets jumpy it shrinks, and the rest sits in cash. No leverage.
+
+## How I chose the settings, and why
+
+I wrote everything into `config.py` before downloading the data.
+
+**6A has no settings.** It's French's sorting, nothing changed by me.
+
+**6B: target volatility and window.** Grid: target 10/12/15/20% × volatility over the last 6 or 12 months. Training 1927 to 1975, test 1976 to 2026. Pick the middle of the plateau, and only test it if it beats 6A on training.
+
+| Training 1927-1975, Sharpe | 6 months | 12 months |
+|---|---|---|
+| Target 10% | 0.79 | **0.86** |
+| Target 12% | 0.79 | **0.84** |
+| Target 15% | 0.77 | **0.81** |
+| Target 20% | 0.75 | 0.75 |
+| 6A, no scaling | 0.50 | |
+
+- Every setting beat 6A (0.75 to 0.86 vs 0.50).
+- The plateau (within 0.05 of the best) was the 12-month column at 10, 12 and 15%. Its middle: **12 months, 12%**.
+- Why it works: momentum crashes happen when the market is very jumpy, right after a big fall, so a volatility rule cuts the position just before the worst months.
+
+## Training vs test
+
+| | Training 1927-1975 | Test 1976-2026 |
+|---|---|---|
+| Sharpe, 6B | 0.84 | **0.71** |
+| Sharpe, 6A | 0.50 | 0.48 |
+| Sharpe, stock market | | 0.56 |
+| Max drawdown, 6B | | **-28.9%** |
+| Max drawdown, 6A | -95.5% | -80.8% |
+| Max drawdown, stock market | | -50.3% |
+
+The test Sharpe was lower than training, but it still beat both the plain long/short and the stock market, with about a third of the long/short's drawdown.
+
+## Full results
+
+**Momentum crashes: the worst years for the plain long/short**
+
+| Year | 6A | 6B | Stock market |
+|---|---|---|---|
+| 1932 | -88.0% | **-18.9%** | -9.6% |
+| 2009 | -74.0% | **-21.9%** | 28.5% |
+| 1938 | -35.6% | **-9.1%** | 28.2% |
+| 2021 | -33.0% | **-8.0%** | 23.9% |
+| 1933 | -29.1% | **+0.7%** | 56.4% |
+
+Every one of them came right after a big fall, when the market bounced: the losers the strategy was short bounced the hardest. That's the same thing that makes my ETF strategies slow at the bottom, just much more violent because here the losers are shorted, not just avoided. 1932 and 1933 are in the training period, 2009 and 2021 in the test.
+
+**Every 20 years**
+
+| Years | Sharpe 6A | Sharpe 6B | Sharpe market | Max drawdown 6B |
+|---|---|---|---|---|
+| 1928-1947 | 0.26 | **0.54** | 0.26 | -32.0% |
+| 1948-1967 | 1.11 | **1.14** | 0.98 | -16.8% |
+| 1968-1987 | 0.97 | **1.05** | 0.18 | -17.6% |
+| 1988-2007 | 0.68 | **0.92** | 0.57 | -21.1% |
+| 2008-2026 | 0.14 | 0.29 | **0.67** | -28.9% |
+
+Source: `reports/stock_momentum/results.md`.
+
+## Strengths
+
+- **Market neutral.** Correlation -0.36 with stocks, so it can make money in years the market doesn't.
+- **100 years, no survivorship bias.** Built from every listed stock, dead ones included.
+- **Volatility scaling fixes the crashes.** 2009 went from -74.0% to -21.9%, out of sample.
+
+## Limitations
+
+- **No trading costs.** Stock momentum changes a large part of its holdings every month, and shorting costs money too. Real results would be clearly lower. French's data doesn't give me the turnover, so I can't estimate it properly.
+- **Weak since 2008.** Even with scaling, the Sharpe was only 0.29 in 2008-2026, below the stock market's 0.67. Momentum in US stocks has been much weaker in the last 20 years.
+- **I can't trade French's portfolios directly.** They're research portfolios. To trade this I'd need real stock-level data (CRSP, through the NUS Business School database) and would have to handle shorting, borrow fees and costs myself.
+
+## Reflection
+
+I wanted to see if momentum could work as a real hedge-fund strategy, not only as a way to time the market. With ETFs it couldn't: once the market was taken out, almost nothing was left. With thousands of stocks it can, because there are many more independent bets.
+
+The more interesting lesson was the crashes. The plain version lost 88% in 1932 and 74% in 2009, enough to wipe out anyone running it. The same simple idea I used in 5B, hold less when things get jumpy, cut those to about -20%. Across this whole project, **managing how much risk you hold turned out to matter more than finding a better signal.**
+
+## Files
+
+```
+data/download_french.py                  Ken French's data (momentum deciles, industries, factors)
+strategies/stock_momentum/long_short.py  6A and 6B: whole period, every 20 years, training grid, test, crashes, chart
+```
+
+Run from the project folder:
+
+```bash
+python3 data/download_french.py
+python3 strategies/stock_momentum/long_short.py
+```

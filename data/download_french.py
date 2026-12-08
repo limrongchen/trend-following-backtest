@@ -4,6 +4,7 @@
 # files in a browser, put them in the data/ folder, and run this again. it reads local zips first:
 #   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Industry_Portfolios_CSV.zip
 #   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip
+#   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Portfolios_Prior_12_2_CSV.zip
 import io
 import sys
 import zipfile
@@ -13,7 +14,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from config import FRENCH_INDUSTRY_FILE, FRENCH_FACTORS_FILE
+from config import FRENCH_INDUSTRY_FILE, FRENCH_FACTORS_FILE, FRENCH_MOM_FILE
 
 BASE = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
 
@@ -48,3 +49,9 @@ ff.to_csv(ROOT / FRENCH_FACTORS_FILE)
 print(f"industries: {list(ind.columns)}, {ind.index[0].date()} to {ind.index[-1].date()}")
 print(f"factors: {list(ff.columns)}, {ff.index[0].date()} to {ff.index[-1].date()}")
 print(f"Saved {FRENCH_INDUSTRY_FILE} and {FRENCH_FACTORS_FILE}")
+
+# 10 portfolios sorted on prior 2-12 month return (the first table is value-weighted, monthly)
+mom = read_monthly("10_Portfolios_Prior_12_2_CSV.zip")
+mom.to_csv(ROOT / FRENCH_MOM_FILE)
+print(f"momentum deciles: {list(mom.columns)}, {mom.index[0].date()} to {mom.index[-1].date()}")
+print(f"Saved {FRENCH_MOM_FILE}")

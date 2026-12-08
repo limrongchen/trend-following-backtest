@@ -150,3 +150,15 @@ VOL_DAYS = 21
 # and only go to the test if it beats plain 1A's training Sharpe
 BETA_TARGETS = [0.0, 0.25, 0.5]
 BETA_DAYS = 63
+
+# ---- stock momentum long/short on 100 years (locked before downloading) ----
+# Ken French's 10 portfolios formed on prior 2-12 month return, value-weighted, monthly, built from every
+# NYSE/AMEX/NASDAQ stock at the time (dead ones too). French's sorts, nothing changed by me.
+#   L/S: long the top decile (winners), short the bottom decile (losers), every month
+#   L/S + volatility scaling: scale = min(1, target / recent vol of the L/S), the rest in cash.
+#     grid on training 1927-1975: target 10/12/15/20% x vol over the last 6 / 12 months.
+#     pick the middle of the Sharpe plateau, only test if it beats plain L/S in training. test 1976-2026 once
+#   French's returns have no trading costs, and stock momentum trades a lot, so results are before costs
+FRENCH_MOM_FILE = "data/french_momentum_deciles.csv"
+MOM_VOL_TARGETS = [0.10, 0.12, 0.15, 0.20]
+MOM_VOL_MONTHS = [6, 12]

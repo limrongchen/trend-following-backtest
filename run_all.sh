@@ -49,6 +49,9 @@ python3 strategies/hedged_60_40/run_periods.py
 python3 strategies/hedged_60_40/vol_train_search.py
 python3 strategies/hedged_60_40/vol_run_periods.py
 
+echo "== strategy 6: stock momentum long/short =="
+python3 strategies/stock_momentum/long_short.py
+
 echo "== dropped: DAA =="
 python3 strategies/daa/train_search.py
 python3 strategies/daa/run_test.py
