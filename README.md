@@ -96,6 +96,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 python3 data/download.py                         # download prices into data/ (add --force to re-download)
+bash run_all.sh                                  # rebuild every table and chart (about 5 minutes)
+python3 -m pytest tests                          # just the tests
+```
+
+Or step by step:
+
+```bash
 python3 backtest/run_benchmark.py                # S&P 500 and 60/40 benchmarks
 
 python3 strategies/dual_momentum/param_search.py # strategy 1: settings search (training period)
@@ -120,6 +127,8 @@ Shared parts (used by every strategy):
 
 ```
 config.py                  settings: ETF list, locked strategy settings, trading cost
+run_all.sh                 rebuilds every table and chart in order, stops at the first error
+tests/test_backtest.py     tests on made-up prices: engine, costs, no look-ahead, weights, metrics
 data/download.py           download daily adjusted prices from Yahoo Finance
 backtest/engine.py         runs a portfolio day by day, with trading costs
 backtest/metrics.py        CAGR, volatility, Sharpe, max drawdown
