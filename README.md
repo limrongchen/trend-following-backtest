@@ -6,18 +6,18 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 
 ![Test period](reports/comparison/test_period.png)
 
-| Strategy | Idea, and why I made it | Sharpe (train) | Sharpe (test) | Return per year (test) | Worst drop (test) |
-|---|---|---|---|---|---|
-| **[1A. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash. The classic trend rule, my starting point | 0.64 | **1.07** | 14.9% | -12.8% |
-| [1B. Dual momentum, risk-weighted](strategies/dual_momentum/1B.md) | Same picks, but less money in the jumpy ones. To see if spreading risk inside the picks helps | 0.71 | 0.97† | 13.2% | -13.1% |
-| **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average. A simpler trend rule to compare with 1A | 0.48 | 0.85 | 8.8% | **-7.1%** |
-| **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash. Does momentum work inside US stocks? | 0.69 | 0.68* | 8.9% | -10.7% |
-| [4A. Dual momentum + core](strategies/core_satellite/4A.md) | 1A with 50% in a fixed 60/40 that never leaves the market. To fix 1A's slow rebound after crashes | 0.75 | 0.99 | 12.9% | -15.8% |
-| [4B. Sector rotation + core](strategies/core_satellite/4B.md) | 3 with 25% in a fixed 40/60. The same fix for strategy 3 | 0.78 | 0.69 | 8.5% | -11.6% |
-| [5. 60/40 with a momentum hedge](strategies/hedged_60_40/) | 60% stocks; the 40% goes to whichever hedges (bonds, gold, commodities) are working. Because bonds only hedged stocks from 2000 to 2021 | 0.51‡ | 0.98 | **15.2%** | -19.6% |
-| **[6. 60/40 hedge + volatility scaling](strategies/vol_scaled_60_40/)** | Strategy 5, but the stock part shrinks when the market gets jumpy. Because 5 still lost as much as a 60/40 in crashes | 0.66 | 0.99 | 13.1% | -14.6% |
-| S&P 500 (SPY) | Buy and hold | 0.47 | 0.79 | **17.2%** | -33.7% |
-| 60/40 | 60% SPY, 40% IEF | 0.65 | 0.71 | 10.7% | -21.2% |
+| Strategy | Version | Idea, and why I made it | Sharpe (train) | Sharpe (test) | Return per year (test) | Worst drop (test) |
+|---|---|---|---|---|---|---|
+| **1. Dual momentum** | **[1A. Basic](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash. The classic trend rule, my starting point | 0.64 | **1.07** | 14.9% | -12.8% |
+| | [1B. Risk-weighted](strategies/dual_momentum/1B.md) | Same picks, but less money in the jumpy ones. To see if spreading risk inside the picks helps | 0.71 | 0.97† | 13.2% | -13.1% |
+| **2. Moving-average filter** | **[2](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average. A simpler trend rule to compare with 1A | 0.48 | 0.85 | 8.8% | **-7.1%** |
+| **3. Sector rotation** | **[3](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash. Does momentum work inside US stocks? | 0.69 | 0.68* | 8.9% | -10.7% |
+| **4. Core + satellite** | [4A. On dual momentum](strategies/core_satellite/4A.md) | 1A with 50% in a fixed 60/40 that never leaves the market. To fix 1A's slow rebound after crashes | 0.75 | 0.99 | 12.9% | -15.8% |
+| | [4B. On sector rotation](strategies/core_satellite/4B.md) | 3 with 25% in a fixed 40/60. The same fix for strategy 3 | 0.78 | 0.69 | 8.5% | -11.6% |
+| **5. 60/40 with a momentum hedge** | [5](strategies/hedged_60_40/) | 60% stocks; the 40% goes to whichever hedges (bonds, gold, commodities) are working. Because bonds only hedged stocks from 2000 to 2021 | 0.51‡ | 0.98 | **15.2%** | -19.6% |
+| **6. 60/40 hedge + volatility scaling** | **[6](strategies/vol_scaled_60_40/)** | Strategy 5, but the stock part shrinks when the market gets jumpy. Because 5 still lost as much as a 60/40 in crashes | 0.66 | 0.99 | 13.1% | -14.6% |
+| S&P 500 (SPY) | | Buy and hold | 0.47 | 0.79 | **17.2%** | -33.7% |
+| 60/40 | | 60% SPY, 40% IEF | 0.65 | 0.71 | 10.7% | -21.2% |
 
 0.1% cost on every trade. Sharpe is measured on returns above cash (BIL). Test: Jan 2019 to Sep 2026. Numbers from `reports/headline.py`. Strategy 7 (stock momentum long/short) uses different data, so it has [its own section](#market-neutral-stock-momentum-longshort).
 
@@ -39,16 +39,16 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 
 **Confidence** = in how many of 5000 made-up histories (resampled from the real returns) the strategy had a higher Sharpe than the market. Bold = 95% or more. Each data set uses one asset list for every period. [How this works, the data, and why some assets are missing](checks/).
 
-| Strategy | Test Sharpe (real ETFs) | Confidence, 8-year test | Confidence, 34 years (1992-2026) | Confidence, 99 years | 20-year blocks won (of 5) |
-|---|---|---|---|---|---|
-| [1A. Dual momentum](strategies/dual_momentum/README.md) | 1.07 | 82% | **97%** | **100%** | 5 |
-| [1B. Dual momentum, risk-weighted](strategies/dual_momentum/1B.md) | 0.97 | 71% | **98%** | **100%** | 5 |
-| [2. MA filter](strategies/ma_filter/README.md) | 0.85 | 56% | 93% | **100%** | 5 |
-| [3. Sector rotation](strategies/sector_rotation/README.md) | 0.68 | 30% | **98%** | **100%** | 5 |
-| [4A. Dual momentum + core](strategies/core_satellite/4A.md) | 0.99 | 87% | **100%** | **100%** | 5 |
-| [4B. Sector rotation + core](strategies/core_satellite/4B.md) | 0.69 | 29% | **99%** | **100%** | 5 |
-| [5. 60/40 with a momentum hedge](strategies/hedged_60_40/README.md) | 0.98 | 90% | **99%** | **100%** | 4 |
-| [6. 60/40 hedge + volatility scaling](strategies/vol_scaled_60_40/README.md) | 0.99 | 83% | **99%** | **100%** | 4 |
+| Strategy | Version | Test Sharpe (real ETFs) | Confidence, 8-year test | Confidence, 34 years (1992-2026) | Confidence, 99 years | 20-year blocks won (of 5) |
+|---|---|---|---|---|---|---|
+| **1. Dual momentum** | [1A. Basic](strategies/dual_momentum/README.md) | 1.07 | 82% | **97%** | **100%** | 5 |
+|  | [1B. Risk-weighted](strategies/dual_momentum/1B.md) | 0.97 | 71% | **98%** | **100%** | 5 |
+| **2. Moving-average filter** | [2](strategies/ma_filter/README.md) | 0.85 | 56% | 93% | **100%** | 5 |
+| **3. Sector rotation** | [3](strategies/sector_rotation/README.md) | 0.68 | 30% | **98%** | **100%** | 5 |
+| **4. Core + satellite** | [4A. On dual momentum](strategies/core_satellite/4A.md) | 0.99 | 87% | **100%** | **100%** | 5 |
+|  | [4B. On sector rotation](strategies/core_satellite/4B.md) | 0.69 | 29% | **99%** | **100%** | 5 |
+| **5. 60/40 with a momentum hedge** | [5](strategies/hedged_60_40/README.md) | 0.98 | 90% | **99%** | **100%** | 4 |
+| **6. 60/40 hedge + volatility scaling** | [6](strategies/vol_scaled_60_40/README.md) | 0.99 | 83% | **99%** | **100%** | 4 |
 
 - **Over long periods the confidence is high**: 93% to 100% on 34 years, 99% to 100% on 99 years.
 - **Over the 8-year test alone it isn't**: no strategy reaches 95%. 8 years is too short to prove anything ([why](checks/README.md#what-confidence-means-here)).

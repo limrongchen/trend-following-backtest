@@ -443,15 +443,19 @@ def replace_block(path, tag, text):
     path.write_text(s)
 
 
-front = ["| Strategy | Test Sharpe (real ETFs) | Confidence, 8-year test | Confidence, 34 years (1992-2026) | Confidence, 99 years | 20-year blocks won (of 5) |",
-         "|---|---|---|---|---|---|"]
+front = ["| Strategy | Version | Test Sharpe (real ETFs) | Confidence, 8-year test | Confidence, 34 years (1992-2026) | Confidence, 99 years | 20-year blocks won (of 5) |",
+         "|---|---|---|---|---|---|---|"]
+FAMILY = {"1A": "1. Dual momentum", "1B": "", "2": "2. Moving-average filter", "3": "3. Sector rotation", "4A": "4. Core + satellite",
+          "4B": "", "5": "5. 60/40 with a momentum hedge", "6": "6. 60/40 hedge + volatility scaling"}
+VERSION = {"1A": "1A. Basic", "1B": "1B. Risk-weighted", "2": "2", "3": "3", "4A": "4A. On dual momentum", "4B": "4B. On sector rotation", "5": "5", "6": "6"}
 for k in ORDER:
     if k in ("Market", "60/40", "3 v1"):
         continue
     blocks = str(B_all.loc[k, "beats market, 20-year blocks"]).split(" ")[0]
     c = [pct(etf[k]["luck test"]), pct(A[k]["luck all"]), pct(B[k]["luck all"])]
     c = [bold_if(x, int(x[:-1]) >= 95) for x in c]
-    front.append(f"| [{NAME[k]}]({PAGE[k]}) | {f2(etf[k]['test'])} | " + " | ".join(c) + f" | {blocks} |")
+    fam = f"**{FAMILY[k]}**" if FAMILY[k] else ""
+    front.append(f"| {fam} | [{VERSION[k]}]({PAGE[k]}) | {f2(etf[k]['test'])} | " + " | ".join(c) + f" | {blocks} |")
 front_text = f"""## Is it luck?
 
 **Confidence** = in how many of 5000 made-up histories (resampled from the real returns) the strategy had a higher Sharpe than the market. Bold = 95% or more. Each data set uses one asset list for every period. [How this works, the data, and why some assets are missing](checks/).
