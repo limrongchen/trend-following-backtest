@@ -169,3 +169,47 @@ with open(OUT / "results.md", "a") as f:
             f"7A on this training: Sharpe {plain_train1['Sharpe']}, max drawdown {plain_train1['MaxDD %']}%. "
             f"Plateau: {list(zip(plateau1['vol months'], plateau1['target %']))}. Picked {m1} months, {t1}%.\n\n"
             f"Test Jan 2019 - Sep 2026 (run once):\n\n{same.to_markdown()}\n")
+
+# ---- page tables in the same layout as my other strategies (same split as strategy 1) ----
+s7b = scaled(t1 / 100, m1)
+v = {"7B. + vol scaling": s7b, "7A. Long/short": plain, "US stock market": mkt}
+tt = {p: pd.DataFrame({k: stats(x, *rng) for k, x in v.items()}).T for p, rng in
+      {"Training Jun 2008 - Dec 2018": TRAIN1, "Test Jan 2019 - Sep 2026": TEST1}.items()}
+yr = pd.DataFrame({k: ((1 + x + rf.reindex(x.index)).loc[TEST1[0]:].groupby(lambda d: d.year).prod() - 1) * 100 for k, x in v.items()}).round(1)
+# key events, by whole months (French's data is monthly), same events as the other strategies
+EV = {"2008 crash (Sep 08 to Feb 09)": ("2008-09", "2009-02"), "2009 rebound (Mar to Dec 09)": ("2009-03", "2009-12"),
+      "2015-16 choppy market (Jun 15 to Jan 16)": ("2015-06", "2016-01"), "COVID crash (Feb to Mar 20)": ("2020-02", "2020-03"),
+      "2022 inflation year": ("2022-01", "2022-12"), "2023 AI rally": ("2023-01", "2023-12")}
+ev = pd.DataFrame({k: {e: round(((1 + x + rf.reindex(x.index)).loc[a:b].prod() - 1) * 100, 1) for e, (a, b) in EV.items()}
+                   for k, x in v.items()})
+print(f"\n=== same split, page tables ===\n" + "\n\n".join(f"{p}\n{t.to_string()}" for p, t in tt.items())
+      + f"\n\nyearly (test)\n{yr.to_string()}\n\nkey events\n{ev.to_string()}")
+with open(OUT / "results.md", "a") as f:
+    f.write("\n## Same split: training vs test\n\n" + "\n\n".join(f"{p}\n\n{t.to_markdown()}" for p, t in tt.items())
+            + f"\n\n## Test period, yearly returns (%)\n\n{yr.to_markdown()}\n\n## Key events (%), whole months\n\n{ev.to_markdown()}\n")
+
+# chart: test period, $100 at the start, value on top and drawdown below (like the other strategy pages)
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True, gridspec_kw={"height_ratios": [3, 1.3]})
+for (k, x), c, lw, sty in zip(v.items(), ["#999933", "#999933", "#94A3B8"], [2.2, 1.6, 1.6], ["-", "--", "-"]):
+    x = x.loc[TEST1[0]:]
+    eq = 100 * (1 + x + rf.reindex(x.index)).cumprod()
+    eq = pd.concat([pd.Series([100.0], index=[pd.Timestamp("2018-12-31")]), eq])
+    s = tt["Test Jan 2019 - Sep 2026"].loc[k]
+    a1.plot(eq.index, eq, color=c, lw=lw, ls=sty, label=f"{k}   (Sharpe {s['Sharpe']:.2f}, worst drop {s['MaxDD %']:.0f}%)")
+    a2.plot(eq.index, (eq / eq.cummax() - 1) * 100, color=c, lw=1.1, ls=sty)
+a1.set_yscale("log")
+a1.set_yticks([40, 60, 100, 150, 200, 300])
+a1.yaxis.set_major_formatter(FuncFormatter(lambda val, _: f"${val:,.0f}"))
+a1.yaxis.set_minor_formatter(NullFormatter())
+a1.set_ylabel("Value of $100 (log scale)")
+a1.set_title("Stock momentum long/short, test period (2019 to 2026)", loc="left", fontweight="bold", fontsize=13, pad=22)
+a1.text(0, 1.02, "Monthly, before trading costs. Settings picked on Jun 2008 to Dec 2018. Grey = US stock market.",
+        transform=a1.transAxes, fontsize=9, color="#475569")
+a1.legend(loc="upper left", frameon=False)
+a2.set_ylabel("Drawdown (%)")
+for ax in (a1, a2):
+    ax.grid(alpha=0.3)
+fig.tight_layout()
+fig.savefig(OUT / "test_period.png", dpi=150)
+plt.close(fig)
+print("Saved reports/stock_momentum/test_period.png")
