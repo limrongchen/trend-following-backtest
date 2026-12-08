@@ -144,3 +144,15 @@ Run from the project folder:
 python3 data/download_french.py
 python3 strategies/stock_momentum/long_short.py
 ```
+
+<!-- checks:start -->
+## Is it luck? (proof checks)
+
+Sharpe ratios on Ken French's monthly data, before trading costs. Confidence = share of 5000 made-up histories where this strategy beat the market. [How the checks work](../../checks/README.md).
+
+| | 1927-2008 | Training | Test | Confidence, test (8 yrs) | Confidence, 1992-2026 (34 yrs) | Confidence, 1927-2026 (99 yrs) | 20-year blocks won |
+|---|---|---|---|---|---|---|---|
+| 7A. Long/short | 0.59 | 0.07 | 0.18 | 13% | 15% | 60% | 3 of 5 |
+| 7B. Long/short + volatility scaling | 0.89 | 0.29 | 0.29 | 19% | 33% | 98% | 4 of 5 |
+| US stock market | 0.39 | 0.57 | 0.85 |  |  |  |  |
+<!-- checks:end -->

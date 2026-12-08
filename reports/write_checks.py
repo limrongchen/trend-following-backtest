@@ -111,6 +111,7 @@ A7 = pd.read_csv(P / "older_data_7.csv", index_col=0)
 B_all = pd.read_csv(P / "century.csv", index_col=0)
 B_blocks = pd.read_csv(P / "century_blocks.csv", index_col=0)
 B7 = pd.read_csv(P / "century_7.csv", index_col=0)
+S7 = pd.read_csv(P / "strategy7_checks.csv", index_col=0)
 for df in (A_old, B_all, B_blocks):
     df.index = [key(i) for i in df.index]
 
@@ -162,6 +163,10 @@ def fair_tables():
 
 
 sh_tbl, cf_tbl = fair_tables()
+s7_tbl = "\n".join(["| | 1927-2008 | Training | Test | Confidence, test (8 yrs) | Confidence, 1992-2026 (34 yrs) | Confidence, 1927-2026 (99 yrs) | 20-year blocks won |",
+                    "|---|---|---|---|---|---|---|---|"] +
+                   [f"| {i} | {f2(r['older Sharpe'])} | {f2(r['training Sharpe'])} | {f2(r['test Sharpe'])} | {pct(r['luck test'])} | {pct(r['luck 34 years'])} | {pct(r['luck all'])} | {'' if pd.isna(r['blocks won']) or r['blocks won'] == '' else str(int(float(r['blocks won']))) + ' of 5'} |"
+                    for i, r in S7.iterrows()])
 index = f"""# Is it luck? Every check, on the same assets
 
 [Back to the main page](../README.md)
@@ -197,6 +202,14 @@ The market is SPY for the ETFs, the Vanguard 500 fund for the stand-ins, and Ken
 3. **The test-period win depends on the assets.** On the stand-in funds (same kinds of assets as the ETFs) dual momentum's test result looks like the ETFs: {f2(A['1A']['test'])} vs {f2(A['Market']['test'])}. On the 99-year data (only US industries, one bond and gold) it lost to the market in the same years: {f2(B['1A']['test'])} vs {f2(B['Market']['test'])}. So in 2019-2026 the win came partly from *what* it could hold (Nasdaq, international stocks, long bonds, commodities), not only from the rule.
 4. **Strategies 5 and 6 are the most consistent in the test years**: they beat the market on all three data sets in 2019-2026. But in training they were close to or below 60/40.
 
+## Strategy 7, the same checks on its own data
+
+Strategy 7 can't use ETFs (it needs thousands of stocks), so it has one data set: Ken French's monthly momentum portfolios, built from every US stock at the time, dead ones included{cite("french")}. Same periods, same luck test (3-month blocks, 5000 runs), before trading costs.
+
+{s7_tbl}
+
+Over 99 years the volatility-scaled version is very likely real (98%), which matches published research on momentum{cite("jt", "bsc")}. But since 1992 the evidence is weak, and in the test years it lost clearly to the market. I read this as: the effect existed, but it's been much weaker recently, and anomalies tend to fade once they're published{cite("mp")}.
+
 {CONF}
 ## The checks
 
@@ -205,7 +218,7 @@ The market is SPY for the ETFs, the Vanguard 500 fund for the stand-ins, and Ken
 3. [99 years of US stocks, bonds and gold, 1927-2026](3_hundred_years.md): why some assets are missing and what replaced them.
 4. [Cross-asset hedges](4_cross_asset_hedges.md): when bonds protect stocks and when they don't (analysis behind strategies 5 and 6).
 
-{sources("kunsch", "lw", "lo", "hlz", "hop", "mop")}"""
+{sources("french", "jt", "bsc", "mp", "kunsch", "lw", "lo", "hlz", "hop", "mop")}"""
 (OUT / "README.md").write_text(index)
 
 
@@ -459,16 +472,26 @@ for k in ORDER:
     else:                                      # one version only: click the name
         fam, ver = f"**[{FAMILY[k]}]({PAGE[k]})**", ""
     front.append(f"| {fam} | {ver} | {f2(etf[k]['test'])} | " + " | ".join(c) + f" | {blocks} |")
+for name, ver in [("7A. Long/short", "7A. Plain"), ("7B. Long/short + volatility scaling", "7B. + volatility scaling")]:
+    r7 = S7.loc[name]
+    c = [pct(r7["luck test"]), pct(r7["luck 34 years"]), pct(r7["luck all"])]
+    c = [bold_if(x, int(x[:-1]) >= 95) for x in c]
+    fam = "**7. Stock momentum long/short§**" if ver.startswith("7A") else ""
+    front.append(f"| {fam} | [{ver}](strategies/stock_momentum/README.md) | {f2(r7['test Sharpe'])} | " + " | ".join(c) + f" | {int(float(r7['blocks won']))} |")
 front_text = f"""## Is it luck?
 
 **Confidence** = in how many of 5000 made-up histories (resampled from the real returns) the strategy had a higher Sharpe than the market. Bold = 95% or more. Each data set uses one asset list for every period. [How this works, the data, and why some assets are missing](checks/).
 
 {chr(10).join(front)}
 
-- **Over long periods the confidence is high**: 93% to 100% on 34 years, 99% to 100% on 99 years.
+- **Over long periods the confidence is high** for strategies 1 to 6: 93% to 100% on 34 years, 99% to 100% on 99 years.
 - **Over the 8-year test alone it isn't**: no strategy reaches 95%. 8 years is too short to prove anything ([why](checks/README.md#what-confidence-means-here)).
 - **The test-year win depends on the assets.** Dual momentum (1A, 1B, 4A) beat the market in 2019-2026 with ETFs and with stand-in funds, but lost on 99-year data (US industries, one bond, gold). Part of its win came from being able to hold the Nasdaq, international stocks, long bonds and commodities.
 - **Strategies 5 and 6 beat the market in the test years on all three data sets**, but were only about even with 60/40 in training.
+
+- **Strategy 7 is the exception.** Over 99 years 7B beat the market in 98% of histories, but since 1992 only in 33%, and in the test years in 19%. Stock momentum worked for most of the century and has been weak lately.
+
+§ Strategy 7 needs thousands of stocks, so every column uses Ken French's monthly stock data (no ETF version), before trading costs.
 
 Details: [1. Real ETFs](checks/1_real_etfs.md) · [2. Stand-in funds 1992-2026](checks/2_stand_in_funds_1992_2026.md) · [3. 99 years](checks/3_hundred_years.md) · [4. Cross-asset hedges](checks/4_cross_asset_hedges.md)"""
 replace_block(ROOT / "README.md", "luck", front_text)
@@ -487,4 +510,9 @@ Sharpe ratios. Each data set keeps one asset list for every period. Confidence =
 {chr(10).join(t)}
 
 This strategy beat the market in {str(B_all.loc[k, 'beats market, 20-year blocks'])} 20-year blocks since 1927. Market rows list stand-ins / 99 years for older years and ETFs / stand-ins / 99 years for training and test.""")
+replace_block(ROOT / "strategies/stock_momentum/README.md", "checks", f"""## Is it luck? (proof checks)
+
+Sharpe ratios on Ken French's monthly data, before trading costs. Confidence = share of 5000 made-up histories where this strategy beat the market. [How the checks work](../../checks/README.md).
+
+{s7_tbl}""")
 print("wrote checks/ pages, the front page block and", len(PAGE), "strategy blocks")

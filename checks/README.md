@@ -56,6 +56,18 @@ The market is SPY for the ETFs, the Vanguard 500 fund for the stand-ins, and Ken
 3. **The test-period win depends on the assets.** On the stand-in funds (same kinds of assets as the ETFs) dual momentum's test result looks like the ETFs: 1.11 vs 0.77. On the 99-year data (only US industries, one bond and gold) it lost to the market in the same years: 0.76 vs 0.85. So in 2019-2026 the win came partly from *what* it could hold (Nasdaq, international stocks, long bonds, commodities), not only from the rule.
 4. **Strategies 5 and 6 are the most consistent in the test years**: they beat the market on all three data sets in 2019-2026. But in training they were close to or below 60/40.
 
+## Strategy 7, the same checks on its own data
+
+Strategy 7 can't use ETFs (it needs thousands of stocks), so it has one data set: Ken French's monthly momentum portfolios, built from every US stock at the time, dead ones included [[french]](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html). Same periods, same luck test (3-month blocks, 5000 runs), before trading costs.
+
+| | 1927-2008 | Training | Test | Confidence, test (8 yrs) | Confidence, 1992-2026 (34 yrs) | Confidence, 1927-2026 (99 yrs) | 20-year blocks won |
+|---|---|---|---|---|---|---|---|
+| 7A. Long/short | 0.59 | 0.07 | 0.18 | 13% | 15% | 60% | 3 of 5 |
+| 7B. Long/short + volatility scaling | 0.89 | 0.29 | 0.29 | 19% | 33% | 98% | 4 of 5 |
+| US stock market | 0.39 | 0.57 | 0.85 |  |  |  |  |
+
+Over 99 years the volatility-scaled version is very likely real (98%), which matches published research on momentum [[jt]](https://doi.org/10.1111/j.1540-6261.1993.tb04702.x) [[bsc]](https://doi.org/10.1016/j.jfineco.2014.11.010). But since 1992 the evidence is weak, and in the test years it lost clearly to the market. I read this as: the effect existed, but it's been much weaker recently, and anomalies tend to fade once they're published [[mp]](https://doi.org/10.1111/jofi.12365).
+
 ### What "confidence" means here
 
 A Sharpe ratio from a few years of data is only an estimate. To see how much it could move by chance, I make up 5000 other histories by cutting the real returns into short blocks and putting them back together in a random order (I first tried shuffling single days, but that breaks up crashes into random bad days. Reading around, I found this is a known problem and the fix is a *block bootstrap*, which keeps streaks together [[kunsch]](https://doi.org/10.1214/aos/1176347265)). Every strategy and the market get **the same made-up histories**, so they're always compared on the same luck. I got this idea from a paper on how to compare two Sharpe ratios properly [[lw]](https://econpapers.repec.org/RePEc:eee:empfin:v:15:y:2008:i:5:p:850-859).
@@ -73,6 +85,10 @@ Why 8 years can't give a high number: I wanted to know how long a test needs to 
 
 ## Sources
 
+- **[french]** [Ken French Data Library (industry portfolios, market, T-bill, momentum deciles)](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html)
+- **[jt]** [Jegadeesh and Titman (1993), Returns to Buying Winners and Selling Losers](https://doi.org/10.1111/j.1540-6261.1993.tb04702.x)
+- **[bsc]** [Barroso and Santa-Clara (2015), Momentum Has Its Moments (volatility scaling)](https://doi.org/10.1016/j.jfineco.2014.11.010)
+- **[mp]** [McLean and Pontiff (2016), Does Academic Research Destroy Stock Return Predictability?](https://doi.org/10.1111/jofi.12365)
 - **[kunsch]** [Künsch (1989), The jackknife and the bootstrap for general stationary observations (block bootstrap)](https://doi.org/10.1214/aos/1176347265)
 - **[lw]** [Ledoit and Wolf (2008), Robust performance hypothesis testing with the Sharpe ratio, J. of Empirical Finance](https://econpapers.repec.org/RePEc:eee:empfin:v:15:y:2008:i:5:p:850-859)
 - **[lo]** [Lo (2002), The Statistics of Sharpe Ratios, Financial Analysts Journal](https://doi.org/10.2469/faj.v58.n4.2453)

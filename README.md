@@ -53,11 +53,17 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 |  | [4B. On sector rotation](strategies/core_satellite/4B.md) | 0.69 | 29% | **99%** | **100%** | 5 |
 | **[5. Momentum-hedged 60/40](strategies/hedged_60_40/README.md)** |  | 0.98 | 90% | **99%** | **100%** | 4 |
 | **[6. Volatility-scaled 60/40](strategies/vol_scaled_60_40/README.md)** |  | 0.99 | 83% | **99%** | **100%** | 4 |
+| **7. Stock momentum long/short§** | [7A. Plain](strategies/stock_momentum/README.md) | 0.18 | 13% | 15% | 60% | 3 |
+|  | [7B. + volatility scaling](strategies/stock_momentum/README.md) | 0.29 | 19% | 33% | **98%** | 4 |
 
-- **Over long periods the confidence is high**: 93% to 100% on 34 years, 99% to 100% on 99 years.
+- **Over long periods the confidence is high** for strategies 1 to 6: 93% to 100% on 34 years, 99% to 100% on 99 years.
 - **Over the 8-year test alone it isn't**: no strategy reaches 95%. 8 years is too short to prove anything ([why](checks/README.md#what-confidence-means-here)).
 - **The test-year win depends on the assets.** Dual momentum (1A, 1B, 4A) beat the market in 2019-2026 with ETFs and with stand-in funds, but lost on 99-year data (US industries, one bond, gold). Part of its win came from being able to hold the Nasdaq, international stocks, long bonds and commodities.
 - **Strategies 5 and 6 beat the market in the test years on all three data sets**, but were only about even with 60/40 in training.
+
+- **Strategy 7 is the exception.** Over 99 years 7B beat the market in 98% of histories, but since 1992 only in 33%, and in the test years in 19%. Stock momentum worked for most of the century and has been weak lately.
+
+§ Strategy 7 needs thousands of stocks, so every column uses Ken French's monthly stock data (no ETF version), before trading costs.
 
 Details: [1. Real ETFs](checks/1_real_etfs.md) · [2. Stand-in funds 1992-2026](checks/2_stand_in_funds_1992_2026.md) · [3. 99 years](checks/3_hundred_years.md) · [4. Cross-asset hedges](checks/4_cross_asset_hedges.md)
 <!-- luck:end -->

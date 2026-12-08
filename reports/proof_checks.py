@@ -420,3 +420,29 @@ parts = ["# Proof checks: every table\n",
          f"\n## B. Luck test, all {len(exb_all)} months\n", LB_all.to_markdown(), "\n"]
 (ROOT / "reports" / "comparison" / "proof_checks.md").write_text("\n".join(parts))
 print("Saved reports/comparison/proof_checks.md")
+
+# ======================= strategy 7: the same checks on its own data (Ken French, monthly, before costs) =======================
+ex7 = pd.DataFrame({"7A. Long/short": ls, "7B. Long/short + volatility scaling": ls_scaled,
+                    "US stock market": ff["Mkt-RF"]}).loc[start_b:DATA_END].dropna()
+
+
+def sh7(x):
+    return round(x.mean() / x.std() * np.sqrt(12), 2)
+
+
+S7 = {}
+mk_blocks7 = [sh7(ex7["US stock market"].loc[s:e]) for s, e in blocks]
+L7 = {"luck test": bootstrap(ex7.loc[ts:te], "US stock market", PROOF_BOOT_BLOCK_MONTHS),
+      "luck 34 years": bootstrap(ex7.loc[A_START:DATA_END], "US stock market", PROOF_BOOT_BLOCK_MONTHS),
+      "luck all": bootstrap(ex7, "US stock market", PROOF_BOOT_BLOCK_MONTHS)}
+for c in ex7.columns:
+    row = {f"{k} Sharpe": sh7(ex7[c].loc[(s or start_b):e]) for k, (s, e) in PROOF_PERIODS.items()}
+    for k, t in L7.items():
+        row[k] = t.loc[c, "runs beating market %"]
+    row["blocks won"] = "" if c == "US stock market" else sum(sh7(ex7[c].loc[s:e]) > m for (s, e), m in zip(blocks, mk_blocks7))
+    S7[c] = row
+S7 = pd.DataFrame(S7).T
+print(f"\n=== strategy 7, same checks ===\n{S7.to_string()}")
+S7.to_csv(OUT / "strategy7_checks.csv")
+with open(ROOT / "reports" / "comparison" / "proof_checks.md", "a") as f:
+    f.write("\n## Strategy 7, same checks (Ken French monthly, before costs)\n\n" + S7.to_markdown() + "\n")
