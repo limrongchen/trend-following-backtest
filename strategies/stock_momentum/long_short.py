@@ -190,7 +190,7 @@ with open(OUT / "results.md", "a") as f:
 
 # chart: test period, $100 at the start, value on top and drawdown below (like the other strategy pages)
 fig, (a1, a2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True, gridspec_kw={"height_ratios": [3, 1.3]})
-for (k, x), c, lw, sty in zip(v.items(), ["#999933", "#999933", "#94A3B8"], [2.2, 1.6, 1.6], ["-", "--", "-"]):
+for (k, x), c, lw, sty in zip(v.items(), ["#999933", "#999933", "#94A3B8"], [2.0, 1.6, 1.6], ["--", "-", "-"]):
     x = x.loc[TEST1[0]:]
     eq = 100 * (1 + x + rf.reindex(x.index)).cumprod()
     eq = pd.concat([pd.Series([100.0], index=[pd.Timestamp("2018-12-31")]), eq])
