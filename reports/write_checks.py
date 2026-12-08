@@ -134,11 +134,11 @@ def wins(d, k, col):
 # ---------------- the shared explanation of "confidence" ----------------
 CONF = f"""### What "confidence" means here
 
-A Sharpe ratio from a few years of data is only an estimate. To see how much it could move by chance, I make up 5000 other histories by cutting the real returns into short blocks and putting them back together in a random order (a *block bootstrap*{cite("kunsch")}; blocks keep streaks like crashes together). Every strategy and the market get **the same made-up histories**, so they're always compared on the same luck{cite("lw")}.
+A Sharpe ratio from a few years of data is only an estimate. To see how much it could move by chance, I make up 5000 other histories by cutting the real returns into short blocks and putting them back together in a random order (I first tried shuffling single days, but that breaks up crashes into random bad days. Reading around, I found this is a known problem and the fix is a *block bootstrap*, which keeps streaks together{cite("kunsch")}). Every strategy and the market get **the same made-up histories**, so they're always compared on the same luck. I got this idea from a paper on how to compare two Sharpe ratios properly{cite("lw")}.
 
-The number I report is **the share of those 5000 histories where the strategy had a higher Sharpe than the market**. Roughly: 97% means "only about 3 in 100 made-up histories show it losing to the market". Researchers usually want 95% or more before calling something real, and more than that when many ideas were tried, because some of them will look good by chance{cite("hlz")}. I tried 9 strategies, so I read anything under 95% as "not proven".
+The number I report is **the share of those 5000 histories where the strategy had a higher Sharpe than the market**. Roughly: 97% means "only about 3 in 100 made-up histories show it losing to the market". I wasn't sure what number counts as "good enough", so I looked it up: researchers usually want 95% or more before calling something real, and more when many ideas were tried, because some will look good just by chance{cite("hlz")}. I tried 9 strategies, so I read anything under 95% as "not proven".
 
-Why 8 years can't give a high number: the uncertainty of a Sharpe ratio shrinks only with the square root of the number of years{cite("lo")}. With a Sharpe near 1, 8 years leaves a standard error of about 0.4, so two strategies 0.3 apart can't be told apart. 34 or 99 years can.
+Why 8 years can't give a high number: I wanted to know how long a test needs to be, and found that the uncertainty of a Sharpe ratio only shrinks with the square root of the number of years{cite("lo")}. With a Sharpe near 1, 8 years leaves a standard error of about 0.4, so two strategies 0.3 apart can't be told apart. 34 or 99 years can.
 """
 
 
@@ -192,7 +192,7 @@ The market is SPY for the ETFs, the Vanguard 500 fund for the stand-ins, and Ken
 
 ## What this says, honestly
 
-1. **Over long periods, the confidence is high.** On 34 years of stand-in funds most strategies beat the market in 93% to 100% of the made-up histories, and on 99 years almost all of them in 99% to 100%. That's the strongest evidence I have, and it agrees with published research on trend following over a century{cite("hop", "mop")}.
+1. **Over long periods, the confidence is high.** On 34 years of stand-in funds most strategies beat the market in 93% to 100% of the made-up histories, and on 99 years almost all of them in 99% to 100%. That's the strongest evidence I have, and after getting these results I searched whether anyone had found the same. They had: published research finds trend following worked over more than a century{cite("hop", "mop")}.
 2. **Over the 8-year test alone, the confidence is not high.** With real ETFs the best is 90% (strategy 5) and dual momentum is {pct(etf['1A']['luck test'])}. None reach 95%. That's expected: 8 years is too short (see below), so the test is a sanity check, not proof.
 3. **The test-period win depends on the assets.** On the stand-in funds (same kinds of assets as the ETFs) dual momentum's test result looks like the ETFs: {f2(A['1A']['test'])} vs {f2(A['Market']['test'])}. On the 99-year data (only US industries, one bond and gold) it lost to the market in the same years: {f2(B['1A']['test'])} vs {f2(B['Market']['test'])}. So in 2019-2026 the win came partly from *what* it could hold (Nasdaq, international stocks, long bonds, commodities), not only from the rule.
 4. **Strategies 5 and 6 are the most consistent in the test years**: they beat the market on all three data sets in 2019-2026. But in training they were close to or below 60/40.
@@ -331,7 +331,7 @@ Daily, 21-day blocks, 5000 runs, same blocks for every strategy.
 
 ## Limits
 
-- The stand-ins aren't the real ETFs. The Nasdaq-100 and commodity series are price only, so they leave out dividends and the cost of rolling futures{cite("eh")}, and couldn't have been bought directly.
+- The stand-ins aren't the real ETFs. The Nasdaq-100 and commodity series are price only, so they leave out dividends and, for commodities, the cost of rolling futures (I didn't know about this at first, it turns out to matter a lot{cite("eh")}), and couldn't have been bought directly.
 - Gold futures prices are a continuous series, close to the gold price but not exactly what GLD earned.
 - Strategy 3 uses 10 industries instead of 9 sector ETFs.
 - My first run on this data left gold out completely (Sharpe 0.90 for dual momentum). Adding gold from 2000, as the rule above says, gave {f2(A_old.loc['1A', 'Sharpe'])}.
@@ -370,14 +370,14 @@ page3 = f"""# Check 3: 99 years of US stocks, bonds and gold
 | 10-year Treasury (for IEF, and TLT) | **estimated** from the 10-year yield | 1927 | Shiller to Sep 2023{cite("shiller")}, then FRED GS10{cite("fred")} |
 | Gold | monthly gold price | **Sep 1971** | World Bank{cite("wb")}, via datahub.io{cite("datahub")} |
 
-**Why Ken French's industries:** they are built from *every* NYSE, AMEX and NASDAQ stock at the time, including companies that later went bust{cite("french")}. Using today's stocks back in time would only keep the winners that survived, which makes any backtest look too good (survivorship bias{cite("bgir")}).
+**Why Ken French's industries:** they are built from *every* NYSE, AMEX and NASDAQ stock at the time, including companies that later went bust{cite("french")}. My first idea was to download today's stocks from Yahoo, but I read that this only keeps the winners that survived, which makes a backtest look too good. It's called survivorship bias{cite("bgir")}.
 
-**How the bond is estimated:** each month I "buy" a 10-year bond paying that month's yield, and price it a month later at the new yield with 9 years 11 months left. Return = one month of interest + the price change. It's the standard way to turn a yield into a return, but it's an estimate, not a real bond price. Shiller's yield is filled in from yearly data before 1953{cite("shiller")}.
+**How the bond is estimated:** each month I "buy" a 10-year bond paying that month's yield, and price it a month later at the new yield with 9 years 11 months left. Return = one month of interest + the price change. I had to look up how to turn a yield into a return, and this "par bond" method is the usual one, but it's an estimate, not a real bond price. Shiller's notes say his yield is filled in from yearly data before 1953{cite("shiller")}.
 
 ## What's missing, and why
 
-- **No gold before Sep 1971.** From 1934 the US fixed gold at $35 an ounce{cite("gra")}, so there was no price trend to follow, until Nixon ended the dollar's link to gold in Aug 1971{cite("nixon")}. Americans weren't even allowed to own gold from 1933{cite("eo6102")} until 31 Dec 1974{cite("eo11825")}. And before 1960 the free World Bank data only has one price a year{cite("wb")}. So gold joins the pool in Sep 1971 and is used from Sep 1972, once it has 12 months of history. Gold helped most in the 1970s inflation (dual momentum's 1968-1987 block: {B_blocks.loc['1A', '1968-1987']:.2f}, against the market's {B_blocks.loc['Market', '1968-1987']:.2f}).
-- **No commodities at all.** I couldn't find a free monthly series of what a commodity fund would have earned before the 1970s. Spot price indexes leave out the cost of rolling futures contracts, which is a big part of commodity returns{cite("eh")}, so using one would be faking it.
+- **No gold before Sep 1971.** When I opened the gold data, the price was flat for decades, so I searched why. From 1934 the US fixed gold at $35 an ounce{cite("gra")}, so there was no price trend to follow, until Nixon ended the dollar's link to gold in Aug 1971{cite("nixon")}. Americans weren't even allowed to own gold from 1933{cite("eo6102")} until 31 Dec 1974{cite("eo11825")}. And before 1960 the free World Bank data only has one price a year{cite("wb")}. So gold joins the pool in Sep 1971 and is used from Sep 1972, once it has 12 months of history. Gold helped most in the 1970s inflation (dual momentum's 1968-1987 block: {B_blocks.loc['1A', '1968-1987']:.2f}, against the market's {B_blocks.loc['Market', '1968-1987']:.2f}).
+- **No commodities at all.** I couldn't find a free monthly series of what a commodity fund would have earned before the 1970s. Spot price indexes exist, but I learned that they leave out the cost of rolling futures contracts, which is a big part of what a commodity fund actually earns{cite("eh")}, so using one would be faking it.
 - **Only one bond.** There's no free long Treasury (TLT) return series that far back, so strategies that hold TLT and IEF only get the 10-year bond.
 - **No separate QQQ or international stocks.** Only US industries.
 
@@ -425,7 +425,7 @@ Monthly, 3-month blocks, 5000 runs, same blocks for every strategy.
 
 - Monthly data and monthly trading. The ETF strategies use daily data.
 - The 1929-32 crash still hurt everything: dual momentum lost {abs(B_all.loc['1A', 'MaxDD %']):.0f}%, because with a monthly signal there was nowhere to hide fast enough. The market lost {abs(B_all.loc['Market', 'MaxDD %']):.0f}%.
-- Momentum was published in the 1990s, and anomalies tend to weaken after they're published{cite("mp")}. Old data shows the idea worked, not that it still will.
+- Momentum was published in the 1990s{cite("jt")}. I wondered if that matters, and found a study showing these effects tend to weaken after they're published{cite("mp")}. Old data shows the idea worked, not that it still will.
 - I knew before starting that trend following has a long history of working{cite("hop")}, so this data isn't "unseen" in every sense: I didn't tune on it, but I picked the idea because of its reputation.
 - No trading costs beyond my 0.1% per trade, and these are research portfolios, not something you could have bought.
 
