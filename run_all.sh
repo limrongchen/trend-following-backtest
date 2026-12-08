@@ -5,6 +5,7 @@ set -e
 
 if [ "$1" == "--download" ]; then
     python3 data/download.py
+    python3 data/download_long.py
 fi
 
 echo "== tests =="
@@ -18,6 +19,7 @@ python3 strategies/dual_momentum/param_search.py
 python3 strategies/dual_momentum/run_test.py
 python3 strategies/dual_momentum/risk_train_check.py
 python3 strategies/dual_momentum/risk_test.py
+python3 strategies/dual_momentum/long_history.py
 
 echo "== strategy 2: MA filter =="
 python3 strategies/ma_filter/ma_search.py

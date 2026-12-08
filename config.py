@@ -90,3 +90,32 @@ CORE_STOCKS = {"Dual momentum": 0.60, "Sector rotation": 0.40}   # how much of t
 # 3 months of volatility instead of 25% each. picked on training before its test was run,
 # but kept as a version AFTER seeing the test (it lost on Sharpe but lost less in 6 of 7 selloffs)
 RISK_WEIGHT_VOL_DAYS = 63
+
+# ---- long history check: strategy 1A on years BEFORE my data (never looked at) ----
+# rules locked before downloading anything:
+#   1A unchanged: 3/6/12 blend, top 4, weaker than cash -> cash, 0.1% cost
+#   each ETF is replaced by the index fund (or index) that tracks the same market and goes back furthest
+#   if nothing goes back to 1991, that asset is left out (the pool gets smaller, top 4 stays)
+#   period: from the first month every proxy has 12 months of history, to May 2008 (my training starts Jun 2008)
+LONG_CANDIDATES = {
+    "SPY": ["VFINX", "^GSPC"],            # Vanguard 500 Index fund / S&P 500 index (price only)
+    "QQQ": ["RYOCX", "^NDX"],             # Rydex Nasdaq-100 fund / Nasdaq-100 index (price only)
+    "EFA": ["VEURX", "VPACX"],            # Vanguard Europe + Vanguard Pacific index funds, 50/50 = developed ex-US
+    "TLT": ["VUSTX"],                     # Vanguard Long-Term Treasury fund
+    "IEF": ["VFITX"],                     # Vanguard Intermediate-Term Treasury fund
+    "GLD": ["GC=F"],                      # gold futures (probably too short, then gold is left out)
+    "DBC": ["^SPGSCI"],                   # S&P GSCI commodity index (if Yahoo has it)
+    "BIL": ["^IRX"],                      # 13-week T-bill yield, turned into a daily return
+}
+LONG_DATA_FILE = "data/long_prices.csv"
+
+# ---- 100-year check: my rules on Ken French's industry portfolios (built from ALL US stocks, dead ones too) ----
+# locked before downloading anything:
+#   10 industry portfolios, value-weighted, monthly returns (closest to the 9 sector ETFs of strategy 3)
+#   strategy 1A rules unchanged: 3/6/12 blend, top 4, weaker than cash -> cash (cash = French's risk-free rate)
+#   0.1% cost on every $ traded. compared with the whole US market (Mkt-RF + RF) and a 60/40-free market check
+#   whole period reported, plus every 20-year block, so I can see if it works in every era
+#   also locked: top 1 to 10 all shown (only to see if the result depends on N, NOT to pick one)
+#   and a proper split inside the 100 years: pick N on 1927-1975 (middle of the plateau), test once on 1976-2026
+FRENCH_INDUSTRY_FILE = "data/french_10_industries.csv"
+FRENCH_FACTORS_FILE = "data/french_factors.csv"

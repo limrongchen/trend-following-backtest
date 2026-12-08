@@ -32,7 +32,7 @@ All three were better in training and not in the test, so none of them replaces 
 
 **What I found:**
 
-1. **Dual momentum held up out of sample.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. It made less money than SPY per year, though. The point is less risk for each unit of return, not beating the market.
+1. **Dual momentum held up out of sample, twice.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. On older data it had never seen (1992 to 2008) it did it again: 0.90 vs 0.43. It made less money than SPY in booms, though. The point is less risk for each unit of return, not beating the market.
 2. **The "go to cash" rule does most of the work.** Taking sector rotation apart showed that most of the protection comes from "if weaker than cash, hold cash". Picking the strongest assets added much less.
 3. **Spreading risk is a trade-off, not a fix.** Trend following is always late at the bottom, because every backward-looking signal still says "crash" there. Every way I spread the risk (a fixed core, weighting by risk) lost less in crashes and gained less in rallies. Training (2008 to 2018) had a long crash and falling rates, so it always looked better there.
 4. **Small Sharpe differences can't be trusted.** Over 8 years a Sharpe ratio has noise of about ±0.5 (next section). Most of the gaps between my strategies are smaller than that.
@@ -55,6 +55,20 @@ What this tells me:
 - **Dual momentum beat SPY in 77% of the resampled runs** in the test, and in 83% over the whole 2008-2026 period. That's encouraging, but not proof.
 - **Strategies that move together can be compared more precisely.** 1A and 1B hold mostly the same ETFs, so their noise cancels out, and 1A had the higher test Sharpe in 93% of runs. But in training it was the other way round. So the gap between them depends on the market period, not on luck within one period.
 - **None of the ranges reach 2.0.** For a long-only, monthly ETF strategy with no leverage, a backtest Sharpe near 2 would make me suspect overfitting, not celebrate.
+
+## Checking on older data (1992 to 2008)
+
+8 years of test data can't prove much, and I'd looked at that period many times. So I ran strategy 1 with **unchanged rules** on 15 years that came before my data, using index funds as stand-ins for the ETFs (gold left out, it has no data that far back). I wrote the rules down before downloading anything. Details in the [strategy 1 README](strategies/dual_momentum/#checking-on-older-data-1992-to-2008).
+
+![1A on older data](reports/dual_momentum/long_history.png)
+
+| Nov 1992 to May 2008 | Sharpe | CAGR | Worst drop |
+|---|---|---|---|
+| **1. Dual momentum (no gold)** | **0.90** | **13.2%** | **-13.6%** |
+| S&P 500 (VFINX) | 0.43 | 10.0% | -47.5% |
+| 60/40 | 0.52 | 8.8% | -24.0% |
+
+In the dot-com crash (2000 to 2002) it lost 1.9% while the S&P 500 lost 47.4%. The gap to the S&P 500 had a 95% bootstrap range of 0.01 to 0.92: just above zero, and the first time I can say the difference isn't luck at the 95% level.
 
 ## Why I built this
 
@@ -102,6 +116,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 python3 data/download.py                         # download prices into data/ (add --force to re-download)
+python3 data/download_long.py                    # stand-in funds for 1992-2008
 bash run_all.sh                                  # rebuild every table and chart (about 5 minutes)
 python3 -m pytest tests                          # just the tests
 ```
@@ -146,6 +161,7 @@ reports/check_years.py     2008 and 2022 returns of each ETF
 reports/strategy_summary.py  training vs test, yearly returns and key events for each strategy
 reports/headline.py        the table and chart at the top of this README
 reports/bootstrap.py       90% ranges for every Sharpe ratio (block bootstrap)
+data/download_long.py      stand-in index funds for the older-data check (1992-2008)
 ```
 
 One folder per strategy (code + its own README):

@@ -112,6 +112,45 @@ Numbers include 0.1% cost on every trade. Sharpe is measured on returns above ca
 | 2022 inflation year | **-9.5%** | -18.2% | -16.6% |
 | 2023 AI rally | 11.3% | **26.2%** | 16.8% |
 
+## Checking on older data: 1992 to 2008
+
+My test period (2019 to 2026) is only 8 years, and I had looked at it many times while building other strategies. So I wanted a period that was **never looked at**. ETFs didn't exist yet, so I used the index fund or index that tracks the same market and goes back furthest. I wrote these rules into `config.py` before downloading anything:
+
+- 1A unchanged: 3/6/12 blend, top 4, weaker than cash goes to cash, 0.1% cost
+- each ETF replaced by its stand-in; anything without data from 1991 is left out
+- start when every stand-in has 12 months of history, end in May 2008 (my training starts in June 2008)
+
+| ETF | Stand-in | From |
+|---|---|---|
+| SPY | Vanguard 500 Index fund (VFINX) | 1985 |
+| QQQ | Nasdaq-100 index (price only) | 1985 |
+| EFA | Vanguard Europe + Pacific index funds, 50/50 | 1990 |
+| TLT | Vanguard Long-Term Treasury fund (VUSTX) | 1986 |
+| IEF | Vanguard Intermediate-Term Treasury fund (VFITX) | Oct 1991 |
+| DBC | S&P GSCI commodity index | 1985 |
+| BIL | 13-week T-bill yield | 1985 |
+| GLD | gold futures only start in 2000, so **gold is left out** | |
+
+![1A on older data](../../reports/dual_momentum/long_history.png)
+
+| Nov 1992 to May 2008 | Sharpe | CAGR | Max drawdown |
+|---|---|---|---|
+| **1A. Dual momentum (no gold)** | **0.90** | **13.2%** | **-13.6%** |
+| S&P 500 (VFINX) | 0.43 | 10.0% | -47.5% |
+| 60/40 | 0.52 | 8.8% | -24.0% |
+
+| Event | 1A | S&P 500 |
+|---|---|---|
+| 1998 LTCM / Russia | -8.0% | -18.8% |
+| Dot-com crash (Mar 2000 to Oct 2002) | **-1.9%** | -47.4% |
+| 2003-07 bull market | 83.0% | **119.2%** |
+
+**How sure?** With the same block bootstrap as the main page (5000 runs), the gap between 1A and the S&P 500 had a 95% range of **0.01 to 0.92**, and 1A was higher in 98% of runs. That's the first time the gap is above zero at 95%. Against 60/40 it was -0.06 to 0.82 (1A higher in 96%).
+
+What this tells me: the same rules, on 15 years nobody had tuned them on, in a very different market (a 1990s boom and a slow 3-year crash instead of 2008's fast one), gave the same pattern: almost nothing lost in the big crash, less gained in the boom. And it did it without gold.
+
+**Limits.** The stand-ins aren't the real ETFs: the Nasdaq-100 and commodity series are indexes without dividends and couldn't be traded directly. And to be honest, my first run had a bug: it started in 1986, picking only from the stand-ins that already existed. That broke my own rule, so I fixed the code to wait for every stand-in, without changing the rule. Before the fix the Sharpe was 0.86, after it 0.90, so the conclusion didn't change.
+
 ## 1B: risk-weighted version
 
 This came after [strategy 4](../core_satellite/). There I spread the risk between a momentum strategy and a fixed stock/bond core. Here I spread it inside dual momentum itself: a good momentum strategy shouldn't only look at return, risk matters too. Same pool, same top 4, same 3/6/12 blend, same cash rule, and only one thing changes.
@@ -199,6 +238,7 @@ strategies/dual_momentum/dual_momentum.py  blended momentum, top-N picks, cash c
 strategies/dual_momentum/run_strategy.py   first version (12 months, top 3)
 strategies/dual_momentum/param_search.py   search over lookback and top N (training)
 strategies/dual_momentum/run_test.py       locked settings on the test period
+strategies/dual_momentum/long_history.py     1A on stand-in funds, Nov 1992 to May 2008
 strategies/dual_momentum/risk_weighting.py   1B: the risk versions (R1, R2 = 1B, R3)
 strategies/dual_momentum/risk_common.py      shared setup for the 1B scripts
 strategies/dual_momentum/risk_train_check.py 1B: the 3 versions on training, and both halves
@@ -212,6 +252,7 @@ Run from the project folder:
 python3 strategies/dual_momentum/param_search.py
 python3 strategies/dual_momentum/run_test.py
 python3 reports/strategy_summary.py
+python3 strategies/dual_momentum/long_history.py   # needs: python3 data/download_long.py
 python3 strategies/dual_momentum/risk_train_check.py
 python3 strategies/dual_momentum/risk_test.py
 ```
