@@ -150,9 +150,13 @@ HEDGE2_STOCK_SHARES = [0.4, 0.5, 0.6, 0.7, 0.8]
 HEDGE2_POOLS = {"original 4": ["TLT", "IEF", "GLD", "DBC"],
                 "original 4 + TIP, SHY, UUP": ["TLT", "IEF", "GLD", "DBC", "TIP", "SHY", "UUP"]}
 HEDGE2_PICKS = [1, 2, 3, 4]
+# 3) how to pick the hedges: by momentum (3/6/12 score, beat cash) or by lowest 63-day correlation with SPY.
+#    before, I chose momentum AFTER seeing results. now the rule decides: if both are on the plateau,
+#    momentum wins the tie (it uses the same score as strategy 1, correlation adds a 63-day window)
+HEDGE2_HOW = ["momentum", "correlation"]
 # pick rule: every combination within 0.05 of the best training Sharpe is "on the plateau".
-#   stock share = the middle share among plateau rows (lower middle if even), then the pool and picks
-#   that are on the plateau at that share, middle picks. the bigger pool only wins if it is on the plateau
+#   stock share = the middle share among plateau rows (lower middle if even), then the method, pool and picks
+#   that are on the plateau at that share (momentum and the original 4 win ties), middle picks. the bigger pool only wins if it is on the plateau
 #   and the original 4 is not (more assets = more ways to fit noise, so the simpler one wins ties)
 # also shown, not used to pick: each hedge's training Sharpe drop when it is taken out of the pool
 #   (why each asset is or isn't worth having)
