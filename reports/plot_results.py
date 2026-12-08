@@ -11,7 +11,8 @@ sys.path.append(str(ROOT))
 sys.path.append(str(ROOT / "backtest"))
 from config import (LOOKBACKS, TOP_N, TEST_START, COST, MA_MONTHS, MA_METHOD, SECTOR_TOP_N, SECTOR_DATA_FILE,
                     SECTOR_HEDGE_ASSETS, SECTOR_HEDGE_TOP_N, DAA_DATA_FILE, HAA_DATA_FILE, DAA_TOP_N,
-                    DAA_BREADTH, DAA_CANARY, CORE_SHARE, CORE_STOCKS)
+                    DAA_BREADTH, DAA_CANARY, CORE_SHARE, CORE_STOCKS, HEDGE_ASSETS, HEDGE_STOCK_SHARE,
+                    HEDGE_PICKS, VOL_TARGET, VOL_DAYS)
 from engine import run_backtest
 from trade_dates import to_trade_dates
 from strategies.dual_momentum.dual_momentum import dual_momentum_weights, blended_momentum
@@ -21,6 +22,8 @@ from strategies.daa.momentum_13612w import momentum_13612w
 from strategies.daa.daa import daa_weights
 from strategies.bases import bases
 from strategies.core_satellite.core_satellite import core_satellite_weights
+from strategies.hedged_60_40.hedge import hedge_weights
+from strategies.vol_scaled_60_40.vol_scaling import vol_scaled
 
 
 def monthly(weights):
@@ -34,6 +37,10 @@ month_starts = prices.groupby(prices.index.to_period("M")).head(1).index
 
 w_dm = monthly(dual_momentum_weights(blended_momentum(prices, LOOKBACKS), TOP_N))
 w_ma = monthly(ma_filter_weights(above_moving_average(prices, MA_MONTHS), method=MA_METHOD))
+w5_raw = hedge_weights(prices, HEDGE_ASSETS, stock_share=HEDGE_STOCK_SHARE, picks=HEDGE_PICKS, how="momentum",
+                       mom=blended_momentum(prices, LOOKBACKS))
+w_5 = monthly(w5_raw).reindex(columns=prices.columns, fill_value=0.0)
+w_6 = monthly(vol_scaled(w5_raw, prices, VOL_TARGET, VOL_DAYS)).reindex(columns=prices.columns, fill_value=0.0)
 
 sectors = pd.read_csv(ROOT / SECTOR_DATA_FILE, index_col=0, parse_dates=True).loc["2007-05-30":]
 w_sec = monthly(dual_momentum_weights(blended_momentum(sectors, LOOKBACKS), SECTOR_TOP_N))
@@ -69,6 +76,8 @@ curves = {
     "Dual momentum + 50% core (60/40)": run_backtest(dm_pool.loc[start:], w_dm_core.loc[start:], cost=COST),
     "Sector rotation + 25% core (40/60)": run_backtest(sec_pool.loc[start:], w_sec_core.loc[start:], cost=COST),
     "Sector rotation v2 (final)": run_backtest(hedge.loc[start:], w_hedge.loc[start:], cost=COST),
+    "5. Momentum-hedged 60/40": run_backtest(p, w_5.loc[start:], cost=COST),
+    "6. Volatility-scaled 60/40": run_backtest(p, w_6.loc[start:], cost=COST),
     "S&P 500 (SPY)": run_backtest(p[["SPY"]], pd.DataFrame({"SPY": 1.0}, index=ms)),
     "60/40": run_backtest(p[["SPY", "IEF"]], pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=ms)),
 }
@@ -81,6 +90,8 @@ colors = {
     "MA filter": "#16A34A",
     "Sector rotation v1 (sectors only)": "#DC2626",
     "Sector rotation v2 (final)": "#9333EA",
+    "5. Momentum-hedged 60/40": "#8C564B",
+    "6. Volatility-scaled 60/40": "#CC79A7",
     "S&P 500 (SPY)": "#94A3B8",
     "60/40": "#F59E0B",
 }
@@ -144,3 +155,8 @@ plot(["DAA best attempt (HYG + BND)", DM, MA, V2, SPY], "DAA vs earlier strategi
 plot([DM_CORE, DM, SPY, SIXTY], "Dual momentum + 50% core vs benchmarks", "core_satellite/dm_core_vs_benchmarks.png")
 plot([SEC_CORE, V2, SPY, SIXTY], "Sector rotation + 25% core vs benchmarks", "core_satellite/sector_core_vs_benchmarks.png")
 plot([DM_CORE, SEC_CORE, DM, MA, V2, SPY], "Core + satellite vs earlier strategies", "core_satellite/cs_vs_earlier.png")
+H5, H6 = "5. Momentum-hedged 60/40", "6. Volatility-scaled 60/40"
+plot([H5, SPY, SIXTY], "Momentum-hedged 60/40 vs benchmarks", "hedged_60_40/h5_vs_benchmarks.png")
+plot([H5, DM, SIXTY], "Momentum-hedged 60/40 vs dual momentum", "hedged_60_40/h5_vs_dualmom.png")
+plot([H6, SPY, SIXTY], "Volatility-scaled 60/40 vs benchmarks", "vol_scaled_60_40/h6_vs_benchmarks.png")
+plot([H6, H5, SIXTY], "Volatility-scaled 60/40 vs momentum-hedged 60/40", "vol_scaled_60_40/h6_vs_h5.png")

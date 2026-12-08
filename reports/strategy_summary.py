@@ -8,19 +8,26 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
 sys.path.append(str(ROOT / "backtest"))
-from config import TOP_N, TEST_START, COST, MA_MONTHS, MA_METHOD, SECTOR_HEDGE_TOP_N, SECTOR_TOP_N
+from config import (TOP_N, TEST_START, COST, MA_MONTHS, MA_METHOD, SECTOR_HEDGE_TOP_N, SECTOR_TOP_N, LOOKBACKS,
+                    HEDGE_ASSETS, HEDGE_STOCK_SHARE, HEDGE_PICKS, VOL_TARGET, VOL_DAYS)
 from metrics import daily_returns, cagr, volatility, sharpe, max_drawdown
 from engine import run_backtest
 from trade_dates import to_trade_dates
 from strategies.ma_filter.moving_average import above_moving_average
 from strategies.ma_filter.ma_filter import ma_filter_weights
 from strategies.sector_rotation.common import load_data, momentum_weights
+from strategies.dual_momentum.dual_momentum import blended_momentum
+from strategies.hedged_60_40.hedge import hedge_weights
+from strategies.vol_scaled_60_40.vol_scaling import vol_scaled
 
 TRAIN_START, TRAIN_END = "2008-06-02", "2018-12-31"
 prices, sectors, hedge, month_starts = load_data()
 bil = prices["BIL"].pct_change()
 
 ma_w = ma_filter_weights(above_moving_average(prices, MA_MONTHS), method=MA_METHOD)
+w5 = hedge_weights(prices, HEDGE_ASSETS, stock_share=HEDGE_STOCK_SHARE, picks=HEDGE_PICKS, how="momentum",
+                   mom=blended_momentum(prices, LOOKBACKS))
+w6 = vol_scaled(w5, prices, VOL_TARGET, VOL_DAYS)
 
 # every strategy as (prices it trades, weights, cost)
 S = {
@@ -28,6 +35,8 @@ S = {
     "MA filter": (prices, to_trade_dates(ma_w, month_starts), COST),
     "Sector v1": (sectors, momentum_weights(sectors, SECTOR_TOP_N, month_starts), COST),
     "Sector v2": (hedge, momentum_weights(hedge, SECTOR_HEDGE_TOP_N, month_starts), COST),
+    "Momentum-hedged 60/40": (prices, to_trade_dates(w5, month_starts).reindex(columns=prices.columns, fill_value=0.0), COST),
+    "Volatility-scaled 60/40": (prices, to_trade_dates(w6, month_starts).reindex(columns=prices.columns, fill_value=0.0), COST),
     "SPY": (prices[["SPY"]], pd.DataFrame({"SPY": 1.0}, index=month_starts), 0),
     "60/40": (prices[["SPY", "IEF"]], pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=month_starts), 0),
 }
@@ -98,3 +107,5 @@ def summary(names, folder):
 summary(["Dual momentum"], "dual_momentum")
 summary(["MA filter"], "ma_filter")
 summary(["Sector v2", "Sector v1"], "sector_rotation")
+summary(["Momentum-hedged 60/40"], "hedged_60_40")
+summary(["Volatility-scaled 60/40", "Momentum-hedged 60/40"], "vol_scaled_60_40")
