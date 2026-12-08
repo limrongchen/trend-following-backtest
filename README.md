@@ -79,7 +79,7 @@ Each strategy folder has its own README with the method, how the settings were c
 |---|---|
 | **Same data** | Daily prices adjusted for dividends, from Yahoo Finance |
 | **Same split** | Settings chosen on Jun 2008 to Dec 2018 only, then locked and tested on Jan 2019 to Sep 2026 (see below) |
-| **Test run once** | Strategies 1, 1B, 2, 4A and 4B were tested once. Strategy 3's final version was not (see * above), and neither was the DAA fix (see Dropped experiments) |
+| **Test run once** | Strategies 1A, 1B, 2, 4A, 4B and 6 were tested once. Strategy 3's final version was not (see * above), strategy 5's training step was added after its first test (see [its page](strategies/hedged_60_40/)), and neither was the DAA fix (see Dropped experiments) |
 | **No look-ahead** | Signals use month-end closes, trades happen on the next month's first trading day |
 | **Same costs** | 0.1% on every dollar traded |
 
@@ -94,6 +94,7 @@ The ETF pool for each strategy:
 | 3. Sector rotation | XLK, XLF, XLE, XLV, XLY, XLP, XLI, XLU, XLB, TLT, IEF, GLD, cash (BIL) |
 | DAA (dropped) | canaries VWO, BND (later HYG + BND); offensive SPY, IWM, QQQ, VGK, EWJ, VWO, VNQ, DBC, GLD, TLT, HYG, LQD; defensive SHY, IEF, LQD |
 | 4. Core + satellite | the strategy's own ETFs plus SPY and IEF for the 60/40 core |
+| 5 and 6. Hedged 60/40 | SPY, plus TLT, IEF, GLD, DBC as hedges, cash (BIL) |
 
 ## How to run
 
