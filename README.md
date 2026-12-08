@@ -2,7 +2,7 @@
 
 I built a few trend-following strategies with ETFs and tested them properly. I picked all the settings using only 2008 to 2018, locked them, and then ran 2019 to 2026 once to see if they actually work. Every strategy uses the same backtest engine, the same costs and the same numbers, so they can be compared fairly.
 
-## In 30 seconds
+## Quick summary
 
 ![Test period](reports/comparison/test_period.png)
 
