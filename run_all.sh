@@ -42,6 +42,10 @@ python3 strategies/core_satellite/run_test.py
 python3 strategies/core_satellite/smart_core_check.py
 python3 strategies/core_satellite/fine_grid_check.py
 
+echo "== strategy 5: 60/40 with a momentum hedge =="
+python3 strategies/hedged_60_40/train_search.py
+python3 strategies/hedged_60_40/run_periods.py
+
 echo "== dropped: DAA =="
 python3 strategies/daa/train_search.py
 python3 strategies/daa/run_test.py

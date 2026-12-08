@@ -119,3 +119,13 @@ LONG_DATA_FILE = "data/long_prices.csv"
 #   and a proper split inside the 100 years: pick N on 1927-1975 (middle of the plateau), test once on 1976-2026
 FRENCH_INDUSTRY_FILE = "data/french_10_industries.csv"
 FRENCH_FACTORS_FILE = "data/french_factors.csv"
+
+# ---- strategy 5: 60/40 with a hedge that adapts ----
+# 60% SPY always (same as the 60/40 benchmark). the 40% goes to the best hedges by the 3/6/12 blend
+# (from strategy 1); a pick that doesn't beat cash goes to cash.
+# HEDGE_PICKS was chosen on training 2008-2018 by train_search.py: top 1-4 were all 0.51-0.55,
+# so the middle (top 2). H2 = same but picks the lowest correlation to SPY over 3 months (also tried)
+HEDGE_STOCK_SHARE = 0.6
+HEDGE_ASSETS = ["TLT", "IEF", "GLD", "DBC"]
+HEDGE_PICKS = 2
+HEDGE_CORR_DAYS = 63
