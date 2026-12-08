@@ -1,36 +1,37 @@
 # Trend-Following Backtest
 
-A backtest framework for monthly ETF trend strategies, built while learning quant research. It has one engine and one set of metrics, and each strategy plugs into it, so they can be compared fairly.
+I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to 2018 only, locked, then run once on 2019 to 2026. One engine, one set of metrics, same costs, so every strategy is compared fairly.
 
-![All strategies](reports/comparison/all_strategies.png)
+## In 30 seconds
+
+![Test period](reports/comparison/test_period.png)
+
+| Strategy | Idea | Sharpe (train) | Sharpe (test) | Return per year (test) | Worst drop (test) |
+|---|---|---|---|---|---|
+| **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | 0.64 | **0.96** | 13.7% | -12.8% |
+| **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average | 0.48 | 0.76 | 8.1% | **-7.1%** |
+| **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash | 0.69 | 0.67* | 8.7% | -10.7% |
+| **[4A. Dual momentum + core](strategies/core_satellite/)** | 50% in a fixed 60/40 core that never leaves the market | 0.75 | 0.90 | 12.0% | -15.8% |
+| **[4B. Sector rotation + core](strategies/core_satellite/)** | 25% in a fixed core (40% stocks, 60% Treasuries) | 0.78 | 0.67 | 8.3% | -11.6% |
+| S&P 500 (SPY) | Buy and hold | 0.47 | 0.74 | **16.1%** | -33.7% |
+| 60/40 | 60% SPY, 40% IEF | 0.65 | 0.67 | 10.1% | -21.2% |
+
+0.1% cost on every trade. Sharpe is measured on returns above cash (BIL). Numbers from `reports/headline.py`.
+
+\* Strategy 3 was built in two steps. The first version (sectors only) scored 0.60 on the test, and the final version was made after seeing that, so its test is not fully clean.
+
+**What I found:**
+
+1. **Dual momentum held up out of sample.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. It made less money than SPY per year, though. The point is less risk for each unit of return, not beating the market.
+2. **The "go to cash" rule does most of the work.** Taking sector rotation apart showed that most of the protection comes from "if weaker than cash, hold cash". Picking the strongest assets added much less.
+3. **Trend following is always late at the bottom.** At the 2009 and 2020 lows every backward-looking signal still said "crash", so the strategies missed part of the rebound. I tried to fix this in several ways (a fixed core, a faster signal, canaries). Each one traded crash protection for rebound speed, none improved the test.
+4. **Better in training doesn't mean better in the test.** 4A and 4B beat their originals in training and not in the test. 2008 to 2018 had falling rates that made bonds look great, and choices made on that period leaned too much towards bonds.
 
 ## Why I built this
 
 I joined a hackathon where we built an AI trading agent. My bot depended too much on AI for the strategy and the backtest, and it didn't work well in the end. So I wanted to learn backtesting myself and build something simple that I understand.
 
-## Strategies
-
-| Strategy | Idea | Test Sharpe | Test max drawdown |
-|---|---|---|---|
-| **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | **0.96** | -12.78% |
-| **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF holds its 1/7 seat only if above its 10-month average | 0.76 | **-7.06%** |
-| **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; hold the top 10, any weaker than cash goes to cash | 0.67* | -10.74% |
-| **[4A. Dual momentum + core](strategies/core_satellite/)** | Fix the slow rebound: 50% of the money in a fixed 60/40 core that never leaves the market | 0.90 | -15.8% |
-| **[4B. Sector rotation + core](strategies/core_satellite/)** | Same idea: 25% in a fixed core (40% stocks, 60% Treasuries) | 0.67 | -11.6% |
-| S&P 500 (SPY) | Buy and hold | 0.74 | -33.72% |
-| 60/40 | 60% SPY, 40% IEF | 0.67 | -21.18% |
-
-Test period: Jan 2019 to Dec 2026. All numbers include a 0.1% cost on every trade. Sharpe is measured on returns above cash (BIL).
-
-\* Strategy 3 was built in two steps. The first version (9 sectors only) scored 0.60 and -20.49% on the test. The final version was made after seeing that result, so its test is not fully out-of-sample.
-
-## Key findings
-
-- **Dual momentum:** best return for the risk taken (highest Sharpe).
-- **MA filter:** smallest drops, but lowest return.
-- **Sector rotation:** sectors alone lost to SPY. Adding bonds and gold halved the drawdown, but it still reacts slowly and misses rallies.
-- **Core + satellite (4A, 4B):** a fixed core catches more of every rebound but loses more in every crash. Both versions were better in training and not in the test, so the slow rebound is a trade-off, not something I could fix.
-- **What cuts the risk:** the strategy 3 tests showed that most of the protection comes from one rule: "if weaker than cash, go to cash". Picking the strongest assets added much less.
+Each strategy folder has its own README with the method, how the settings were chosen, results and limitations.
 
 ## Dropped experiments
 
@@ -40,15 +41,13 @@ Test period: Jan 2019 to Dec 2026. All numbers include a 0.1% cost on every trad
 
 \* The better canary was chosen after seeing the original's test, so it's not a clean test.
 
-Each strategy folder has its own README with the method, how the settings were chosen, results and limitations.
-
 ## How every strategy is tested
 
 | Rule | What it means |
 |---|---|
 | **Same data** | Daily prices adjusted for dividends, from Yahoo Finance |
 | **Same split** | Settings chosen on Jun 2008 to Dec 2018 only, then locked and tested on Jan 2019 to Dec 2026 |
-| **Test run once** | Strategies 1 and 2 were tested once. Strategy 3's final version was not (see * above), and neither was the DAA fix (see Dropped experiments) |
+| **Test run once** | Strategies 1, 2, 4A and 4B were tested once. Strategy 3's final version was not (see * above), and neither was the DAA fix (see Dropped experiments) |
 | **No look-ahead** | Signals use month-end closes, trades happen on the next month's first trading day |
 | **Same costs** | 0.1% on every dollar traded |
 
@@ -86,6 +85,7 @@ python3 strategies/core_satellite/run_test.py       # strategy 4: test period
 
 python3 reports/plot_results.py                  # save all charts
 python3 reports/strategy_summary.py              # same summary tables for every strategy
+python3 reports/headline.py                      # front page table and test-period chart
 ```
 
 The price data is not included in the repo. Run `data/download.py` first.
@@ -105,6 +105,7 @@ reports/plot_results.py    makes every chart, saved in one folder per strategy:
                            reports/dual_momentum/, ma_filter/, sector_rotation/, comparison/
 reports/check_years.py     2008 and 2022 returns of each ETF
 reports/strategy_summary.py  training vs test, yearly returns and key events for each strategy
+reports/headline.py        the table and chart at the top of this README
 ```
 
 One folder per strategy (code + its own README):
