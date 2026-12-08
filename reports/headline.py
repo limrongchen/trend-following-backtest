@@ -92,7 +92,7 @@ show = [("1A. Dual momentum", "#0072B2", 2.2, "-"), ("1B. Dual momentum, risk-we
         ("2. MA filter", "#009E73", 1.8, "-"), ("3. Sector rotation", "#6A3D9A", 1.8, "-"),
         ("4A. Dual momentum + core", "#D55E00", 1.8, "-"), ("4B. Sector rotation + core", "#D55E00", 1.6, "--"),
         ("5. Momentum-hedged 60/40", "#8C564B", 1.8, "-"), ("6. Volatility-scaled 60/40", "#CC79A7", 1.8, "-"),
-        ("60/40", "#E69F00", 1.6, ":"), ("S&P 500 (SPY)", "#9CA3AF", 1.8, "-")]
+        ("60/40", "#111827", 1.5, ":"), ("S&P 500 (SPY)", "#9CA3AF", 1.8, "-")]
 
 
 def dollars(v, _):
