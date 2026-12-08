@@ -68,6 +68,23 @@ I joined a hackathon where we built an AI trading agent. My bot depended too muc
 
 Each strategy folder has its own README with the method, how the settings were chosen, results and limitations.
 
+## Each strategy: what I learned, and when I'd use it
+
+My own view after all the tests, not investment advice.
+
+| Strategy | Version | What I learned | When I'd use it |
+|---|---|---|---|
+| **1. Dual momentum** | [1A. Basic](strategies/dual_momentum/) | The best all-rounder: highest test Sharpe (1.07), and the only one that also made more money than the S&P 500 over 34 years ($38 vs $33). But it's slow after crashes: +11.2% in the 2009 rebound while SPY made +67.4% | **My pick if I could only have one.** For someone who wants stock-like returns with much smaller crashes, and can live with lagging in sharp rebounds |
+| | [1B. Risk-weighted](strategies/dual_momentum/1B.md) | Same picks with less money in the jumpy ones. It lost less in 6 of 7 big selloffs but made a bit less (0.97) | When smaller drops matter more than the last bit of return |
+| **[2. Moving-average filter](strategies/ma_filter/)** | | Smallest drop of anything I tested (-7.1%) but about half the S&P 500's return, and it depends a lot on what cash pays | When avoiding big losses comes first, for example close to needing the money, and when cash pays well like since 2023 |
+| **[3. Sector rotation](strategies/sector_rotation/)** | | Momentum inside US stocks worked less well than across different assets (test 0.68, below SPY), and its test isn't fully clean | Only if you have to stay in US stocks. Otherwise 1A does the same job better |
+| **4. Core + satellite** | [4A. On dual momentum](strategies/core_satellite/4A.md) | A fixed 60/40 next to 1A fixed the slow rebounds and gave the highest 34-year confidence (100%), at the cost of slightly bigger drops | When you're afraid of missing rebounds and want something between a 60/40 and 1A |
+| | [4B. On sector rotation](strategies/core_satellite/4B.md) | Same fix on strategy 3, but it couldn't make up for 3's weaker signal (test 0.69) | I wouldn't use it. 4A does the same thing better |
+| **[5. Momentum-hedged 60/40](strategies/hedged_60_40/)** | | Choosing the hedge only pays when bonds stop working (2022: -9.5% vs the 60/40's -16.6%). It lost to a plain 60/40 in training, when bonds worked well | When you already hold a 60/40 and worry about inflation or rising rates |
+| **[6. Volatility-scaled 60/40](strategies/vol_scaled_60_40/)** | | Holding less stock when the market is jumpy is what really cut crashes (2008: -12.5% vs -29.2% for strategy 5). Beat the 60/40 in training and in the test | **My pick for someone who wants to stay invested** and never sell out completely, but still limit crashes |
+
+**In one line:** 1A for growth with smaller crashes, 6 to stay invested more safely, 2 when not losing money matters most.
+
 ## Dropped experiments
 
 | Experiment | What I tried | Test Sharpe | Why I dropped it |
