@@ -86,22 +86,27 @@ print(table.to_string())
                                  + table.to_markdown() + "\n")
 
 # chart: test period only, $100 at the start of 2019, value on top and drawdown below
-show = [("1A. Dual momentum", "#2563EB", 2.2), ("2. MA filter", "#16A34A", 2),
-        ("3. Sector rotation", "#9333EA", 2), ("S&P 500 (SPY)", "#94A3B8", 1.6), ("60/40", "#F59E0B", 1.4)]
+# every strategy. one colour per strategy number, the B version of a strategy is the same colour but dashed.
+# colours picked to stay apart (also for colour-blind readers), SPY in grey
+show = [("1A. Dual momentum", "#0072B2", 2.2, "-"), ("1B. Dual momentum, risk-weighted", "#0072B2", 1.6, "--"),
+        ("2. MA filter", "#009E73", 1.8, "-"), ("3. Sector rotation", "#6A3D9A", 1.8, "-"),
+        ("4A. Dual momentum + core", "#D55E00", 1.8, "-"), ("4B. Sector rotation + core", "#D55E00", 1.6, "--"),
+        ("5. Momentum-hedged 60/40", "#8C564B", 1.8, "-"), ("6. Volatility-scaled 60/40", "#CC79A7", 1.8, "-"),
+        ("60/40", "#E69F00", 1.6, ":"), ("S&P 500 (SPY)", "#9CA3AF", 1.8, "-")]
 
 
 def dollars(v, _):
     return f"${v:,.0f}"
 
 
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 6.8), sharex=True, gridspec_kw={"height_ratios": [3, 1.3]})
-for name, color, lw in show:
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(13.5, 7.4), sharex=True, gridspec_kw={"height_ratios": [3, 1.3]})
+for name, color, lw, ls in show:
     eq = run(name, *TEST)
     eq = eq / eq.iloc[0] * 100
     s = table.loc[name]
-    label = f"{name}   (Sharpe {s['Sharpe test']:.2f}, worst drop {s['MaxDD test %']:.0f}%)"
-    ax1.plot(eq.index, eq, color=color, lw=lw, label=label)
-    ax2.plot(eq.index, (eq / eq.cummax() - 1) * 100, color=color, lw=1.2)
+    label = f"{name}\nSharpe {s['Sharpe test']:.2f}, worst drop {s['MaxDD test %']:.0f}%"
+    ax1.plot(eq.index, eq, color=color, lw=lw, ls=ls, label=label)
+    ax2.plot(eq.index, (eq / eq.cummax() - 1) * 100, color=color, lw=1.0, ls=ls)
 ax1.set_yscale("log")
 ax1.set_yticks([80, 100, 150, 200, 300])
 ax1.yaxis.set_major_formatter(FuncFormatter(dollars))
@@ -109,9 +114,9 @@ ax1.yaxis.set_minor_formatter(NullFormatter())
 ax1.set_ylabel("Value of $100 (log scale)")
 ax1.set_title("Test period (2019 to 2026): settings were locked before this was run",
               loc="left", fontweight="bold", fontsize=12.5, pad=20)
-ax1.text(0, 1.015, "0.1% cost on every trade. Grey = S&P 500 for comparison.",
+ax1.text(0, 1.015, "0.1% cost on every trade. Grey = S&P 500. Dashed = the B version of a strategy (same colour as its A version).",
          transform=ax1.transAxes, fontsize=9, color="#475569")
-ax1.legend(loc="upper left", frameon=False, fontsize=9)
+ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=8.6, labelspacing=0.9, handlelength=2.6)
 ax2.set_ylabel("Drawdown (%)")
 for ax in (ax1, ax2):
     ax.grid(alpha=0.3)
