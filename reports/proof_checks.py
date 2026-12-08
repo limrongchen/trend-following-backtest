@@ -446,3 +446,40 @@ print(f"\n=== strategy 7, same checks ===\n{S7.to_string()}")
 S7.to_csv(OUT / "strategy7_checks.csv")
 with open(ROOT / "reports" / "comparison" / "proof_checks.md", "a") as f:
     f.write("\n## Strategy 7, same checks (Ken French monthly, before costs)\n\n" + S7.to_markdown() + "\n")
+
+# ---- long-run chart for the front page: every strategy vs the S&P 500 on 34 years of stand-in funds ----
+# same colours as the test-period chart (reports/headline.py): one colour per strategy, B versions dashed
+LONG_SHOW = [("1A. Dual momentum", "#0072B2", 2.2, "-"), ("1B. Dual momentum, risk-weighted", "#0072B2", 1.5, "--"),
+             ("2. MA filter", "#009E73", 1.7, "-"), ("3. Sector rotation (v2)", "#6A3D9A", 1.7, "-"),
+             ("4A. Dual momentum + core", "#D55E00", 1.7, "-"), ("4B. Sector rotation + core", "#D55E00", 1.5, "--"),
+             ("5. Momentum-hedged 60/40", "#8C564B", 1.7, "-"), ("6. Volatility-scaled 60/40", "#CC79A7", 1.7, "-"),
+             ("60/40", "#111827", 1.4, ":"), ("S&P 500 (VFINX)", "#9CA3AF", 2.0, "-")]
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(13.5, 7.4), sharex=True, gridspec_kw={"height_ratios": [3, 1.3]})
+for name, color, lw, sty in LONG_SHOW:
+    eq = curves_a[name].loc[A_START:DATA_END]
+    eq = eq / eq.iloc[0]
+    conf = LA_all.loc[name, "runs beating market %"]
+    extra = "" if conf == "" or pd.isna(conf) else f", confidence {int(float(conf))}%"
+    ax1.plot(eq.index, eq, color=color, lw=lw, ls=sty,
+             label=f"{name}\n\\$1 became \\${eq.iloc[-1]:.0f}, Sharpe {LA_all.loc[name, 'Sharpe']:.2f}{extra}")
+    ax2.plot(eq.index, (eq / eq.cummax() - 1) * 100, color=color, lw=0.9, ls=sty)
+for ax in (ax1, ax2):
+    ax.axvspan(pd.Timestamp("2008-06-01"), pd.Timestamp("2018-12-31"), color="#94A3B8", alpha=0.07)
+    ax.axvspan(pd.Timestamp("2019-01-01"), pd.Timestamp(DATA_END), color="#94A3B8", alpha=0.16)
+    ax.grid(alpha=0.3)
+ax1.set_yscale("log")
+ax1.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:,.0f}"))
+ax1.yaxis.set_minor_formatter(NullFormatter())
+ax1.set_yticks([1, 2, 5, 10, 20, 30])
+ax1.set_ylabel("Value of $1 (log scale)")
+ax1.set_title("1992 to 2026: every strategy vs the S&P 500 over 34 years", loc="left", fontweight="bold", fontsize=12.5, pad=20)
+ax1.text(0, 1.015, "Index funds tracking the same markets as my ETFs, one asset list throughout. 0.1% cost. "
+         "Light shading = training, darker = test. Dashed = B versions.", transform=ax1.transAxes, fontsize=8.4, color="#475569")
+ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=8.2, labelspacing=0.85, handlelength=2.6)
+ax2.set_ylabel("Drawdown (%)")
+fig.tight_layout()
+fig.savefig(OUT / "long_run.png", dpi=150)
+pd.Series({name: round(curves_a[name].loc[A_START:DATA_END].iloc[-1] / curves_a[name].loc[A_START:DATA_END].iloc[0], 1)
+           for name, *_ in LONG_SHOW}, name="value of $1").to_csv(OUT / "long_run_end.csv")
+plt.close(fig)
+print("Saved reports/proof/long_run.png")

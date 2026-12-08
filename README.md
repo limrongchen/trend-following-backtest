@@ -39,6 +39,10 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 
 **Confidence** = in how many of 5000 made-up histories (resampled from the real returns) the strategy had a higher Sharpe than the market. Bold = 95% or more. Each data set uses one asset list for every period. [How this works, the data, and why some assets are missing](checks/).
 
+![34 years vs the S&P 500](reports/proof/long_run.png)
+
+**"Beating the S&P 500" means two different things here.** Over 34 years every strategy had a higher Sharpe than the S&P 500 (more return for each unit of risk, with much smaller crashes). But in plain money, only 1A ended with more: $1 became $38 in dual momentum and $33 in the S&P 500. The others gave up some return to fall much less.
+
 | Strategy | Version | Test Sharpe (real ETFs) | Confidence, 8-year test | Confidence, 34 years (1992-2026) | Confidence, 99 years | 20-year blocks won (of 5) |
 |---|---|---|---|---|---|---|
 | **1. Dual momentum** | [1A. Basic](strategies/dual_momentum/README.md) | 1.07 | 82% | **97%** | **100%** | 5 |

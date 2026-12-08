@@ -472,9 +472,17 @@ for k in ORDER:
     else:                                      # one version only: click the name
         fam, ver = f"**[{FAMILY[k]}]({PAGE[k]})**", ""
     front.append(f"| {fam} | {ver} | {f2(etf[k]['test'])} | " + " | ".join(c) + f" | {blocks} |")
+END = pd.read_csv(P / "long_run_end.csv", index_col=0).iloc[:, 0]
+END.index = [key(i) for i in END.index]
+richer = [k for k in ORDER if k in END.index and k not in ("Market", "60/40") and END[k] > END["Market"]]
+richer_txt = ", ".join(richer) if richer else "none of them"
 front_text = f"""## Is it luck?
 
 **Confidence** = in how many of 5000 made-up histories (resampled from the real returns) the strategy had a higher Sharpe than the market. Bold = 95% or more. Each data set uses one asset list for every period. [How this works, the data, and why some assets are missing](checks/).
+
+![34 years vs the S&P 500](reports/proof/long_run.png)
+
+**"Beating the S&P 500" means two different things here.** Over 34 years every strategy had a higher Sharpe than the S&P 500 (more return for each unit of risk, with much smaller crashes). But in plain money, only {richer_txt} ended with more: $1 became ${END['1A']:.0f} in dual momentum and ${END['Market']:.0f} in the S&P 500. The others gave up some return to fall much less.
 
 {chr(10).join(front)}
 
