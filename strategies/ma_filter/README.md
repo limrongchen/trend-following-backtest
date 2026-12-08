@@ -153,3 +153,18 @@ python3 strategies/ma_filter/ma_search.py
 python3 strategies/ma_filter/run_ma_test.py
 python3 reports/strategy_summary.py
 ```
+
+<!-- checks:start -->
+## Is it luck? (proof checks)
+
+Sharpe ratios. Each data set keeps one asset list for every period. Confidence = share of 5000 made-up histories where this strategy beat the market. [How the checks work, and the data behind them](../../checks/README.md).
+
+| Data set | Older years | Training | Test | Confidence, test | Confidence, whole data set |
+|---|---|---|---|---|---|
+| Real ETFs (2008-2026) | | 0.48 | 0.85 | 56% | 57% |
+| Stand-in funds (1992-2026) | 1.03 | 0.42 | 0.74 | 48% | 93% |
+| 99 years (1927-2026) | 0.62 | 0.96 | 0.70 | 34% | 100% |
+| *The market, same periods* | 0.43 / 0.40 | 0.47 / 0.46 / 0.57 | 0.79 / 0.77 / 0.85 | | |
+
+This strategy beat the market in 5 of 5 20-year blocks since 1927. Market rows list stand-ins / 99 years for older years and ETFs / stand-ins / 99 years for training and test.
+<!-- checks:end -->

@@ -257,3 +257,18 @@ python3 reports/strategy_summary.py
 python3 strategies/dual_momentum/long_history.py   # needs: python3 data/download_long.py
 python3 strategies/dual_momentum/century_check.py  # needs: python3 data/download_french.py
 ```
+
+<!-- checks:start -->
+## Is it luck? (proof checks)
+
+Sharpe ratios. Each data set keeps one asset list for every period. Confidence = share of 5000 made-up histories where this strategy beat the market. [How the checks work, and the data behind them](../../checks/README.md).
+
+| Data set | Older years | Training | Test | Confidence, test | Confidence, whole data set |
+|---|---|---|---|---|---|
+| Real ETFs (2008-2026) | | 0.64 | 1.07 | 82% | 86% |
+| Stand-in funds (1992-2026) | 0.92 | 0.49 | 1.11 | 88% | 97% |
+| 99 years (1927-2026) | 0.65 | 0.95 | 0.76 | 39% | 100% |
+| *The market, same periods* | 0.43 / 0.40 | 0.47 / 0.46 / 0.57 | 0.79 / 0.77 / 0.85 | | |
+
+This strategy beat the market in 5 of 5 20-year blocks since 1927. Market rows list stand-ins / 99 years for older years and ETFs / stand-ins / 99 years for training and test.
+<!-- checks:end -->

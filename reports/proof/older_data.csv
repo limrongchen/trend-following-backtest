@@ -1,0 +1,12 @@
+,Sharpe,MaxDD %
+1A. Dual momentum,0.92,-13.6
+"1B. Dual momentum, risk-weighted",0.91,-11.8
+2. MA filter,1.03,-7.8
+3. Sector rotation (v2),0.73,-14.4
+3 v1. Sectors only,0.7,-19.5
+4A. Dual momentum + core,0.83,-14.9
+4B. Sector rotation + core,0.74,-12.3
+5. 60/40 with a momentum hedge,0.65,-29.1
+6. 60/40 hedge + volatility scaling,0.66,-25.6
+S&P 500 (VFINX),0.43,-47.5
+60/40,0.52,-24.0

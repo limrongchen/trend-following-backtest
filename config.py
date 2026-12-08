@@ -170,10 +170,45 @@ MOM_VOL_MONTHS = [6, 12]
 #   A. Nov 1992 - May 2008, stand-in funds (see LONG_CANDIDATES). no gold, so gold is just left out of every pool.
 #      sector ETFs didn't exist yet, so Ken French's 10 daily industry portfolios stand in for the 9 sectors.
 #      cash = 13-week T-bill. compared with the S&P 500 (VFINX) and 60/40 (VFINX / VFITX).
-#   B. 1927 - Sep 2026, Ken French's 10 industries (stocks only) + the risk-free rate as cash.
-#      only for strategies that need nothing but stocks and cash: 1, 1B, 2, 3 v1 (= strategy 1's rules on sectors).
-#      3 v2, 4A, 4B, 5 and 6 need bonds, gold or commodities, and there's no free data for those back to 1927.
-#      1B's volatility comes from French's DAILY industry returns (same 63-day window as with ETFs).
+#   B. 1927 - Sep 2026, Ken French's 10 industries + a 10-year bond built from its yield + gold from Sep 1971
+#      + the risk-free rate as cash (details in the bond and gold sections below). every strategy runs on it.
 #   strategy 7 is already on 1927-2026 stock data; for A it's just its own returns over the same months.
 # a strategy "passes" a check if its Sharpe beats the S&P 500 (A) or the market (B)
 FRENCH_INDUSTRY_DAILY_FILE = "data/french_10_industries_daily.csv"
+
+# ---- long bond returns back to 1927, built from Shiller's 10-year Treasury yield (locked before opening the data) ----
+# Shiller's ie_data.xls has a monthly 10-year government bond yield since 1871. I turn it into a monthly total return
+# the standard way: hold a 10-year bond that pays the yield as its coupon (a "par" bond) for one month, then price it
+# at next month's yield with 9 years 11 months left. return = coupon for the month + price change.
+# it's an estimate, not a real bond price. used as the stand-in for IEF (10-year) in the 100-year checks.
+# no long Treasury (TLT), no gold (fixed at $35 until 1971) and no commodities before 1970 in these checks.
+SHILLER_FILE = "data/ie_data.xls"
+BOND_YEARS = 10
+# Shiller's file stops in Sep 2023. after that, the same series (GS10, monthly) comes from the St. Louis Fed (FRED):
+# https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10  -> data/GS10.csv
+FRED_GS10_FILE = "data/GS10.csv"
+
+# ---- gold for the 100-year checks (locked before opening the data) ----
+# monthly gold price, World Bank "Pink Sheet" from 1960 (datahub.io/core/gold-prices, data/monthly.csv -> data/gold_monthly.csv)
+# gold only joins the pool from Sep 1971: before Aug 1971 its price was fixed by law at $35 (nothing to follow),
+# and US residents weren't allowed to own gold from 1933 to 1974. before 1960 the file only has yearly averages.
+# commodities stay out: there's no free monthly commodity return series before the 1970s
+# (a spot price index isn't what a fund would earn, so I don't want to fake one)
+GOLD_FILE = "data/gold_monthly.csv"
+GOLD_FROM = "1971-09-30"
+# two things that can't be done exactly as with ETFs in the 100-year check (written before running it):
+#   1B: bonds and gold only have monthly data, so every asset's volatility = last 12 monthly returns (not 63 days)
+#   6: there's no daily market series, so the 21-day volatility uses the average of the 10 daily industries
+PROOF_B_VOL_MONTHS = 12
+
+# ---- same assets in every period (added 8 Dec 2026, written before running) ----
+# so the old-data check, training, test and luck test can be compared on exactly the same assets,
+# each of the two stand-in data sets is also cut into the same periods as the real ETFs:
+#   older data (before Jun 2008), training (Jun 2008 - Dec 2018), test (Jan 2019 - Sep 2026)
+# and the luck test (block bootstrap of the test period vs the market) is run on each data set too.
+# B already runs to Sep 2026. A's stand-in funds are downloaded to DATA_END as well.
+# A also gets gold (GC=F, gold futures, from Aug 2000), with the same rule as B: an asset joins the pool
+# once it has 12 months of history. before that, gold is simply not in the pool.
+PROOF_PERIODS = {"older": (None, "2008-05-31"), "training": ("2008-06-01", "2018-12-31"), "test": (TEST_START, DATA_END)}
+PROOF_BOOT_RUNS = 5000
+PROOF_BOOT_BLOCK_MONTHS = 3     # B is monthly: resample 3-month blocks. A is daily: 21-day blocks, same as the main luck test

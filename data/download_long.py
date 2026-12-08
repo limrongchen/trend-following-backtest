@@ -8,13 +8,13 @@ import yfinance as yf
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from config import LONG_CANDIDATES, LONG_DATA_FILE
+from config import LONG_CANDIDATES, LONG_DATA_FILE, DATA_END
 
 tickers = [t for group in LONG_CANDIDATES.values() for t in group]
 columns = {}
 for t in tickers:
     for attempt in range(3):
-        raw = yf.download(t, start="1985-01-01", end="2009-01-01", auto_adjust=True, progress=False)
+        raw = yf.download(t, start="1985-01-01", end=(pd.Timestamp(DATA_END) + pd.Timedelta(days=1)).strftime("%Y-%m-%d"), auto_adjust=True, progress=False)
         close = raw["Close"].squeeze() if not raw.empty else pd.Series(dtype=float)
         if close.notna().any():
             columns[t] = close

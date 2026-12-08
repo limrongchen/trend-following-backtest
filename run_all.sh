@@ -70,4 +70,8 @@ python3 reports/headline.py
 python3 reports/bootstrap.py
 python3 reports/hedges.py
 
+echo "== proof checks: same assets in every period, luck test, checks/ pages =="
+python3 reports/proof_checks.py
+python3 reports/write_checks.py
+
 echo "done: every table and chart rebuilt"

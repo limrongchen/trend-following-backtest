@@ -144,3 +144,18 @@ Run from the project folder (needs `python3 data/download_long.py` for 1992-2008
 python3 strategies/hedged_60_40/train_search.py
 python3 strategies/hedged_60_40/run_periods.py
 ```
+
+<!-- checks:start -->
+## Is it luck? (proof checks)
+
+Sharpe ratios. Each data set keeps one asset list for every period. Confidence = share of 5000 made-up histories where this strategy beat the market. [How the checks work, and the data behind them](../../checks/README.md).
+
+| Data set | Older years | Training | Test | Confidence, test | Confidence, whole data set |
+|---|---|---|---|---|---|
+| Real ETFs (2008-2026) | | 0.51 | 0.98 | 90% | 89% |
+| Stand-in funds (1992-2026) | 0.65 | 0.48 | 0.99 | 94% | 99% |
+| 99 years (1927-2026) | 0.47 | 0.68 | 1.04 | 96% | 100% |
+| *The market, same periods* | 0.43 / 0.40 | 0.47 / 0.46 / 0.57 | 0.79 / 0.77 / 0.85 | | |
+
+This strategy beat the market in 4 of 5 20-year blocks since 1927. Market rows list stand-ins / 99 years for older years and ETFs / stand-ins / 99 years for training and test.
+<!-- checks:end -->
