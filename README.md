@@ -195,6 +195,18 @@ strategies/vol_scaled_60_40/ strategy 6: strategy 5 + volatility scaling on the 
 strategies/stock_momentum/  dropped experiment: stock momentum long/short on Ken French's data, 1928-2026
 ```
 
+## Reflection: what the whole project taught me
+
+1. **Getting out of losers matters more than picking winners.** When I took sector rotation apart, most of the protection came from the simple rule "if it's weaker than cash, hold cash". The moving-average filter (strategy 2) doesn't pick winners at all and still had the smallest drop of anything I tested (-7.1%).
+2. **How much risk you hold matters more than the signal.** Picking a better hedge (strategy 5) didn't make crashes smaller. Holding less stock when the market got jumpy (strategy 6) did: the 2008 crash went from -29.2% to -12.5%. The same idea cut the dropped stock momentum strategy's 2009 loss from -74% to -22%.
+3. **The training period can fool you.** 2008 to 2018 had falling rates, so anything holding bonds looked good. Strategy 5 lost to a 60/40 in training (0.51 vs 0.65) and then beat it in the test (0.98 vs 0.71). What wins in one kind of market can lose in another.
+4. **8 years proves almost nothing.** On the 8-year test, dual momentum beat the S&P 500 in 82% of resampled histories, which isn't enough. On 34 years it was 97%, and on 99 years 100%. More data was the only thing that made me more sure.
+5. **"Beating the market" needs a definition.** Over 34 years every strategy had a better Sharpe than the S&P 500, but only dual momentum also made more money. Most of my strategies are about losing less, not making more.
+6. **Edges can fade.** Stock momentum beat the market in every 20-year block for 80 years, then stopped working after 2008. A long backtest isn't a promise about the next 10 years.
+7. **Write down the rules before looking.** Every time I chose something after seeing the test (strategy 3's final version, keeping 1B, the DAA fix), I had to say so, and that result counts for less. Locking settings in `config.py` first and committing them was the only way to know a result was real.
+
+**What I'd do next:** real trading costs (spreads and slippage, not a flat 0.1%), keep running the locked strategies on new months from October 2026 as a true out-of-sample test, and try combining a trend strategy with something that makes money in crashes.
+
 ## Notes
 
 The idea comes from Gary Antonacci's dual momentum. I built the code and the testing myself while learning, with Claude as a tutor.
