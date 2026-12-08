@@ -1,4 +1,4 @@
-# Strategy 4: DAA (dropped)
+# Dropped experiment: DAA
 
 DAA (Keller and Keuning, 2018) watches two "canary" assets. If they look bad, it moves money into safe assets.
 
@@ -26,7 +26,7 @@ DAA (Keller and Keuning, 2018) watches two "canary" assets. If they look bad, it
 | 1. Dual momentum | **0.96** | -12.8% |
 | 2. MA filter | 0.76 | **-7.1%** |
 | 3. Sector rotation | 0.67 | -10.7% |
-| 4. DAA (better canary) | 0.41 | -18.4% |
+| DAA (better canary) | 0.41 | -18.4% |
 
 Last on both.
 

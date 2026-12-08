@@ -1,4 +1,4 @@
-# Strategy 5: Core + Satellite (fixing the slow rebound)
+# Strategy 4: Core + Satellite (fixing the slow rebound)
 
 My momentum strategies come back late after a crash. In the 2009 rebound, dual momentum made 11% while the S&P 500 made 67%. This strategy keeps part of the money in a fixed stock/bond "core" that never leaves the market, so it catches the rebound.
 
