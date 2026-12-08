@@ -6,12 +6,12 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter, NullFormatter
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from strategies.bases import bases, run, stats, event_returns, is_useful, prices, TRAIN, TEST, ROOT
-from config import TEST_START, CORE_SHARE
+from config import TEST_START, CORE_SHARE, CORE_STOCKS
 from strategies.core_satellite.core_satellite import core_satellite_weights
 
 FOLDER, LABEL = "core_satellite", "core"
-make = lambda name, pool, w: core_satellite_weights(w, CORE_SHARE[name])
-tag = lambda name: f"+ {int(CORE_SHARE[name]*100)}% 60/40 core"
+make = lambda name, pool, w: core_satellite_weights(w, CORE_SHARE[name], CORE_STOCKS[name])
+tag = lambda name: f"+ {int(CORE_SHARE[name]*100)}% core ({int(CORE_STOCKS[name]*100)}/{int(round((1-CORE_STOCKS[name])*100))})"
 
 core = None
 rows, verdict, events, curves = [], [], {}, {}

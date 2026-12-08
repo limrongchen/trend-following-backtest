@@ -1,15 +1,15 @@
-# Strategy 5: Core + Satellite
+# Strategy 5: Core + Satellite (fixing the slow rebound)
 
-My momentum strategies are slow to come back after a crash. In the 2009 rebound, dual momentum made 11% while the S&P 500 made 67%. This strategy keeps part of the money in a 60/40 "core" that never leaves the market, so it catches the rebound.
+My momentum strategies come back late after a crash. In the 2009 rebound, dual momentum made 11% while the S&P 500 made 67%. This strategy keeps part of the money in a fixed stock/bond "core" that never leaves the market, so it catches the rebound.
 
 I tested it on two of my strategies separately:
 
-| | Core share | Test Sharpe | 2009 rebound | Passed? |
+| | Settings chosen on training | Training Sharpe | Test Sharpe | Passed? |
 |---|---|---|---|---|
-| **A. Dual momentum + core** | 50% | 0.90 (was 0.96) | 23% (was 11%) | no |
-| **B. Sector rotation + core** | 25% | 0.70 (was 0.67) | 18% (was 12%) | yes, by a small margin |
+| **A. Dual momentum + core** | 50% core, 60/40 inside | 0.64 → **0.75** | **0.96** → 0.90 | no |
+| **B. Sector rotation + core** | 25% core, 40/60 inside | 0.69 → **0.78** | 0.67 → 0.67 | no |
 
-**Headline result:** the core really does catch more of every rebound, but it also loses more in every crash. It's a trade-off, not a free improvement.
+**Headline result:** both looked better in training, but neither beat the original in the test. The core catches more of each rebound, but it also loses more in crashes, so the overall result is a trade-off, not an improvement.
 
 ## The problem it tries to fix
 
@@ -29,18 +29,29 @@ Momentum only sees the new trend after 3 to 12 months, so it comes back late.
 
 Split the money in two:
 
-- **Core:** a fixed 60% SPY / 40% IEF. It never leaves the market, so it always catches the rebound.
+- **Core:** a fixed mix of SPY (stocks) and IEF (Treasuries). It never leaves the market, so it always catches the rebound.
 - **Satellite:** the momentum strategy. It protects in long crashes.
 
-Rebalance back to the chosen split every month.
+Rebalance back to the chosen split every month. The two are weak at different times: a stock/bond mix is bad in a long crash but good in a rebound, and momentum is the opposite.
 
-The two are weak at different times. 60/40 is bad in a long crash (2008: -28%) but good in a rebound (2009: +35%). Momentum is the opposite.
+## How I chose the settings (as an optimisation problem)
 
-**How I tested both versions (rules written before running):**
-1. On training only (2008-2018), try 0%, 25%, 50%, 75%, 100% in the core.
-2. Pick the best training Sharpe among 25/50/75%.
-3. Run the test (2019-2026) once.
-4. **Passed** = higher Sharpe than the original in both training and test, or a smaller drawdown in both without a lower Sharpe.
+I set it up like a BT1101 optimisation problem, on training data only (2008-2018):
+
+| | |
+|---|---|
+| **Decision variables** | x1 = how much money goes to the core (25%, 50%, 75%). x2 = how much of the core is stocks (40%, 60%, 80%, 100%) |
+| **Objective** | Maximise training Sharpe |
+| **Constraints** | Upside capture ≥ 50%, downside capture ≤ 50% |
+
+**Upside capture:** in months when SPY went up, how much of SPY's average gain the strategy caught. **Downside capture:** in months when SPY went down, how much of SPY's average loss it took. So the rule is "catch at least half of the rises, take at most half of the falls".
+
+Why these constraints:
+- **Without constraints, the optimiser picks a bond portfolio.** The highest training Sharpe was 80% core with only 20% stocks (Sharpe 1.01), but its 2009 rebound was only 9%, worse than the original. 2008 to 2018 was a falling-rate period, so bonds looked great. That's not what this strategy is for.
+- **I used every month, not one event.** My first idea was to use the 2009 rebound and the 2008 drop as constraints. But that's one rebound and one crash, so a setting could pass just by luck. Capture ratios use all 120+ training months.
+- **I wrote down the 50% thresholds before computing any capture ratio**, so I couldn't pick numbers that made a certain setting win.
+
+Sharpe is a ratio, not linear, so I couldn't use a linear program (lpSolve). With only 12 candidates, I checked every one, like the corner-point method (`optimize_core.py`).
 
 ---
 
@@ -52,21 +63,18 @@ The two are weak at different times. 60/40 is bad in a long crash (2008: -28%) b
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| Dual momentum + 50% core | 0.90 | 12.0% | -15.8% |
+| Dual momentum + core | 0.90 | 12.0% | -15.8% |
 | Dual momentum (original) | **0.96** | 13.7% | **-12.8%** |
 | S&P 500 (SPY) | 0.74 | **16.1%** | -33.7% |
 | 60/40 | 0.67 | 10.1% | -21.2% |
 
-### How I chose the core share
+### Choosing the settings
 
-![Dual momentum: core share search](../../reports/core_satellite/train_search_dm.png)
+![Dual momentum: choosing the core](../../reports/core_satellite/optimize_dm.png)
 
-| Core share | 0% | 25% | **50%** | 75% | 100% |
-|---|---|---|---|---|---|
-| Training Sharpe | 0.64 | 0.72 | **0.75** | 0.72 | 0.64 |
-| 2009 rebound | 11.2% | 17.0% | 22.9% | 29.0% | 35.3% |
-
-The Sharpe line is a hill: too little core doesn't help, too much and the crash protection is gone. 50% is the top. The rebound line goes straight up: more core always catches more rebound.
+- 4 of the 12 points are feasible (black). All the 40% stock options are below the blue line: they don't catch enough of the rises.
+- Best feasible point: **50% core, 60/40 inside**, Sharpe 0.75.
+- Upside capture went from 50.1% to 55.8%, downside capture from 37.9% to 43.7%. Catches more of the rises, takes more of the falls.
 
 ### Training vs test
 
@@ -75,13 +83,13 @@ The Sharpe line is a hill: too little core doesn't help, too much and the crash 
 | | Training Sharpe | Test Sharpe | Test max drawdown |
 |---|---|---|---|
 | Dual momentum | 0.64 | **0.96** | **-12.8%** |
-| + 50% core | **0.75** | 0.90 | -15.8% |
+| + core | **0.75** | 0.90 | -15.8% |
 
-It won in training and lost in the test. **Did not pass.**
+Better in training, worse in the test. **Did not pass.**
 
 ### Key events
 
-| Event | Dual momentum | + 50% core | SPY |
+| Event | Dual momentum | + core | SPY |
 |---|---|---|---|
 | 2008 crash | **+2.0%** | -13.7% | -46.4% |
 | 2009 rebound | 11.2% | **22.9%** | 67.4% |
@@ -90,7 +98,7 @@ It won in training and lost in the test. **Did not pass.**
 | 2022 inflation year | **-9.5%** | -13.0% | -18.2% |
 | 2023 rally | 11.3% | **14.0%** | 26.2% |
 
-The 2009 rebound doubled, but the 2008 crash went from +2% to -14%. Dual momentum is already my best strategy, and half of it was swapped for plain 60/40, so it gave up more than it gained.
+The 2009 rebound doubled, but the 2008 crash went from +2% to -14%. Every rebound better, every crash worse.
 
 ---
 
@@ -102,21 +110,18 @@ The 2009 rebound doubled, but the 2008 crash went from +2% to -14%. Dual momentu
 
 | Test 2019-2026 | Sharpe | CAGR | Max drawdown |
 |---|---|---|---|
-| Sector rotation + 25% core | **0.70** | 9.1% | -12.1% |
+| Sector rotation + core | 0.67 | 8.3% | -11.6% |
 | Sector rotation (original) | 0.67 | 8.7% | **-10.7%** |
 | S&P 500 (SPY) | **0.74** | **16.1%** | -33.7% |
 | 60/40 | 0.67 | 10.1% | -21.2% |
 
-### How I chose the core share
+### Choosing the settings
 
-![Sector rotation: core share search](../../reports/core_satellite/train_search_sector.png)
+![Sector rotation: choosing the core](../../reports/core_satellite/optimize_sector.png)
 
-| Core share | 0% | **25%** | 50% | 75% | 100% |
-|---|---|---|---|---|---|
-| Training Sharpe | 0.69 | **0.74** | 0.74 | 0.70 | 0.64 |
-| 2009 rebound | 12.1% | 17.6% | 23.4% | 29.2% | 35.3% |
-
-25% and 50% tied at 0.74, so the rule took the first one, 25%. Less core here, because sector rotation already holds a lot of stocks.
+- 4 of the 12 points are feasible. Best: **25% core, 40/60 inside** (more bonds than stocks), Sharpe 0.78.
+- Something I didn't expect: sector rotation's upside capture was **already 56%** before adding any core. So the "at least 50%" rule didn't push it to catch more of the rises. The optimiser picked a bond-heavy core, and upside capture actually **fell** to 52.4%.
+- What this means: on an average month, sector rotation isn't slow at all. The slow rebound only happens in a few periods right after big crashes, and a monthly average hides those few periods.
 
 ### Training vs test
 
@@ -125,22 +130,22 @@ The 2009 rebound doubled, but the 2008 crash went from +2% to -14%. Dual momentu
 | | Training Sharpe | Test Sharpe | Test max drawdown |
 |---|---|---|---|
 | Sector rotation | 0.69 | 0.67 | **-10.7%** |
-| + 25% core | **0.74** | **0.70** | -12.1% |
+| + core | **0.78** | 0.67 | -11.6% |
 
-Higher Sharpe in both periods. **Passed.** But the gaps (0.05 and 0.03) are much smaller than the noise in a Sharpe ratio (about 0.3), so I'd call it "same direction both times", not "proven better".
+Better in training, exactly the same Sharpe in the test, slightly deeper drawdown. **Did not pass.**
 
 ### Key events
 
-| Event | Sector rotation | + 25% core | SPY |
+| Event | Sector rotation | + core | SPY |
 |---|---|---|---|
-| 2008 crash | **+0.6%** | -7.0% | -46.4% |
-| 2009 rebound | 12.1% | **17.6%** | 67.4% |
-| COVID crash | **-9.5%** | -11.7% | -33.7% |
-| COVID rebound | 13.4% | **17.7%** | 57.4% |
-| 2022 inflation year | **-7.1%** | -9.4% | -18.2% |
-| 2023 rally | 2.9% | **6.3%** | 26.2% |
+| 2008 crash | **+0.6%** | -3.9% | -46.4% |
+| 2009 rebound | 12.1% | **14.4%** | 67.4% |
+| COVID crash | **-9.5%** | -9.7% | -33.7% |
+| COVID rebound | 13.4% | **15.1%** | 57.4% |
+| 2022 inflation year | **-7.1%** | -9.3% | -18.2% |
+| 2023 rally | 2.9% | **5.2%** | 26.2% |
 
-Same pattern, but smaller: a small core means a small extra crash loss, and sector rotation needed the rebound help more (it only made 2.9% in 2023).
+Same pattern as A, but smaller, because the core is small and mostly bonds.
 
 ---
 
@@ -150,17 +155,17 @@ Same pattern, but smaller: a small core means a small extra crash loss, and sect
 
 | | A. Dual momentum + core | B. Sector rotation + core |
 |---|---|---|
-| Core share chosen | 50% | 25% |
-| Test Sharpe vs original | 0.90 vs **0.96** | **0.70** vs 0.67 |
-| 2009 rebound vs original | **+11.7 points** | +5.5 points |
-| 2008 crash vs original | -15.7 points | **-7.6 points** |
-| Passed? | no | yes |
+| Core chosen | 50%, 60/40 | 25%, 40/60 |
+| Training Sharpe vs original | 0.75 vs 0.64 | 0.78 vs 0.69 |
+| Test Sharpe vs original | 0.90 vs **0.96** | 0.67 vs 0.67 |
+| 2009 rebound vs original | **22.9%** vs 11.2% | 14.4% vs 12.1% |
+| 2008 crash vs original | -13.7% vs **+2.0%** | -3.9% vs **+0.6%** |
 
-The core helped the weaker strategy (sector rotation) and hurt the stronger one (dual momentum). Dual momentum already handled 2008 and 2020 well, so swapping half of it for 60/40 mostly added crash losses. Sector rotation was weak in rallies, so a small core filled a real gap.
+Both gained about 0.1 Sharpe in training and lost it in the test. That's what overfitting to the training period looks like, even with careful constraints: 2008 to 2018 rewarded bonds, and the test period didn't.
 
 ## Can the core be "smart"?
 
-The obvious next idea: only hold the core when the market isn't falling. I tested a "smart core" that holds 60/40 only when SPY's last 2 months beat cash, and sits in cash otherwise. It failed in training for both strategies, so I never ran it on the test (`smart_core_check.py`).
+The obvious next idea: only hold the core when the market isn't falling. I tested a "smart core" on dual momentum: hold the core only when SPY's last 2 months beat cash, otherwise sit in cash. It failed in training, so I never ran it on the test (`smart_core_check.py`).
 
 ![Why the core can't be smart](../../reports/core_satellite/smart_core.png)
 
@@ -168,43 +173,39 @@ The obvious next idea: only hold the core when the market isn't falling. I teste
 |---|---|---|---|
 | Dual momentum + core | **0.75** | -13.7% | **22.9%** |
 | Dual momentum + smart core | 0.68 | **-1.8%** | 13.4% |
-| Sector rotation + core | **0.74** | -7.0% | **17.6%** |
-| Sector rotation + smart core | 0.70 | **-0.9%** | 13.0% |
 
-It avoided the crash, but it also lost almost all the rebound gain. The chart shows why. On 9 March 2009, the exact bottom, SPY's last 2 months were **-24%**, so the signal said "crash". It only turned back on in May, after SPY had already gone up **30%** from the bottom.
+It avoided the crash but lost almost all the rebound gain. On 9 March 2009, the exact bottom, SPY's last 2 months were **-24%**, so the signal said "crash". It only turned back on in May, after SPY had already risen **30%**. At the start of a rebound, every signal that looks backwards still says "crash".
 
-At the start of a rebound, every signal that looks backwards still says "crash". So the same signal can't avoid the crash and catch the start of the rebound.
-
-I also tried volatility targeting (cut exposure when the strategy's own volatility gets high). It barely changed anything, because momentum already gets out before volatility spikes, so I dropped it.
+I also tried volatility targeting (cut exposure when volatility gets high). It barely changed anything, because momentum already gets out before volatility spikes, so I dropped it.
 
 ## Strengths
 
-- **It really does fix the slow rebound.** Every rebound got better in both versions.
+- **It does catch more of every rebound**, in both versions.
 - **Simple.** One fixed split, rebalanced monthly.
-- **You can choose your own trade-off.** The search charts show exactly how much rebound you gain and how much crash you take for each core size.
+- **The settings were chosen with written-down constraints**, not by picking the highest number.
 
 ## Limitations
 
-- **It's a trade-off, not an improvement.** More rebound always comes with more crash loss.
-- **The Sharpe gains are small**, within the noise of one backtest.
-- **It hurt my best strategy.** Dual momentum + core did worse than dual momentum alone in the test.
+- **No improvement in the test.** Both versions were better in training and not in the test.
+- **More rebound always comes with more crash loss.**
+- **One-event constraints aren't reliable.** Using the 2009 rebound as a rule would mean trusting one data point, so I didn't.
+- **Monthly averages hide the rebound problem.** Capture ratios are more reliable, but they smooth out the few post-crash periods where the problem happens. There isn't a perfect metric here.
+- **Training favours bonds.** 2008 to 2018 had falling rates, so any choice made on training leans towards bonds.
 
 ## Reflection
 
-I spent a lot of time trying to make momentum catch rebounds: faster signals, canaries, shorting, and a smart core. They all failed for the same reason. At the bottom of a crash, the recent past looks terrible, so any rule built on past prices says "stay out" right when the rebound starts.
+I spent a lot of time trying to make momentum catch rebounds: faster signals, canaries, shorting, a core, a smart core. They all failed for the same reason. At the bottom of a crash, the recent past looks terrible, so any rule built on past prices says "stay out" right when the rebound starts.
 
-The core works because it doesn't try to be clever. It just never leaves. That's why it catches the rebound, and also why it takes the crash.
+Setting it up as an optimisation problem taught me something new: **the constraints decide the answer, not the objective.** With no constraints the optimiser happily turned my strategy into a bond portfolio. With constraints based on one event, the answer could be luck. Even with careful constraints, the training period's bias (falling rates) still leaked in, and the gain disappeared in the test.
 
-Testing it on two strategies taught me something extra: **the same fix doesn't help every strategy.** It helped sector rotation, which was weak in rallies, and hurt dual momentum, which was already balanced. A fix should go where the weakness actually is.
-
-What I learned overall: **some problems can't be solved, only traded off.** The useful thing is to measure the trade-off clearly and pick a point on it.
+So my conclusion: **the slow rebound can't be fixed, only traded off**, and the simple original strategies are already a good balance. The value of this study is knowing exactly why.
 
 ## Files
 
 ```
 strategies/bases.py                            the two base strategies and shared helpers
 strategies/core_satellite/core_satellite.py    core + satellite weights (and the smart core)
-strategies/core_satellite/train_search.py      choose the core share (training)
+strategies/core_satellite/optimize_core.py     choose the core: maximise Sharpe with capture constraints (training)
 strategies/core_satellite/run_test.py          test period, run once
 strategies/core_satellite/smart_core_check.py  why a "smart" core doesn't work (training)
 ```
@@ -212,7 +213,7 @@ strategies/core_satellite/smart_core_check.py  why a "smart" core doesn't work (
 Run from the project folder:
 
 ```bash
-python3 strategies/core_satellite/train_search.py
+python3 strategies/core_satellite/optimize_core.py
 python3 strategies/core_satellite/run_test.py
 python3 strategies/core_satellite/smart_core_check.py
 ```

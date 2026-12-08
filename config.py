@@ -79,5 +79,7 @@ DAA_PAPER_TOP_N, DAA_PAPER_BREADTH = 6, 2   # the paper's own setting, kept as a
 DAA_CANARY = ["HYG", "BND"]            # 1 bad = 50% defense, 2 bad = 100%. Worse-half Sharpe 0.82, alarms 41% of months
 DAA_CANARY_REFERENCE = {"Original (VWO + BND)": ["VWO", "BND"], "HYG only": ["HYG"], "HYG + TIP": ["HYG", "TIP"]}
 
-# --- Strategy 5, core + satellite: LOCKED on 2026-12-07 by train_search.py (best training Sharpe), before the test ---
-CORE_SHARE = {"Dual momentum": 0.50, "Sector rotation": 0.25}   # share in the 60/40 core
+# --- Strategy 5, core + satellite: LOCKED on 2026-12-08 by optimize_core.py (training only), before the test ---
+# Objective: max training Sharpe. Constraints (locked before computing): upside capture >= 50%, downside capture <= 50%.
+CORE_SHARE = {"Dual momentum": 0.50, "Sector rotation": 0.25}    # share of money in the core
+CORE_STOCKS = {"Dual momentum": 0.60, "Sector rotation": 0.40}   # stocks (SPY) inside the core, rest in IEF

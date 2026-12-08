@@ -16,7 +16,8 @@ I joined a hackathon where we built an AI trading agent. My bot depended too muc
 | **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF holds its 1/7 seat only if above its 10-month average | 0.76 | **-7.06%** |
 | **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; hold the top 10, any weaker than cash goes to cash | 0.67* | -10.74% |
 | [4. DAA (dropped)](strategies/daa/) | Two canary ETFs decide when to hide. Lost to SPY; taking it apart showed no part works on my data, so I dropped it | 0.41** | -18.38% |
-| **[5. Core + satellite](strategies/core_satellite/)** | Keep part of the money in a fixed 60/40 core to catch rebounds; tested on dual momentum (50% core) and sector rotation (25% core) | 0.90 / 0.70 | -15.8% / -12.1% |
+| **[5A. Dual momentum + core](strategies/core_satellite/)** | Fix the slow rebound: 50% of the money in a fixed 60/40 core that never leaves the market | 0.90 | -15.8% |
+| **[5B. Sector rotation + core](strategies/core_satellite/)** | Same idea: 25% in a fixed core (40% stocks, 60% Treasuries) | 0.67 | -11.6% |
 | S&P 500 (SPY) | Buy and hold | 0.74 | -33.72% |
 | 60/40 | 60% SPY, 40% IEF | 0.67 | -21.18% |
 
@@ -32,7 +33,7 @@ Test period: Jan 2019 to Dec 2026. All numbers include a 0.1% cost on every trad
 - **MA filter:** smallest drops, but lowest return.
 - **Sector rotation:** sectors alone lost to SPY. Adding bonds and gold halved the drawdown, but it still reacts slowly and misses rallies.
 - **DAA:** dropped. Its canaries only worked in some eras (BND failed once rates rose), and its 12-ETF basket lost to US stocks in both periods.
-- **Core + satellite:** fixes the slow rebound (2009 rebound doubled), but every crash gets worse too. It helped sector rotation and hurt dual momentum.
+- **Core + satellite (5A, 5B):** a fixed core catches more of every rebound but loses more in every crash. Both versions were better in training and not in the test, so the slow rebound is a trade-off, not something I could fix.
 - **What cuts the risk:** the strategy 3 tests showed that most of the protection comes from one rule: "if weaker than cash, go to cash". Picking the strongest assets added much less.
 
 Each strategy folder has its own README with the method, how the settings were chosen, results and limitations.
@@ -76,7 +77,7 @@ python3 strategies/dual_momentum/run_test.py     # strategy 1: test period
 python3 strategies/ma_filter/ma_search.py        # strategy 2: settings search (training period)
 python3 strategies/ma_filter/run_ma_test.py      # strategy 2: test period, compared with everything
 python3 strategies/sector_rotation/v2_sectors_hedge/compare_report.py  # strategy 3: report with tables and charts
-python3 strategies/core_satellite/train_search.py   # strategy 5: choose the core share (training)
+python3 strategies/core_satellite/optimize_core.py  # strategy 5: choose the core (training)
 python3 strategies/core_satellite/run_test.py       # strategy 5: test period
 
 python3 reports/plot_results.py                  # save all charts
@@ -109,7 +110,7 @@ strategies/dual_momentum/  strategy 1: blended momentum, top 4, cash check
 strategies/ma_filter/      strategy 2: 10-month moving average, fixed 1/7 seats
 strategies/sector_rotation/  strategy 3: sectors + bonds and gold (v1 = sectors only, v2 = final)
 strategies/daa/             strategy 4 (dropped): DAA, a better canary, and taking it apart
-strategies/core_satellite/  strategy 5: 60/40 core + a momentum strategy, on two bases
+strategies/core_satellite/  strategy 5: a fixed stock/bond core + a momentum strategy (5A dual momentum, 5B sector rotation)
 strategies/bases.py         the two base strategies that strategy 5 builds on
 ```
 

@@ -15,7 +15,7 @@ from strategies.daa.momentum_13612w import momentum_13612w
 from strategies.daa.daa import daa_weights
 from strategies.bases import bases
 from strategies.core_satellite.core_satellite import core_satellite_weights
-from config import CORE_SHARE
+from config import CORE_SHARE, CORE_STOCKS
 from engine import run_backtest
 from trade_dates import to_trade_dates
 from strategies.dual_momentum.dual_momentum import dual_momentum_weights, blended_momentum
@@ -47,13 +47,13 @@ curves = {
     "Sector rotation v1 (sectors only)": run_backtest(sectors.loc[start:], w_sec.loc[start:], cost=COST),
     "DAA original": run_backtest(daa_px.loc[start:], w_daa1.loc[start:], cost=COST),
     "DAA best attempt (HYG + BND)": run_backtest(daa_px.loc[start:], w_daa2.loc[start:], cost=COST),
-    "Dual momentum + 50% core": run_backtest(bases()["Dual momentum"][0].loc[start:], core_satellite_weights(bases()["Dual momentum"][1], CORE_SHARE["Dual momentum"]).loc[start:], cost=COST),
-    "Sector rotation + 25% core": run_backtest(bases()["Sector rotation"][0].loc[start:], core_satellite_weights(bases()["Sector rotation"][1], CORE_SHARE["Sector rotation"]).loc[start:], cost=COST),
+    "Dual momentum + 50% core (60/40)": run_backtest(bases()["Dual momentum"][0].loc[start:], core_satellite_weights(bases()["Dual momentum"][1], CORE_SHARE["Dual momentum"], CORE_STOCKS["Dual momentum"]).loc[start:], cost=COST),
+    "Sector rotation + 25% core (40/60)": run_backtest(bases()["Sector rotation"][0].loc[start:], core_satellite_weights(bases()["Sector rotation"][1], CORE_SHARE["Sector rotation"], CORE_STOCKS["Sector rotation"]).loc[start:], cost=COST),
     "Sector rotation v2 (final)": run_backtest(hedge.loc[start:], w_hedge.loc[start:], cost=COST),
     "S&P 500 (SPY)": run_backtest(p[["SPY"]], pd.DataFrame({"SPY": 1.0}, index=ms)),
     "60/40":         run_backtest(p[["SPY", "IEF"]], pd.DataFrame({"SPY": 0.6, "IEF": 0.4}, index=ms)),
 }
-colors = {"Dual momentum + 50% core": "#DB2777", "Sector rotation + 25% core": "#0D9488", "DAA original": "#FCA5A5", "DAA best attempt (HYG + BND)": "#DC2626", "Dual momentum": "#2563EB", "MA filter": "#16A34A", "Sector rotation v1 (sectors only)": "#DC2626", "Sector rotation v2 (final)": "#9333EA", "S&P 500 (SPY)": "#94A3B8", "60/40": "#F59E0B"}
+colors = {"Dual momentum + 50% core (60/40)": "#DB2777", "Sector rotation + 25% core (40/60)": "#0D9488", "DAA original": "#FCA5A5", "DAA best attempt (HYG + BND)": "#DC2626", "Dual momentum": "#2563EB", "MA filter": "#16A34A", "Sector rotation v1 (sectors only)": "#DC2626", "Sector rotation v2 (final)": "#9333EA", "S&P 500 (SPY)": "#94A3B8", "60/40": "#F59E0B"}
 
 
 def plot(names, title, filename):
@@ -62,7 +62,7 @@ def plot(names, title, filename):
                                    gridspec_kw={"height_ratios": [3, 1.3]})
     for name in names:
         eq = curves[name]
-        bold = name in ("Dual momentum + 50% core", "Sector rotation + 25% core", "DAA best attempt (HYG + BND)", "Dual momentum", "MA filter", "Sector rotation v1 (sectors only)", "Sector rotation v2 (final)")
+        bold = name in ("Dual momentum + 50% core (60/40)", "Sector rotation + 25% core (40/60)", "DAA best attempt (HYG + BND)", "Dual momentum", "MA filter", "Sector rotation v1 (sectors only)", "Sector rotation v2 (final)")
         ax1.plot(eq.index, eq, label=name, color=colors[name], lw=2 if bold else 1.4)
         ax2.plot(eq.index, (eq / eq.cummax() - 1) * 100, color=colors[name], lw=1.2)
 
@@ -100,6 +100,6 @@ plot(["Sector rotation v2 (final)", "S&P 500 (SPY)", "60/40"], "Sector rotation 
 plot(["Sector rotation v2 (final)", "Dual momentum", "MA filter", "S&P 500 (SPY)"], "Sector rotation vs earlier strategies", "sector_rotation/final_vs_earlier.png")
 plot(["DAA original", "DAA best attempt (HYG + BND)", "S&P 500 (SPY)", "60/40"], "DAA vs benchmarks", "daa/daa_vs_benchmarks.png")
 plot(["DAA best attempt (HYG + BND)", "Dual momentum", "MA filter", "Sector rotation v2 (final)", "S&P 500 (SPY)"], "DAA vs earlier strategies", "daa/daa_vs_earlier.png")
-plot(["Dual momentum + 50% core", "Dual momentum", "S&P 500 (SPY)", "60/40"], "Dual momentum + 50% core vs benchmarks", "core_satellite/dm_core_vs_benchmarks.png")
-plot(["Sector rotation + 25% core", "Sector rotation v2 (final)", "S&P 500 (SPY)", "60/40"], "Sector rotation + 25% core vs benchmarks", "core_satellite/sector_core_vs_benchmarks.png")
-plot(["Dual momentum + 50% core", "Sector rotation + 25% core", "Dual momentum", "MA filter", "Sector rotation v2 (final)", "S&P 500 (SPY)"], "Core + satellite vs earlier strategies", "core_satellite/cs_vs_earlier.png")
+plot(["Dual momentum + 50% core (60/40)", "Dual momentum", "S&P 500 (SPY)", "60/40"], "Dual momentum + 50% core vs benchmarks", "core_satellite/dm_core_vs_benchmarks.png")
+plot(["Sector rotation + 25% core (40/60)", "Sector rotation v2 (final)", "S&P 500 (SPY)", "60/40"], "Sector rotation + 25% core vs benchmarks", "core_satellite/sector_core_vs_benchmarks.png")
+plot(["Dual momentum + 50% core (60/40)", "Sector rotation + 25% core (40/60)", "Dual momentum", "MA filter", "Sector rotation v2 (final)", "S&P 500 (SPY)"], "Core + satellite vs earlier strategies", "core_satellite/cs_vs_earlier.png")

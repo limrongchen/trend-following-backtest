@@ -3,10 +3,11 @@ Satellite = a momentum strategy, which protects in long crashes."""
 CORE = {"SPY": 0.6, "IEF": 0.4}
 
 
-def core_satellite_weights(base_weights, core_share):
+def core_satellite_weights(base_weights, core_share, stocks=0.6):
+    """core_share of the money goes to a fixed core: `stocks` in SPY, the rest in IEF."""
     w = base_weights * (1 - core_share)
-    for t, x in CORE.items():
-        w[t] = w[t] + core_share * x
+    w["SPY"] = w["SPY"] + core_share * stocks
+    w["IEF"] = w["IEF"] + core_share * (1 - stocks)
     return w
 
 
