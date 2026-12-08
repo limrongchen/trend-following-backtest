@@ -47,7 +47,7 @@ ma_w = to_trade_dates(ma_filter_weights(above_moving_average(prices, MA_MONTHS),
 
 # name -> (prices it trades, weights, cost)
 S = {
-    "1. Dual momentum": (prices, momentum_weights(prices, TOP_N, month_starts), COST),
+    "1A. Dual momentum": (prices, momentum_weights(prices, TOP_N, month_starts), COST),
     "1B. Dual momentum, risk-weighted": (prices, w_1b, COST),
     "2. MA filter": (prices, ma_w, COST),
     "3. Sector rotation": (hedge, momentum_weights(hedge, SECTOR_HEDGE_TOP_N, month_starts), COST),
@@ -86,7 +86,7 @@ print(table.to_string())
                                  + table.to_markdown() + "\n")
 
 # chart: test period only, $100 at the start of 2019, value on top and drawdown below
-show = [("1. Dual momentum", "#2563EB", 2.2), ("2. MA filter", "#16A34A", 2),
+show = [("1A. Dual momentum", "#2563EB", 2.2), ("2. MA filter", "#16A34A", 2),
         ("3. Sector rotation", "#9333EA", 2), ("S&P 500 (SPY)", "#94A3B8", 1.6), ("60/40", "#F59E0B", 1.4)]
 
 

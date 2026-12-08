@@ -164,3 +164,16 @@ BETA_DAYS = 63
 FRENCH_MOM_FILE = "data/french_momentum_deciles.csv"
 MOM_VOL_TARGETS = [0.10, 0.12, 0.15, 0.20]
 MOM_VOL_MONTHS = [6, 12]
+
+# ---- proof checks for every strategy (locked before running any of them) ----
+# every strategy's own locked rules, unchanged, on two extra data sets:
+#   A. Nov 1992 - May 2008, stand-in funds (see LONG_CANDIDATES). no gold, so gold is just left out of every pool.
+#      sector ETFs didn't exist yet, so Ken French's 10 daily industry portfolios stand in for the 9 sectors.
+#      cash = 13-week T-bill. compared with the S&P 500 (VFINX) and 60/40 (VFINX / VFITX).
+#   B. 1927 - Sep 2026, Ken French's 10 industries (stocks only) + the risk-free rate as cash.
+#      only for strategies that need nothing but stocks and cash: 1, 1B, 2, 3 v1 (= strategy 1's rules on sectors).
+#      3 v2, 4A, 4B, 5 and 6 need bonds, gold or commodities, and there's no free data for those back to 1927.
+#      1B's volatility comes from French's DAILY industry returns (same 63-day window as with ETFs).
+#   strategy 7 is already on 1927-2026 stock data; for A it's just its own returns over the same months.
+# a strategy "passes" a check if its Sharpe beats the S&P 500 (A) or the market (B)
+FRENCH_INDUSTRY_DAILY_FILE = "data/french_10_industries_daily.csv"

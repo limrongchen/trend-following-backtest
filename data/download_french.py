@@ -5,6 +5,7 @@
 #   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Industry_Portfolios_CSV.zip
 #   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip
 #   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Portfolios_Prior_12_2_CSV.zip
+#   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Industry_Portfolios_daily_CSV.zip
 import io
 import sys
 import zipfile
@@ -14,7 +15,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from config import FRENCH_INDUSTRY_FILE, FRENCH_FACTORS_FILE, FRENCH_MOM_FILE, DATA_END
+from config import FRENCH_INDUSTRY_FILE, FRENCH_FACTORS_FILE, FRENCH_MOM_FILE, FRENCH_INDUSTRY_DAILY_FILE, DATA_END
 
 BASE = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
 
@@ -37,7 +38,11 @@ def read_monthly(zip_name):
         rows.append(l)
     header = [h.strip() for h in lines[start].split(",")]
     df = pd.read_csv(io.StringIO("\n".join(rows)), header=None, names=["Date"] + header[1:])
-    df["Date"] = pd.to_datetime(df["Date"].astype(str).str.strip(), format="%Y%m") + pd.offsets.MonthEnd(0)
+    dates = df["Date"].astype(str).str.strip()
+    if dates.str.len().iloc[0] == 8:                           # daily file: YYYYMMDD
+        df["Date"] = pd.to_datetime(dates, format="%Y%m%d")
+    else:                                                      # monthly file: YYYYMM
+        df["Date"] = pd.to_datetime(dates, format="%Y%m") + pd.offsets.MonthEnd(0)
     df = df.set_index("Date").astype(float) / 100        # French gives returns in percent
     return df.loc[:DATA_END]
 
@@ -55,3 +60,9 @@ mom = read_monthly("10_Portfolios_Prior_12_2_CSV.zip")
 mom.to_csv(ROOT / FRENCH_MOM_FILE)
 print(f"momentum deciles: {list(mom.columns)}, {mom.index[0].date()} to {mom.index[-1].date()}")
 print(f"Saved {FRENCH_MOM_FILE}")
+
+# 10 industries, DAILY (for volatility in the 1B check and the sector stand-ins for 1992-2008)
+daily = read_monthly("10_Industry_Portfolios_daily_CSV.zip")
+daily.to_csv(ROOT / FRENCH_INDUSTRY_DAILY_FILE)
+print(f"daily industries: {daily.index[0].date()} to {daily.index[-1].date()}")
+print(f"Saved {FRENCH_INDUSTRY_DAILY_FILE}")

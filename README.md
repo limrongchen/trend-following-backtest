@@ -6,33 +6,26 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 
 ![Test period](reports/comparison/test_period.png)
 
-| Strategy | Idea | Sharpe (train) | Sharpe (test) | Return per year (test) | Worst drop (test) |
+| Strategy | Idea, and why I made it | Sharpe (train) | Sharpe (test) | Return per year (test) | Worst drop (test) |
 |---|---|---|---|---|---|
-| **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | 0.64 | **1.07** | 14.9% | -12.8% |
-| **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average | 0.48 | 0.85 | 8.8% | **-7.1%** |
-| **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash | 0.69 | 0.68* | 8.9% | -10.7% |
-| [5. 60/40 with a momentum hedge](strategies/hedged_60_40/) | 60% stocks; the 40% goes to the 2 hedges (bonds, gold, commodities) that are working, or cash | 0.51† | 0.98 | 15.2% | -19.6% |
-| **[6. 60/40 hedge + volatility scaling](strategies/vol_scaled_60_40/)** | Strategy 5, but the stock part shrinks when the market gets jumpy | 0.66 | 0.99 | 13.1% | -14.6% |
+| **[1A. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash. The classic trend rule, my starting point | 0.64 | **1.07** | 14.9% | -12.8% |
+| [1B. Dual momentum, risk-weighted](strategies/dual_momentum/1B.md) | Same picks, but less money in the jumpy ones. To see if spreading risk inside the picks helps | 0.71 | 0.97† | 13.2% | -13.1% |
+| **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average. A simpler trend rule to compare with 1A | 0.48 | 0.85 | 8.8% | **-7.1%** |
+| **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash. Does momentum work inside US stocks? | 0.69 | 0.68* | 8.9% | -10.7% |
+| [4A. Dual momentum + core](strategies/core_satellite/4A.md) | 1A with 50% in a fixed 60/40 that never leaves the market. To fix 1A's slow rebound after crashes | 0.75 | 0.99 | 12.9% | -15.8% |
+| [4B. Sector rotation + core](strategies/core_satellite/4B.md) | 3 with 25% in a fixed 40/60. The same fix for strategy 3 | 0.78 | 0.69 | 8.5% | -11.6% |
+| [5. 60/40 with a momentum hedge](strategies/hedged_60_40/) | 60% stocks; the 40% goes to whichever hedges (bonds, gold, commodities) are working. Because bonds only hedged stocks from 2000 to 2021 | 0.51‡ | 0.98 | **15.2%** | -19.6% |
+| **[6. 60/40 hedge + volatility scaling](strategies/vol_scaled_60_40/)** | Strategy 5, but the stock part shrinks when the market gets jumpy. Because 5 still lost as much as a 60/40 in crashes | 0.66 | 0.99 | 13.1% | -14.6% |
 | S&P 500 (SPY) | Buy and hold | 0.47 | 0.79 | **17.2%** | -33.7% |
 | 60/40 | 60% SPY, 40% IEF | 0.65 | 0.71 | 10.7% | -21.2% |
 
-0.1% cost on every trade. Sharpe is measured on returns above cash (BIL). Numbers from `reports/headline.py`.
+0.1% cost on every trade. Sharpe is measured on returns above cash (BIL). Test: Jan 2019 to Sep 2026. Numbers from `reports/headline.py`. Strategy 7 (stock momentum long/short) uses different data, so it has [its own section](#market-neutral-stock-momentum-longshort-100-years).
 
 \* Strategy 3 was built in two steps. The first version (sectors only) scored 0.60 on the test, and the final version was made after seeing that, so its test is not fully clean.
 
-† Strategy 5 lost to 60/40 in training (0.51 vs 0.65) at every setting, then beat it in the test and on 1992-2008 (0.61 vs 0.52). It's a trade-off: it wins when bonds stop working as a hedge.
+† 1B was chosen on training before its test, but I decided to keep it as a version after seeing the test, because it lost less in 6 of 7 big selloffs.
 
-### Building on these: spreading the risk
-
-After the three strategies, I tried to fix their weak spot (slow to come back after a crash) by spreading the risk in two ways.
-
-| Version | How it spreads risk | Sharpe (train) | Sharpe (test) | What I learned |
-|---|---|---|---|---|
-| [4A. Dual momentum + core](strategies/core_satellite/) | 50% in a fixed 60/40 core that never leaves the market | 0.75 | 0.99 | More of every rebound, more of every crash |
-| [4B. Sector rotation + core](strategies/core_satellite/) | 25% in a fixed core (40% stocks, 60% Treasuries) | 0.78 | 0.69 | Same, smaller |
-| [1B. Dual momentum, risk-weighted](strategies/dual_momentum/#1b-risk-weighted-version) | The 4 picks get money by risk, less in the jumpy ones | 0.71 | 0.97 | Lost less in 6 of 7 big selloffs, gained less in rallies |
-
-All three were better in training and not in the test, so none of them replaces the original. 1B was chosen on training, but I decided to keep it as a version after seeing its test, because of the selloff result.
+‡ Strategy 5 lost to 60/40 in training (0.51 vs 0.65) at every setting, then beat it in the test and on 1992-2008 (0.61 vs 0.52). It's a trade-off: it wins when bonds stop working as a hedge.
 
 **What I found:**
 
@@ -49,7 +42,7 @@ A Sharpe ratio from 8 years is only an estimate. I resampled the test period's d
 
 | Test 2019-2026 | Sharpe | 95% range |
 |---|---|---|
-| 1. Dual momentum | 1.07 | 0.50 to 1.66 |
+| 1A. Dual momentum | 1.07 | 0.50 to 1.66 |
 | S&P 500 (SPY) | 0.79 | 0.11 to 1.53 |
 | **Gap** | **0.28** | **-0.31 to 0.80** |
 

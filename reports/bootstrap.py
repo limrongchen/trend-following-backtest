@@ -59,7 +59,7 @@ print(table.to_string(index=False))
 
 # 1A vs each other strategy, test period
 cols, sims = draws["Test 2019-2026"]
-a = list(cols).index("1. Dual momentum")
+a = list(cols).index("1A. Dual momentum")
 vs = pd.DataFrame([{"vs": name, "% of runs where 1A has the higher Sharpe": round((sims[:, a] > sims[:, j]).mean() * 100)}
                    for j, name in enumerate(cols) if j != a])
 print(f"\n=== Test period: how often does 1A beat each one? ===\n{vs.to_string(index=False)}")
@@ -82,7 +82,7 @@ for ax, label in zip(axes, ["Test 2019-2026", "Whole period 2008-2026"]):
     t = table[table["period"] == label].set_index("strategy").loc[names]
     y = np.arange(len(names))[::-1]
     for yi, (name, r) in zip(y, t.iterrows()):
-        color = "#94A3B8" if name == "S&P 500 (SPY)" else ("#2563EB" if name.startswith("1.") else "#334155")
+        color = "#94A3B8" if name == "S&P 500 (SPY)" else ("#2563EB" if name.startswith("1A") else "#334155")
         ax.plot([r["95% range low"], r["95% range high"]], [yi, yi], color=color, lw=3, alpha=0.6)
         ax.scatter(r["Sharpe"], yi, color=color, s=60, zorder=3)
         ax.text(r["95% range high"] + 0.05, yi, f"{r['Sharpe']:.2f}", va="center", fontsize=8.5, color=color)
