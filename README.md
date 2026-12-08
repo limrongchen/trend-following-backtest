@@ -32,7 +32,7 @@ All three were better in training and not in the test, so none of them replaces 
 
 **What I found:**
 
-1. **Dual momentum held up out of sample, twice.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. On older data it had never seen (1992 to 2008) it did it again: 0.90 vs 0.43. It made less money than SPY in booms, though. The point is less risk for each unit of return, not beating the market.
+1. **Dual momentum held up out of sample, twice.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. On older data it had never seen (1992 to 2008) it did it again: 0.90 vs 0.43. And the same rules on 99 years of US industry data beat the stock market in every 20-year block. It made less money than SPY in booms, though. The point is less risk for each unit of return, not beating the market.
 2. **The "go to cash" rule does most of the work.** Taking sector rotation apart showed that most of the protection comes from "if weaker than cash, hold cash". Picking the strongest assets added much less.
 3. **Spreading risk is a trade-off, not a fix.** Trend following is always late at the bottom, because every backward-looking signal still says "crash" there. Every way I spread the risk (a fixed core, weighting by risk) lost less in crashes and gained less in rallies. Training (2008 to 2018) had a long crash and falling rates, so it always looked better there.
 4. **Small Sharpe differences can't be trusted.** Over 8 years a Sharpe ratio has noise of about ±0.5 (next section). Most of the gaps between my strategies are smaller than that.
@@ -69,6 +69,23 @@ What this tells me:
 | 60/40 | 0.52 | 8.8% | -24.0% |
 
 In the dot-com crash (2000 to 2002) it lost 1.9% while the S&P 500 lost 47.4%. The gap to the S&P 500 had a 95% bootstrap range of 0.01 to 0.92: just above zero, and the first time I can say the difference isn't luck at the 95% level.
+
+## Checking on 100 years of US stocks
+
+To get much more data without survivorship bias, I ran the strategy 1 rules on Ken French's 10 US industry portfolios, which are built from every listed stock at the time, dead companies included (monthly, 1927 to 2026). Rules written down and committed before running. Details in the [strategy 1 README](strategies/dual_momentum/#checking-on-100-years-of-us-stocks).
+
+![100 years](reports/dual_momentum/century_check.png)
+
+| Every 20 years | Sharpe, my rules | Sharpe, market |
+|---|---|---|
+| 1927-1946 | **0.42** | 0.28 |
+| 1947-1966 | **1.09** | 0.90 |
+| 1967-1986 | **0.43** | 0.23 |
+| 1987-2006 | **0.63** | 0.48 |
+| 2007-2026 | **0.69** | 0.64 |
+| **Whole period** | **0.62** | 0.44 |
+
+It won in every block, holding anywhere from 1 to 10 industries gave a similar Sharpe (0.61 to 0.66), and over 99 years the gap to the market had a 95% bootstrap range of 0.02 to 0.33. **So the edge is real, but modest:** about 0.2 of Sharpe, mostly from losing less in crashes.
 
 ## Why I built this
 
@@ -117,6 +134,7 @@ pip install -r requirements.txt
 
 python3 data/download.py                         # download prices into data/ (add --force to re-download)
 python3 data/download_long.py                    # stand-in funds for 1992-2008
+python3 data/download_french.py                  # Ken French's industry data (see the file if it's blocked)
 bash run_all.sh                                  # rebuild every table and chart (about 5 minutes)
 python3 -m pytest tests                          # just the tests
 ```
@@ -162,6 +180,7 @@ reports/strategy_summary.py  training vs test, yearly returns and key events for
 reports/headline.py        the table and chart at the top of this README
 reports/bootstrap.py       90% ranges for every Sharpe ratio (block bootstrap)
 data/download_long.py      stand-in index funds for the older-data check (1992-2008)
+data/download_french.py    Ken French's 10 industries and market factors, monthly from 1926
 ```
 
 One folder per strategy (code + its own README):

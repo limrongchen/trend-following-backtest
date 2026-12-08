@@ -151,6 +151,45 @@ What this tells me: the same rules, on 15 years nobody had tuned them on, in a v
 
 **Limits.** The stand-ins aren't the real ETFs: the Nasdaq-100 and commodity series are indexes without dividends and couldn't be traded directly. And to be honest, my first run had a bug: it started in 1986, picking only from the stand-ins that already existed. That broke my own rule, so I fixed the code to wait for every stand-in, without changing the rule. Before the fix the Sharpe was 0.86, after it 0.90, so the conclusion didn't change.
 
+## Checking on 100 years of US stocks
+
+ETF data only goes back to the 1990s at best. To really test the rules I needed much more data, but individual stocks have a trap: if you use today's list of companies, the ones that went bust are missing (survivorship bias). So I used Ken French's **10 industry portfolios**, which are built from every NYSE, AMEX and NASDAQ stock at the time, dead companies included, with monthly returns from 1926.
+
+I wrote the rules into `config.py` and committed them before running anything:
+- strategy 1 rules unchanged: 3/6/12 blend, top 4, weaker than cash goes to cash, 0.1% cost
+- report the whole period and every 20-year block
+- show top 1 to 10, only to see if the result depends on how many I hold, not to pick one
+- a proper split inside the 100 years: pick N on 1927-1975, test once on 1976-2026
+
+This is different from the ETF version in one way: everything here is stocks, so in a crash the only place to hide is cash.
+
+![100 years](../../reports/dual_momentum/century_check.png)
+
+| Aug 1927 to Sep 2026 | Sharpe | CAGR | Max drawdown |
+|---|---|---|---|
+| **Strategy 1 rules, top 4 of 10 industries** | **0.62** | **11.9%** | **-64.8%** |
+| US stock market | 0.44 | 10.2% | -83.7% |
+
+**Every 20 years:**
+
+| Years | Sharpe, my rules | Sharpe, market | Max drawdown, my rules | Max drawdown, market |
+|---|---|---|---|---|
+| 1927-1946 | **0.42** | 0.28 | **-64.8%** | -83.7% |
+| 1947-1966 | **1.09** | 0.90 | **-16.8%** | -23.1% |
+| 1967-1986 | **0.43** | 0.23 | **-14.6%** | -46.5% |
+| 1987-2006 | **0.63** | 0.48 | **-25.4%** | -45.0% |
+| 2007-2026 | **0.69** | 0.64 | **-21.0%** | -50.3% |
+
+Higher Sharpe and smaller drop in all 5 blocks.
+
+**Does it depend on holding 4?** No. Over the whole period, top 1 to top 10 all had a Sharpe between 0.61 and 0.66. Holding more just means smaller drops and less return. So the result isn't coming from one lucky setting.
+
+**Proper split.** On 1927-1975, top 1, 3, 5, 6, 7, 8, 9 and 10 were all within 0.05 of the best, so the middle of that group was top 6. On 1976-2026 (run once), top 6 and top 4 both had a Sharpe of 0.62, against 0.55 for the market, with half the drawdown (-25.8% and -25.4% vs -50.3%).
+
+**How sure?** The gap to the market over 99 years had a 95% bootstrap range of **0.02 to 0.33**, and my rules were higher in 99% of runs. With this much data the range is much narrower than with 8 years.
+
+**What this tells me.** The edge is real but modest: about 0.2 of Sharpe over the market, every era, mostly by losing less in crashes. It didn't save it from 1929-32 (-65%), because with only stocks and a monthly signal there was nowhere to hide early enough. That's also why the ETF version, with bonds and gold in the pool, has much smaller drops.
+
 ## 1B: risk-weighted version
 
 This came after [strategy 4](../core_satellite/). There I spread the risk between a momentum strategy and a fixed stock/bond core. Here I spread it inside dual momentum itself: a good momentum strategy shouldn't only look at return, risk matters too. Same pool, same top 4, same 3/6/12 blend, same cash rule, and only one thing changes.
@@ -239,6 +278,7 @@ strategies/dual_momentum/run_strategy.py   first version (12 months, top 3)
 strategies/dual_momentum/param_search.py   search over lookback and top N (training)
 strategies/dual_momentum/run_test.py       locked settings on the test period
 strategies/dual_momentum/long_history.py     1A on stand-in funds, Nov 1992 to May 2008
+strategies/dual_momentum/century_check.py    1A rules on Ken French's 10 industries, 1927-2026
 strategies/dual_momentum/risk_weighting.py   1B: the risk versions (R1, R2 = 1B, R3)
 strategies/dual_momentum/risk_common.py      shared setup for the 1B scripts
 strategies/dual_momentum/risk_train_check.py 1B: the 3 versions on training, and both halves
@@ -253,6 +293,7 @@ python3 strategies/dual_momentum/param_search.py
 python3 strategies/dual_momentum/run_test.py
 python3 reports/strategy_summary.py
 python3 strategies/dual_momentum/long_history.py   # needs: python3 data/download_long.py
+python3 strategies/dual_momentum/century_check.py  # needs: python3 data/download_french.py
 python3 strategies/dual_momentum/risk_train_check.py
 python3 strategies/dual_momentum/risk_test.py
 ```
