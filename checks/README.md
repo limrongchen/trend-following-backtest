@@ -56,9 +56,9 @@ The market is SPY for the ETFs, the Vanguard 500 fund for the stand-ins, and Ken
 3. **The test-period win depends on the assets.** On the stand-in funds (same kinds of assets as the ETFs) dual momentum's test result looks like the ETFs: 1.11 vs 0.77. On the 99-year data (only US industries, one bond and gold) it lost to the market in the same years: 0.76 vs 0.85. So in 2019-2026 the win came partly from *what* it could hold (Nasdaq, international stocks, long bonds, commodities), not only from the rule.
 4. **Strategies 5 and 6 are the most consistent in the test years**: they beat the market on all three data sets in 2019-2026. But in training they were close to or below 60/40.
 
-## Strategy 7, the same checks on its own data
+## Dropped experiment: stock momentum long/short (was strategy 7)
 
-Strategy 7 can't use ETFs (it needs thousands of stocks), so it has one data set: Ken French's monthly momentum portfolios, built from every US stock at the time, dead ones included [[french]](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html). Same periods, same luck test (3-month blocks, 5000 runs), before trading costs.
+I dropped this one, but here are its checks too. It can't use ETFs (it needs thousands of stocks), so it has one data set: Ken French's monthly momentum portfolios, built from every US stock at the time, dead ones included [[french]](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html). Same periods, same luck test (3-month blocks, 5000 runs), before trading costs.
 
 | | 1927-2008 | Training | Test | Confidence, test (8 yrs) | Confidence, 1992-2026 (34 yrs) | Confidence, 1927-2026 (99 yrs) | 20-year blocks won |
 |---|---|---|---|---|---|---|---|

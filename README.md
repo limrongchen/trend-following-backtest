@@ -16,20 +16,16 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 | | [4B. On sector rotation](strategies/core_satellite/4B.md) | 3 with 25% in a fixed 40/60. The same fix for strategy 3 | 0.78 | 0.69 | 8.5% | -11.6% |
 | **[5. Momentum-hedged 60/40](strategies/hedged_60_40/)** | | 60% stocks; the 40% goes to whichever hedges (bonds, gold, commodities) are working. Because bonds only hedged stocks from 2000 to 2021 | 0.51‡ | 0.98 | **15.2%** | -19.6% |
 | **[6. Volatility-scaled 60/40](strategies/vol_scaled_60_40/)** | | Strategy 5, but the stock part shrinks when the market gets jumpy. Because 5 still lost as much as a 60/40 in crashes | 0.66 | 0.99 | 13.1% | -14.6% |
-| **7. Stock momentum long/short§** | [7A. Plain](strategies/stock_momentum/) | Long the 10% of US stocks that rose most over the past year, short the 10% that fell most. Market neutral, the way hedge funds run momentum | 0.07 | 0.18 | 2.5% | -64.7% |
-| | [7B. + volatility scaling](strategies/stock_momentum/) | 7A, but smaller when it gets jumpy. Because 7A had crashes of -80% | 0.29 | 0.29 | 6.0% | -23.1% |
 | S&P 500 (SPY) | | Buy and hold | 0.47 | 0.79 | **17.2%** | -33.7% |
 | 60/40 | | 60% SPY, 40% IEF | 0.65 | 0.71 | 10.7% | -21.2% |
 
-0.1% cost on every trade. Sharpe is measured on returns above cash (BIL). Test: Jan 2019 to Sep 2026. Numbers from `reports/headline.py` (strategy 7: `strategies/stock_momentum/long_short.py`). 
+0.1% cost on every trade. Sharpe is measured on returns above cash (BIL). Test: Jan 2019 to Sep 2026. Numbers from `reports/headline.py`.
 
 \* Strategy 3 was built in two steps. The first version (sectors only) scored 0.60 on the test, and the final version was made after seeing that, so its test is not fully clean.
 
 † 1B was chosen on training before its test, but I decided to keep it as a version after seeing the test, because it lost less in 6 of 7 big selloffs.
 
 ‡ Strategy 5 lost to 60/40 in training (0.51 vs 0.65) at every setting, then beat it in the test and on 1992-2008 (0.65 vs 0.52). It's a trade-off: it wins when bonds stop working as a hedge.
-
-§ Strategy 7 can't use ETFs: it needs thousands of stocks, so it uses Ken French's monthly stock data (every listed stock, dead ones included). Same training and test years as the others, but monthly and before trading costs, so its numbers aren't exactly comparable. Its test Sharpe of 0.29 is far below the market's 0.85: stock momentum has been weak since 2008. [More below](#market-neutral-stock-momentum-longshort).
 
 **What I found:**
 
@@ -53,24 +49,14 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 |  | [4B. On sector rotation](strategies/core_satellite/4B.md) | 0.69 | 29% | **99%** | **100%** | 5 |
 | **[5. Momentum-hedged 60/40](strategies/hedged_60_40/README.md)** |  | 0.98 | 90% | **99%** | **100%** | 4 |
 | **[6. Volatility-scaled 60/40](strategies/vol_scaled_60_40/README.md)** |  | 0.99 | 83% | **99%** | **100%** | 4 |
-| **7. Stock momentum long/short§** | [7A. Plain](strategies/stock_momentum/README.md) | 0.18 | 13% | 15% | 60% | 3 |
-|  | [7B. + volatility scaling](strategies/stock_momentum/README.md) | 0.29 | 19% | 33% | **98%** | 4 |
 
-- **Over long periods the confidence is high** for strategies 1 to 6: 93% to 100% on 34 years, 99% to 100% on 99 years.
+- **Over long periods the confidence is high**: 93% to 100% on 34 years, 99% to 100% on 99 years.
 - **Over the 8-year test alone it isn't**: no strategy reaches 95%. 8 years is too short to prove anything ([why](checks/README.md#what-confidence-means-here)).
 - **The test-year win depends on the assets.** Dual momentum (1A, 1B, 4A) beat the market in 2019-2026 with ETFs and with stand-in funds, but lost on 99-year data (US industries, one bond, gold). Part of its win came from being able to hold the Nasdaq, international stocks, long bonds and commodities.
 - **Strategies 5 and 6 beat the market in the test years on all three data sets**, but were only about even with 60/40 in training.
 
-- **Strategy 7 is the exception.** Over 99 years 7B beat the market in 98% of histories, but since 1992 only in 33%, and in the test years in 19%. Stock momentum worked for most of the century and has been weak lately.
-
-§ Strategy 7 needs thousands of stocks, so every column uses Ken French's monthly stock data (no ETF version), before trading costs.
-
 Details: [1. Real ETFs](checks/1_real_etfs.md) · [2. Stand-in funds 1992-2026](checks/2_stand_in_funds_1992_2026.md) · [3. 99 years](checks/3_hundred_years.md) · [4. Cross-asset hedges](checks/4_cross_asset_hedges.md)
 <!-- luck:end -->
-
-## Market neutral: stock momentum long/short
-
-[Strategy 7](strategies/stock_momentum/) is long the 10% of US stocks with the best past year and short the worst 10% (Ken French's data, dead companies included). Over 100 years it works and is market neutral, but in my test years (2019-2026) it lost clearly to the market: stock momentum has been weak since 2008. Its numbers on every data set are on the [checks pages](checks/).
 
 ## Why I built this
 
@@ -83,6 +69,7 @@ Each strategy folder has its own README with the method, how the settings were c
 | Experiment | What I tried | Test Sharpe | Why I dropped it |
 |---|---|---|---|
 | [DAA (canary momentum)](strategies/daa/) | Two "canary" ETFs decide when to hide (Keller and Keuning, 2018) | 0.07 original, 0.45 with a better canary* | Its canaries only worked in some eras (BND failed once rates rose), and its 12-ETF basket lost to US stocks in both periods. Taking it apart showed no part works on my data |
+| [Stock momentum long/short](strategies/stock_momentum/) (was strategy 7) | Long the 10% of US stocks with the best past year, short the worst 10%, with volatility scaling (Ken French's data, every stock, monthly, before costs) | 0.29 vs the market's 0.85 | It worked for 80 years (beat the market in every 20-year block until 2008) but has been weak since, in training and in the test. It did make money in every crash (2008 +19%, 2022 +30%), so it might be useful next to other strategies, but not on its own |
 
 \* The better canary was chosen after seeing the original's test, so it's not a clean test.
 
@@ -96,7 +83,7 @@ Each strategy folder has its own README with the method, how the settings were c
 | **No look-ahead** | Signals use month-end closes, trades happen on the next month's first trading day |
 | **Same costs** | 0.1% on every dollar traded |
 
-**Why the test stops in September 2026.** Ken French's stock data (strategy 7 and the 100-year check) ends in September 2026, so I cut every data set at 30 September 2026 (`DATA_END` in `config.py`). That way every strategy covers exactly the same test months. To be honest about the effect: October to December 2026 had a selloff, so cutting it made the numbers look better. With data to early December, dual momentum's test Sharpe was 0.96 instead of 1.07, SPY's 0.74 instead of 0.79, and the max drawdowns were the same.
+**Why the test stops in September 2026.** Ken French's stock data (used by the 99-year check) ends in September 2026, so I cut every data set at 30 September 2026 (`DATA_END` in `config.py`). That way every strategy covers exactly the same test months. To be honest about the effect: October to December 2026 had a selloff, so cutting it made the numbers look better. With data to early December, dual momentum's test Sharpe was 0.96 instead of 1.07, SPY's 0.74 instead of 0.79, and the max drawdowns were the same.
 
 The ETF pool for each strategy:
 
@@ -147,7 +134,7 @@ python3 reports/hedges.py                        # when do bonds protect stocks 
 python3 strategies/hedged_60_40/run_periods.py   # strategy 5: three periods
 python3 strategies/vol_scaled_60_40/train_search.py  # strategy 6: volatility scaling (training)
 python3 strategies/vol_scaled_60_40/run_test.py      # strategy 6: three periods
-python3 strategies/stock_momentum/long_short.py  # strategy 7: stock momentum long/short, 1928-2026
+python3 strategies/stock_momentum/long_short.py  # dropped: stock momentum long/short, 1928-2026
 python3 reports/proof_checks.py                  # every strategy on stand-in funds (1992-2026) and 99 years (1927-2026)
 python3 reports/write_checks.py                  # writes the checks/ pages and the "Is it luck?" tables from those results
 ```
@@ -200,7 +187,7 @@ strategies/core_satellite/  strategy 4: a fixed stock/bond core + a momentum str
 strategies/bases.py         the two base strategies that strategy 4 builds on
 strategies/hedged_60_40/    strategy 5: 60% stocks + a hedge picked by momentum each month
 strategies/vol_scaled_60_40/ strategy 6: strategy 5 + volatility scaling on the stock part
-strategies/stock_momentum/  strategy 7: stock momentum long/short on Ken French's data, 1928-2026
+strategies/stock_momentum/  dropped experiment: stock momentum long/short on Ken French's data, 1928-2026
 ```
 
 ## Notes

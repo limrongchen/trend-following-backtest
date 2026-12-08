@@ -71,7 +71,7 @@
 | The market | 0.26 | 0.98 | 0.18 | 0.57 | 0.67 |
 | 60/40 | 0.32 | 0.95 | 0.18 | 0.70 | 0.70 |
 
-Strategy 7 (stock momentum long/short), monthly [[jt]](https://doi.org/10.1111/j.1540-6261.1993.tb04702.x):
+The dropped stock momentum long/short (was strategy 7), monthly [[jt]](https://doi.org/10.1111/j.1540-6261.1993.tb04702.x):
 
 | Aug 1927 - Sep 2026 | Sharpe | Worst drop |
 |---|---|---|

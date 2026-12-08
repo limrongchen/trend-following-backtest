@@ -129,7 +129,7 @@ Numbers include 0.1% cost on every trade. Sharpe is measured on returns above ca
 
 ## Reflection
 
-Strategy 5 taught me that how much you lose in a crash depends on how much stock you hold, not on the hedge next to it. This strategy is the direct fix: hold less stock when the market is jumpy. It worked in every period I tested, and the same idea fixed the crashes of stock momentum in [strategy 7](../stock_momentum/). Controlling how much risk I hold turned out to matter more than any new signal I tried.
+Strategy 5 taught me that how much you lose in a crash depends on how much stock you hold, not on the hedge next to it. This strategy is the direct fix: hold less stock when the market is jumpy. It worked in every period I tested, and the same idea fixed the crashes of [stock momentum long/short](../stock_momentum/), an experiment I later dropped. Controlling how much risk I hold turned out to matter more than any new signal I tried.
 
 ## Files
 

@@ -4,7 +4,7 @@
 
 This is the main data: the real ETFs, daily, from Yahoo Finance. Settings were chosen on training (Jun 2008 to Dec 2018), written into `config.py`, then run once on the test (Jan 2019 to Sep 2026).
 
-**Why the data stops in Sep 2026:** Ken French's data (used by strategy 7 and check 3) ends there [[french]](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), and I wanted every data set to cover exactly the same test years. With data to early December 2026, dual momentum's test Sharpe was 0.96 and SPY's 0.74, because an October to December selloff was cut off. I'm keeping the aligned version, but the honest number with more data is lower.
+**Why the data stops in Sep 2026:** Ken French's data (used by check 3) ends there [[french]](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), and I wanted every data set to cover exactly the same test years. With data to early December 2026, dual momentum's test Sharpe was 0.96 and SPY's 0.74, because an October to December selloff was cut off. I'm keeping the aligned version, but the honest number with more data is lower.
 
 ## Training and test
 

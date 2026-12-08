@@ -107,31 +107,14 @@ for name, color, lw, ls in show:
     label = f"{name}\nSharpe {s['Sharpe test']:.2f}, worst drop {s['MaxDD test %']:.0f}%"
     ax1.plot(eq.index, eq, color=color, lw=lw, ls=ls, label=label)
     ax2.plot(eq.index, (eq / eq.cummax() - 1) * 100, color=color, lw=1.0, ls=ls)
-# strategy 7 is monthly Ken French data (before costs), drawn from the same start. long/short returns are on top
-# of cash, so value = cash + long/short each month (same as strategies/stock_momentum/long_short.py)
-import numpy as np
-from config import FRENCH_MOM_FILE, FRENCH_FACTORS_FILE, DATA_END
-dec = pd.read_csv(ROOT / FRENCH_MOM_FILE, index_col=0, parse_dates=True)
-ff = pd.read_csv(ROOT / FRENCH_FACTORS_FILE, index_col=0, parse_dates=True)
-ls = (dec["Hi PRIOR"] - dec["Lo PRIOR"]).reindex(ff.index)
-ls7 = {"7A. Stock momentum L/S": ls,
-       "7B. L/S + volatility scaling": ls * (0.12 / (ls.rolling(12).std().shift(1) * np.sqrt(12))).clip(upper=1.0)}
-for (name, ex), ls_style in zip(ls7.items(), ["-", "--"]):
-    ex = ex.loc[TEST_START:DATA_END]
-    eq = 100 * (1 + ex + ff["RF"].reindex(ex.index)).cumprod()
-    eq = pd.concat([pd.Series([100.0], index=[pd.Timestamp(TEST_START) - pd.Timedelta(days=1)]), eq])
-    dd = (eq / eq.cummax() - 1) * 100
-    label = f"{name}*\nSharpe {ex.mean() / ex.std() * np.sqrt(12):.2f}, worst drop {dd.min():.0f}%"
-    ax1.plot(eq.index, eq, color="#999933", lw=1.8, ls=ls_style, label=label)
-    ax2.plot(eq.index, dd, color="#999933", lw=1.0, ls=ls_style)
 ax1.set_yscale("log")
-ax1.set_yticks([50, 80, 100, 150, 200, 300])
+ax1.set_yticks([80, 100, 150, 200, 300])
 ax1.yaxis.set_major_formatter(FuncFormatter(dollars))
 ax1.yaxis.set_minor_formatter(NullFormatter())
 ax1.set_ylabel("Value of $100 (log scale)")
 ax1.set_title("Test period (2019 to 2026): settings were locked before this was run",
               loc="left", fontweight="bold", fontsize=12.5, pad=20)
-ax1.text(0, 1.015, "0.1% cost on every trade. Grey = S&P 500. Dashed = the B version of a strategy. *Strategy 7: monthly stock data, before costs.",
+ax1.text(0, 1.015, "0.1% cost on every trade. Grey = S&P 500. Dashed = the B version of a strategy.",
          transform=ax1.transAxes, fontsize=9, color="#475569")
 ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=8.6, labelspacing=0.9, handlelength=2.6)
 ax2.set_ylabel("Drawdown (%)")

@@ -1,4 +1,6 @@
-# Strategy 7: Stock Momentum Long/Short
+# Dropped Experiment: Stock Momentum Long/Short (was Strategy 7)
+
+**I dropped this one.** It has been weak since 2008 (test Sharpe 0.29 vs the market's 0.85), so it isn't one of my strategies anymore. I'm keeping the page because what it taught me about momentum crashes and volatility scaling is still useful. [Back to the main page](../../README.md#dropped-experiments)
 
 Every month, buy the 10% of US stocks that went up the most over the past year and short the 10% that went down the most. It's market neutral: it doesn't need the market to go up. Two versions: **7A** is the plain long/short, **7B** adds volatility scaling, which makes the position smaller when it gets jumpy.
 

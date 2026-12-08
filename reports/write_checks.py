@@ -202,9 +202,9 @@ The market is SPY for the ETFs, the Vanguard 500 fund for the stand-ins, and Ken
 3. **The test-period win depends on the assets.** On the stand-in funds (same kinds of assets as the ETFs) dual momentum's test result looks like the ETFs: {f2(A['1A']['test'])} vs {f2(A['Market']['test'])}. On the 99-year data (only US industries, one bond and gold) it lost to the market in the same years: {f2(B['1A']['test'])} vs {f2(B['Market']['test'])}. So in 2019-2026 the win came partly from *what* it could hold (Nasdaq, international stocks, long bonds, commodities), not only from the rule.
 4. **Strategies 5 and 6 are the most consistent in the test years**: they beat the market on all three data sets in 2019-2026. But in training they were close to or below 60/40.
 
-## Strategy 7, the same checks on its own data
+## Dropped experiment: stock momentum long/short (was strategy 7)
 
-Strategy 7 can't use ETFs (it needs thousands of stocks), so it has one data set: Ken French's monthly momentum portfolios, built from every US stock at the time, dead ones included{cite("french")}. Same periods, same luck test (3-month blocks, 5000 runs), before trading costs.
+I dropped this one, but here are its checks too. It can't use ETFs (it needs thousands of stocks), so it has one data set: Ken French's monthly momentum portfolios, built from every US stock at the time, dead ones included{cite("french")}. Same periods, same luck test (3-month blocks, 5000 runs), before trading costs.
 
 {s7_tbl}
 
@@ -257,7 +257,7 @@ page1 = f"""# Check 1: real ETFs, 2008 to 2026
 
 This is the main data: the real ETFs, daily, from Yahoo Finance. Settings were chosen on training (Jun 2008 to Dec 2018), written into `config.py`, then run once on the test (Jan 2019 to Sep 2026).
 
-**Why the data stops in Sep 2026:** Ken French's data (used by strategy 7 and check 3) ends there{cite("french")}, and I wanted every data set to cover exactly the same test years. With data to early December 2026, dual momentum's test Sharpe was 0.96 and SPY's 0.74, because an October to December selloff was cut off. I'm keeping the aligned version, but the honest number with more data is lower.
+**Why the data stops in Sep 2026:** Ken French's data (used by check 3) ends there{cite("french")}, and I wanted every data set to cover exactly the same test years. With data to early December 2026, dual momentum's test Sharpe was 0.96 and SPY's 0.74, because an October to December selloff was cut off. I'm keeping the aligned version, but the honest number with more data is lower.
 
 ## Training and test
 
@@ -324,7 +324,7 @@ The rule (written before downloading): for each ETF, use the fund or index that 
 
 Bold = beat the S&P 500. **Every strategy beat it, with a smaller worst drop.** This period had a long boom (the 1990s) and a slow three-year crash (2000-02), very different from 2008-2026.
 
-Strategy 7 (stock momentum long/short) uses Ken French's monthly stock data, so it sits in its own table:
+The dropped stock momentum long/short (was strategy 7) uses Ken French's monthly stock data, so it sits in its own table:
 
 {chr(10).join(t7a)}
 
@@ -416,7 +416,7 @@ page3 = f"""# Check 3: 99 years of US stocks, bonds and gold
 
 {chr(10).join(tbl)}
 
-Strategy 7 (stock momentum long/short), monthly{cite("jt")}:
+The dropped stock momentum long/short (was strategy 7), monthly{cite("jt")}:
 
 {chr(10).join(t7b)}
 
@@ -472,26 +472,16 @@ for k in ORDER:
     else:                                      # one version only: click the name
         fam, ver = f"**[{FAMILY[k]}]({PAGE[k]})**", ""
     front.append(f"| {fam} | {ver} | {f2(etf[k]['test'])} | " + " | ".join(c) + f" | {blocks} |")
-for name, ver in [("7A. Long/short", "7A. Plain"), ("7B. Long/short + volatility scaling", "7B. + volatility scaling")]:
-    r7 = S7.loc[name]
-    c = [pct(r7["luck test"]), pct(r7["luck 34 years"]), pct(r7["luck all"])]
-    c = [bold_if(x, int(x[:-1]) >= 95) for x in c]
-    fam = "**7. Stock momentum long/short§**" if ver.startswith("7A") else ""
-    front.append(f"| {fam} | [{ver}](strategies/stock_momentum/README.md) | {f2(r7['test Sharpe'])} | " + " | ".join(c) + f" | {int(float(r7['blocks won']))} |")
 front_text = f"""## Is it luck?
 
 **Confidence** = in how many of 5000 made-up histories (resampled from the real returns) the strategy had a higher Sharpe than the market. Bold = 95% or more. Each data set uses one asset list for every period. [How this works, the data, and why some assets are missing](checks/).
 
 {chr(10).join(front)}
 
-- **Over long periods the confidence is high** for strategies 1 to 6: 93% to 100% on 34 years, 99% to 100% on 99 years.
+- **Over long periods the confidence is high**: 93% to 100% on 34 years, 99% to 100% on 99 years.
 - **Over the 8-year test alone it isn't**: no strategy reaches 95%. 8 years is too short to prove anything ([why](checks/README.md#what-confidence-means-here)).
 - **The test-year win depends on the assets.** Dual momentum (1A, 1B, 4A) beat the market in 2019-2026 with ETFs and with stand-in funds, but lost on 99-year data (US industries, one bond, gold). Part of its win came from being able to hold the Nasdaq, international stocks, long bonds and commodities.
 - **Strategies 5 and 6 beat the market in the test years on all three data sets**, but were only about even with 60/40 in training.
-
-- **Strategy 7 is the exception.** Over 99 years 7B beat the market in 98% of histories, but since 1992 only in 33%, and in the test years in 19%. Stock momentum worked for most of the century and has been weak lately.
-
-§ Strategy 7 needs thousands of stocks, so every column uses Ken French's monthly stock data (no ETF version), before trading costs.
 
 Details: [1. Real ETFs](checks/1_real_etfs.md) · [2. Stand-in funds 1992-2026](checks/2_stand_in_funds_1992_2026.md) · [3. 99 years](checks/3_hundred_years.md) · [4. Cross-asset hedges](checks/4_cross_asset_hedges.md)"""
 replace_block(ROOT / "README.md", "luck", front_text)

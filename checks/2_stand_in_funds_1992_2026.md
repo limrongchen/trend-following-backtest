@@ -44,7 +44,7 @@ The rule (written before downloading): for each ETF, use the fund or index that 
 
 Bold = beat the S&P 500. **Every strategy beat it, with a smaller worst drop.** This period had a long boom (the 1990s) and a slow three-year crash (2000-02), very different from 2008-2026.
 
-Strategy 7 (stock momentum long/short) uses Ken French's monthly stock data, so it sits in its own table:
+The dropped stock momentum long/short (was strategy 7) uses Ken French's monthly stock data, so it sits in its own table:
 
 | Nov 1992 - May 2008, monthly | Sharpe | Worst drop |
 |---|---|---|
