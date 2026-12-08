@@ -9,6 +9,7 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 | Strategy | Idea | Sharpe (train) | Sharpe (test) | Return per year (test) | Worst drop (test) |
 |---|---|---|---|---|---|
 | **[1. Dual momentum](strategies/dual_momentum/)** | Hold the 4 strongest ETFs; any weaker than cash goes to cash | 0.64 | **0.96** | 13.7% | -12.8% |
+| [1B. Dual momentum, risk-weighted](strategies/dual_momentum/#1b-risk-weighted-version) | Same, but the 4 picks get money by risk (less in the jumpy ones) | 0.71 | 0.87† | 12.1% | -13.1% |
 | **[2. Moving-average filter](strategies/ma_filter/)** | Each ETF keeps its 1/7 seat only if above its 10-month average | 0.48 | 0.76 | 8.1% | **-7.1%** |
 | **[3. Sector rotation](strategies/sector_rotation/)** | 9 US sectors plus TLT, IEF, GLD; top 10, weaker than cash goes to cash | 0.69 | 0.67* | 8.7% | -10.7% |
 | **[4A. Dual momentum + core](strategies/core_satellite/)** | 50% in a fixed 60/40 core that never leaves the market | 0.75 | 0.90 | 12.0% | -15.8% |
@@ -20,12 +21,15 @@ I tested monthly ETF trend strategies the strict way: settings chosen on 2008 to
 
 \* Strategy 3 was built in two steps. The first version (sectors only) scored 0.60 on the test, and the final version was made after seeing that, so its test is not fully clean.
 
+† 1B was picked on training before its test, but I decided to keep it as a version after seeing the test, because it lost less in 6 of 7 big selloffs even though its Sharpe was lower.
+
 **What I found:**
 
 1. **Dual momentum held up out of sample.** Its test Sharpe (0.96) beat SPY (0.74) with about a third of SPY's worst drop. It made less money than SPY per year, though. The point is less risk for each unit of return, not beating the market.
 2. **The "go to cash" rule does most of the work.** Taking sector rotation apart showed that most of the protection comes from "if weaker than cash, hold cash". Picking the strongest assets added much less.
 3. **Trend following is always late at the bottom.** At the 2009 and 2020 lows every backward-looking signal still said "crash", so the strategies missed part of the rebound. I tried to fix this in several ways (a fixed core, a faster signal, canaries). Each one traded crash protection for rebound speed, none improved the test.
 4. **Better in training doesn't mean better in the test.** 4A and 4B beat their originals in training and not in the test. 2008 to 2018 had falling rates that made bonds look great, and choices made on that period leaned too much towards bonds.
+5. **Small Sharpe differences can't be trusted.** With 8 to 10 years of data, a Sharpe ratio has noise of about ±0.3. 1B was +0.07 better in training and -0.09 worse in the test. What's more convincing is that it lost less in 6 of 7 big selloffs: a trade-off between less loss in crashes and less gain in rallies, not a better strategy.
 
 ## Why I built this
 
@@ -47,7 +51,7 @@ Each strategy folder has its own README with the method, how the settings were c
 |---|---|
 | **Same data** | Daily prices adjusted for dividends, from Yahoo Finance |
 | **Same split** | Settings chosen on Jun 2008 to Dec 2018 only, then locked and tested on Jan 2019 to Dec 2026 |
-| **Test run once** | Strategies 1, 2, 4A and 4B were tested once. Strategy 3's final version was not (see * above), and neither was the DAA fix (see Dropped experiments) |
+| **Test run once** | Strategies 1, 1B, 2, 4A and 4B were tested once. Strategy 3's final version was not (see * above), and neither was the DAA fix (see Dropped experiments) |
 | **No look-ahead** | Signals use month-end closes, trades happen on the next month's first trading day |
 | **Same costs** | 0.1% on every dollar traded |
 

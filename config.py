@@ -85,3 +85,8 @@ DAA_CANARY_REFERENCE = {"Original (VWO + BND)": ["VWO", "BND"], "HYG only": ["HY
 # strategy 4: core + satellite (picked by optimize_core.py on training)
 CORE_SHARE = {"Dual momentum": 0.50, "Sector rotation": 0.25}    # how much money goes in the core
 CORE_STOCKS = {"Dual momentum": 0.60, "Sector rotation": 0.40}   # how much of the core is SPY, rest is IEF
+
+# strategy 1B: dual momentum, risk-weighted. same as 1, but the top 4 get money ~ 1 / their last
+# 3 months of volatility instead of 25% each. picked on training before its test was run,
+# but kept as a version AFTER seeing the test (it lost on Sharpe but lost less in 6 of 7 selloffs)
+RISK_WEIGHT_VOL_DAYS = 63

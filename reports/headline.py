@@ -10,7 +10,8 @@ from matplotlib.ticker import FuncFormatter, NullFormatter
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
 sys.path.append(str(ROOT / "backtest"))
-from config import TOP_N, TEST_START, COST, MA_MONTHS, MA_METHOD, SECTOR_HEDGE_TOP_N, CORE_SHARE, CORE_STOCKS
+from config import (TOP_N, TEST_START, COST, MA_MONTHS, MA_METHOD, SECTOR_HEDGE_TOP_N, CORE_SHARE, CORE_STOCKS,
+                    LOOKBACKS, RISK_WEIGHT_VOL_DAYS)
 from metrics import daily_returns, cagr, sharpe, max_drawdown
 from engine import run_backtest
 from trade_dates import to_trade_dates
@@ -19,6 +20,8 @@ from strategies.ma_filter.ma_filter import ma_filter_weights
 from strategies.sector_rotation.common import load_data, momentum_weights
 from strategies.bases import bases
 from strategies.core_satellite.core_satellite import core_satellite_weights
+from strategies.dual_momentum.dual_momentum import blended_momentum
+from strategies.dual_momentum.risk_weighting import risk_weights, month_end_vol
 
 TRAIN = ("2008-06-02", "2018-12-31")
 TEST = (TEST_START, None)
@@ -29,11 +32,15 @@ bil = prices["BIL"].pct_change()
 base = bases()
 dm_pool, dm_w = base["Dual momentum"]
 sec_pool, sec_w = base["Sector rotation"]
+w_1b = risk_weights(blended_momentum(prices, LOOKBACKS), month_end_vol(prices, RISK_WEIGHT_VOL_DAYS),
+                    TOP_N, risk_weight=True)
+w_1b = to_trade_dates(w_1b, month_starts)
 ma_w = to_trade_dates(ma_filter_weights(above_moving_average(prices, MA_MONTHS), method=MA_METHOD), month_starts)
 
 # name -> (prices it trades, weights, cost)
 S = {
     "1. Dual momentum": (prices, momentum_weights(prices, TOP_N, month_starts), COST),
+    "1B. Dual momentum, risk-weighted": (prices, w_1b, COST),
     "2. MA filter": (prices, ma_w, COST),
     "3. Sector rotation": (hedge, momentum_weights(hedge, SECTOR_HEDGE_TOP_N, month_starts), COST),
     "4A. Dual momentum + core": (dm_pool, core_satellite_weights(

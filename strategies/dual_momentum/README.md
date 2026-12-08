@@ -4,6 +4,8 @@ Every month I hold the 4 ETFs with the strongest recent trend. If one of them is
 
 **Headline result:** on the test period (2019 to 2026) it had a Sharpe of **0.96** vs 0.74 for the S&P 500, and its worst drop was **-12.8%** vs -33.7%.
 
+There are two versions. **1A** is the main one, and most of this page is about it. **1B** is the same strategy with the money split by risk; it's at the end of this page in [1B: risk-weighted version](#1b-risk-weighted-version).
+
 ## Big picture: vs S&P 500 and 60/40
 
 ![Dual momentum vs benchmarks](../../reports/dual_momentum/dm_vs_benchmarks.png)
@@ -110,6 +112,63 @@ Numbers include 0.1% cost on every trade. Sharpe is measured on returns above ca
 | 2022 inflation year | **-9.5%** | -18.2% | -16.6% |
 | 2023 AI rally | 11.3% | **26.2%** | 16.8% |
 
+## 1B: risk-weighted version
+
+My idea here was that a good momentum strategy shouldn't only look at return, risk matters more. So I tried putting risk into 1A. Same pool, same top 4, same 3/6/12 blend, same cash rule, and only one thing changes.
+
+### What I tried (training only)
+
+Two ideas, and both together. Nothing was searched, volatility is always the last 3 months.
+
+| Training 2008-2018 | Sharpe | Sharpe 2008-2013 | Sharpe 2014-2018 | Max drawdown |
+|---|---|---|---|---|
+| 1A. Original | 0.64 | 0.78 | 0.47 | -14.1% |
+| R1. Rank by return ÷ volatility | 0.65 | 0.84 | **0.43** | -13.3% |
+| **R2. Split the money by risk** | 0.71 | 0.84 | **0.55** | **-11.7%** |
+| R3. Both | 0.74 | 0.91 | 0.53 | -11.9% |
+
+- **R1** (risk-adjusted momentum, from Dudler, Gmür and Malamud 2015) got worse in the second half of training, so ranking by return ÷ volatility isn't stable on my data.
+- **R2** was better in both halves, with a smaller drawdown. Instead of 25% each, the top 4 get money in proportion to 1 ÷ their volatility, so the jumpy ones get less.
+- **R3** had the highest number, but the extra over R2 comes from R1, which wasn't stable. So I took R2 to the test. This became **1B**.
+
+The reason I liked R2: volatility is easy to predict (a jumpy month is usually followed by another jumpy month), returns aren't. R2 doesn't need to predict anything.
+
+### Test result
+
+![1A vs 1B](../../reports/dual_momentum/risk_vs_original.png)
+
+| | Training Sharpe | Test Sharpe | Test CAGR | Test max drawdown |
+|---|---|---|---|---|
+| 1A. Dual momentum | 0.64 | **0.96** | **13.7%** | **-12.8%** |
+| 1B. Risk-weighted | **0.71** | 0.87 | 12.1% | -13.1% |
+| S&P 500 (SPY) | 0.47 | 0.74 | 16.1% | -33.7% |
+
+Better in training, worse in the test. **Did not pass.**
+
+Almost all of the gap is 2020 (1A +20.0%, 1B +11.8%). QQQ is jumpy, so 1B held less of it (14.7% vs 22.9% on average) and more of IEF (26.5% vs 12.5%). That year QQQ made 48.4% and IEF made 10.0%.
+
+### Why I still kept it
+
+It lost less in 6 of the 7 big selloffs, in training and in the test:
+
+| Selloff | 1A | 1B | SPY |
+|---|---|---|---|
+| 2008 crash (training) | +2.0% | **+6.6%** | -46.4% |
+| 2011 euro crisis (training) | -4.8% | **-3.4%** | -18.6% |
+| 2015-16 selloff (training) | -9.3% | **-5.7%** | -13.0% |
+| 2018 Q4 (training) | -9.1% | **-7.7%** | -19.3% |
+| COVID crash (test) | -6.4% | **-4.5%** | -33.7% |
+| 2022 bear market (test) | **-9.2%** | -9.8% | -24.5% |
+| 2025 April selloff (test) | -9.0% | **-6.9%** | -18.8% |
+
+So 1B isn't a better momentum, it's a trade-off: less loss in selloffs, less gain in rallies. The test period had more big rallies than long crashes, so 1A won on Sharpe. Training had 2008, so 1B won there.
+
+**To be honest about this:** the decision to keep 1B as a version was made after I saw its test. So I don't claim 1B is better than 1A. 1A stays the main strategy.
+
+### What I learned from 1B
+
+The Sharpe gap was +0.07 in training and -0.09 in the test. Both are much smaller than the noise in a Sharpe ratio over 8 to 10 years (about ±0.3). With this much data I can't tell apart two momentum strategies that are within 0.1 of each other. The selloff table is more convincing than the Sharpe number, because it's the same result 6 times out of 7.
+
 ## Strengths
 
 - **It gets out of big crashes.** In 2008 it moved to Treasuries and gold and was up 2% while SPY lost 46%.
@@ -140,6 +199,10 @@ strategies/dual_momentum/dual_momentum.py  blended momentum, top-N picks, cash c
 strategies/dual_momentum/run_strategy.py   first version (12 months, top 3)
 strategies/dual_momentum/param_search.py   search over lookback and top N (training)
 strategies/dual_momentum/run_test.py       locked settings on the test period
+strategies/dual_momentum/risk_weighting.py   1B: the risk versions (R1, R2 = 1B, R3)
+strategies/dual_momentum/risk_common.py      shared setup for the 1B scripts
+strategies/dual_momentum/risk_train_check.py 1B: the 3 versions on training, and both halves
+strategies/dual_momentum/risk_test.py        1B: test period, selloffs, chart
 reports/strategy_summary.py                training vs test, yearly returns, key events
 ```
 
@@ -149,4 +212,6 @@ Run from the project folder:
 python3 strategies/dual_momentum/param_search.py
 python3 strategies/dual_momentum/run_test.py
 python3 reports/strategy_summary.py
+python3 strategies/dual_momentum/risk_train_check.py
+python3 strategies/dual_momentum/risk_test.py
 ```
