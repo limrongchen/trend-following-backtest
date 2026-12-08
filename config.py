@@ -108,10 +108,6 @@ LONG_CANDIDATES = {
     "GLD": ["GC=F"],                      # gold futures (probably too short, then gold is left out)
     "DBC": ["^SPGSCI"],                   # S&P GSCI commodity index (if Yahoo has it)
     "BIL": ["^IRX"],                      # 13-week T-bill yield, turned into a daily return
-    # added 8 Dec 2026 for the strategy 5 second search (only used if the new hedges get picked):
-    "TIP": ["VIPSX"],                     # Vanguard Inflation-Protected Securities fund (from 2000)
-    "SHY": ["VFISX"],                     # Vanguard Short-Term Treasury fund
-    "UUP": ["DX-Y.NYB"],                  # US dollar index (price only, misses the interest UUP earns)
 }
 LONG_DATA_FILE = "data/long_prices.csv"
 
@@ -135,36 +131,6 @@ HEDGE_STOCK_SHARE = 0.6
 HEDGE_ASSETS = ["TLT", "IEF", "GLD", "DBC"]
 HEDGE_PICKS = 2
 HEDGE_CORR_DAYS = 63
-
-# ---- strategy 5 and 6, second search (added 8 Dec 2026, written BEFORE running anything) ----
-# honest note: this comes AFTER I saw the test period, so the test is no longer clean for whatever this picks.
-# to keep it fair: choose on training (2008-06 to 2018-12) only, then check on data that wasn't used to choose
-# (stand-in funds 1992-2008), and report it as a later experiment.
-# 1) how much in stocks (SPY)? the 60% was copied from the 60/40 benchmark and never tested
-HEDGE2_STOCK_SHARES = [0.4, 0.5, 0.6, 0.7, 0.8]
-# 2) which hedges? the 4 I used are just the non-stock ETFs of strategy 1. new candidates, each with a reason:
-#    TIP = inflation-protected Treasuries (2022's problem was inflation, when normal bonds fell)
-#    SHY = 1-3 year Treasuries (barely moves when rates rise)
-#    UUP = US dollar (the dollar often goes up when stocks crash)
-#    left out on purpose: corporate bonds (HYG, LQD) fall together with stocks in a crash, so they aren't hedges
-HEDGE2_POOLS = {"original 4": ["TLT", "IEF", "GLD", "DBC"],
-                "original 4 + TIP, SHY, UUP": ["TLT", "IEF", "GLD", "DBC", "TIP", "SHY", "UUP"]}
-HEDGE2_PICKS = [1, 2, 3, 4]
-# 3) how to pick the hedges: by momentum (3/6/12 score, beat cash) or by lowest 63-day correlation with SPY.
-#    before, I chose momentum AFTER seeing results. now the rule decides: if both are on the plateau,
-#    momentum wins the tie (it uses the same score as strategy 1, correlation adds a 63-day window)
-HEDGE2_HOW = ["momentum", "correlation"]
-# pick rule: every combination within 0.05 of the best training Sharpe is "on the plateau".
-#   stock share = the middle share among plateau rows (lower middle if even), then the method, pool and picks
-#   that are on the plateau at that share (momentum and the original 4 win ties), middle picks. the bigger pool only wins if it is on the plateau
-#   and the original 4 is not (more assets = more ways to fit noise, so the simpler one wins ties)
-# also shown, not used to pick: each hedge's training Sharpe drop when it is taken out of the pool
-#   (why each asset is or isn't worth having)
-# then strategy 6 is searched again on top of the new strategy 5 with the same grid and rule as before
-HEDGE2_DATA_FILE = "data/hedge_prices.csv"
-HEDGE2_TICKERS = {"SPY": "US large-cap stocks", "TLT": "US Treasuries 20+ years", "IEF": "US Treasuries 7-10 years",
-                  "GLD": "Gold", "DBC": "Commodities basket", "TIP": "Inflation-protected Treasuries",
-                  "SHY": "US Treasuries 1-3 years", "UUP": "US dollar index (long USD)", "BIL": "US T-bills 1-3 months (cash)"}
 
 # ---- strategy 6: strategy 5 + volatility scaling on the stock part (locked before running anything) ----
 # stock share = 60% x min(1, target vol / SPY's recent vol), the cut goes to cash, never above 60% (no leverage).

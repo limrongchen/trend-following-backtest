@@ -11,7 +11,7 @@ import yfinance as yf
 # so this file can find config.py one folder up
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from config import (TICKERS, START_DATE, DATA_END, DATA_FILE, SECTOR_TICKERS, SECTOR_DATA_FILE, DAA_TICKERS, DAA_DATA_FILE,
-                    HAA_TICKERS, HAA_DATA_FILE, HEDGE2_TICKERS, HEDGE2_DATA_FILE)
+                    HAA_TICKERS, HAA_DATA_FILE)
 
 
 def download_prices(tickers, tries=3, pause=3):
@@ -47,7 +47,7 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
     universes = [
         ("Main pool", TICKERS, DATA_FILE),
-        ("Hedge candidates (strategy 5 search)", HEDGE2_TICKERS, HEDGE2_DATA_FILE),
+        ("Hedge candidates (strategy 5 search)"),
         ("Sector ETFs", SECTOR_TICKERS, SECTOR_DATA_FILE),
         ("DAA", DAA_TICKERS, DAA_DATA_FILE),
         ("TIP and friends (for the DAA canary test)", HAA_TICKERS, HAA_DATA_FILE),
