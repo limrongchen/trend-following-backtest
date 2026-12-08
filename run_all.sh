@@ -56,5 +56,6 @@ python3 reports/plot_results.py
 python3 reports/strategy_summary.py
 python3 reports/headline.py
 python3 reports/bootstrap.py
+python3 reports/hedges.py
 
 echo "done: every table and chart rebuilt"

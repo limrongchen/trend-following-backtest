@@ -92,6 +92,34 @@ It won in every block, holding anywhere from 1 to 10 industries gave a similar S
 
 The more data, the narrower the range, and it stays above zero. **The edge is real but modest:** about 0.2 of Sharpe over the market, mostly from losing less in crashes.
 
+## Cross-asset hedges: when do bonds protect stocks?
+
+A 60/40 portfolio assumes bonds go up when stocks fall. I checked how true that has been since 1986 (analysis only, nothing tuned, [`reports/hedges.py`](reports/hedges.py)).
+
+![Stocks vs bonds correlation](reports/comparison/hedges.png)
+
+| Average 1-year correlation, stocks vs long Treasuries | |
+|---|---|
+| 1980s | 0.30 |
+| 1990s | 0.31 |
+| 2000s | -0.19 |
+| 2010s | -0.42 |
+| 2020s | -0.03 |
+
+Bonds were a hedge from about 2000 to 2021, but not before and not since. Even so, in the big crashes themselves long Treasuries went up in 9 of 11 selloffs. The two times they failed were both about inflation or oil:
+
+| Selloff | Stocks | Long Treasuries | Commodities | Gold | Best hedge |
+|---|---|---|---|---|---|
+| 1990 Gulf War | -19.2% | -3.1% | **+37.4%** | | Commodities |
+| 2000-02 dot-com | -47.4% | **+38.4%** | +6.7% | | Long Treasuries |
+| 2007-09 GFC | -55.2% | **+25.1%** | -27.4% | +23.9% | Long Treasuries |
+| 2020 COVID | -33.7% | **+14.2%** | -25.7% | -3.6% | Long Treasuries |
+| 2022 inflation | -24.5% | -29.3% | **+21.4%** | -7.3% | Commodities |
+
+All 11 selloffs are in [`reports/comparison/hedges.md`](reports/comparison/hedges.md).
+
+**Where strategy 1 hid.** In growth scares it held bonds (42% in 2007-09, 39% in 2000-02). In 2022 it held no bonds at all, and had 48% in cash and 22% in commodities instead. That's the real difference from 60/40: **60/40 assumes the hedge, momentum checks which hedge is working.** It only finds out with a lag, though, so in a fast crash it still gets hit first.
+
 ## Why I built this
 
 I joined a hackathon where we built an AI trading agent. My bot depended too much on AI for the strategy and the backtest, and it didn't work well in the end. So I wanted to learn backtesting myself and build something simple that I understand.
@@ -161,6 +189,7 @@ python3 reports/plot_results.py                  # save all charts
 python3 reports/strategy_summary.py              # same summary tables for every strategy
 python3 reports/headline.py                      # front page table and test-period chart
 python3 reports/bootstrap.py                     # how sure am I about each Sharpe (block bootstrap)
+python3 reports/hedges.py                        # when do bonds protect stocks (1986-2026)
 ```
 
 The price data is not included in the repo. Run `data/download.py` first.
@@ -184,6 +213,7 @@ reports/check_years.py     2008 and 2022 returns of each ETF
 reports/strategy_summary.py  training vs test, yearly returns and key events for each strategy
 reports/headline.py        the table and chart at the top of this README
 reports/bootstrap.py       95% ranges for every Sharpe ratio (block bootstrap)
+reports/hedges.py          stock-bond correlation since 1986, every hedge in every big selloff
 data/download_long.py      stand-in index funds for the older-data check (1992-2008)
 data/download_french.py    Ken French's 10 industries and market factors, monthly from 1926
 ```
